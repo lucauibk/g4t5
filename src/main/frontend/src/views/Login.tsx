@@ -68,35 +68,44 @@ const Login = () => {
     };
 
     return (
-        <div className="login-container">
-            <div className="login-card">
-                <h2>Login</h2>
-                <form onSubmit={handleLogin}>
-                    <FloatLabel style={{marginTop: 50}}>
-                        <InputText
-                            id="username"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            required
-                            className="input-field"
-                        />
-                        <label htmlFor="username">Benutzername:</label>
-                    </FloatLabel>
-
-                    <FloatLabel style={{marginTop: 25}}>
-                        <Password
-                            id="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                            feedback={false}
-                            className="input-field"
-                        />
-                        <label htmlFor="password">Passwort:</label>
-                    </FloatLabel>
-                    <Button type="submit" label="Login" className="loginButton"/>
-                </form>
-                {error && <p style={{color: 'red', marginTop: 25}}>{error}</p>}
+        <div className="login-wrapper">
+            <div className="login-container">
+                <div className="form-section">
+                    <div className="logo">
+                        <h1>Shift Management and Staff Scheduling System</h1>
+                    </div>
+                    <h2>Welcome back</h2>
+                    <form onSubmit={handleLogin}>
+                        <div className="input-group">
+                            <label>Username</label>
+                            <InputText
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                required
+                                placeholder="Enter your username"
+                            />
+                        </div>
+                        <div className="input-group">
+                            <label>Password</label>
+                            <Password
+                                style={{width: "100%"}}
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                                feedback={false}
+                                placeholder="Enter your password"
+                            />
+                        </div>
+                        <Button type="submit" label="Sign in" className="signin-button" />
+                        {error && <p className="error-message">{error}</p>}
+                    </form>
+                    <p>
+                        Don’t have an account? Contact your admin.
+                    </p>
+                </div>
+                <div className="image-section">
+                    <img src="/login-illustration.png" alt="Illustration" />
+                </div>
             </div>
         </div>
     );

@@ -1,29 +1,99 @@
-/* Login Styles */
-
-.login-container {
+.login-wrapper {
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
+    background-color:#EEE2DF;
 }
 
-.login-card {
-    width: 400px;
-    padding: 2rem;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+.login-container {
+    display: flex;
+    background: white;
+    width: 80%;
+    max-width: 1200px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
     border-radius: 8px;
+}
+
+.form-section {
+    flex: 1;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.logo h1 {
+    margin-bottom: 20px;
+    font-size: 24px;
+    color: #B36A5E;
+}
+
+h2 {
+    margin-bottom: 10px;
+    font-size: 28px;
+}
+
+p {
+    margin-bottom: 20px;
+    color: #666;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: #333;
+    font-weight: bold;
+}
+
+input, .p-inputtext {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.signin-button {
+    background-color: #B36A5E;
+    color: white;
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.google-button {
     background-color: #fff;
+    color: #444;
+    width: 100%;
+    border: 1px solid #ddd;
 }
 
-.input-field {
-    width: 100% !important;
+.error-message {
+    color: red;
+    margin-top: 10px;
 }
 
-.input-field input {
-    width: 100% !important;
+.image-section {
+    flex: 1;
+    background:#B36A5E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
 }
 
-.loginButton {
-    margin-top: 25px;
-    float: right;
+.image-section img {
+    width: 80%;
+    height: auto;
 }
