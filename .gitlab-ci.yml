@@ -2,6 +2,13 @@ stages:
   - test
   - analyze
 
+# global pipeline configuration
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"' # rule to always run the pipeline on main branch
+    - if: '$CI_MERGE_REQUEST_ID' # rule to run pipeline on merge requests (or at least parts of it)
+    - when: never # don't run pipeline on other branches/in other cases
+
 .before_script_template:
   before_script:
     - apk add --update maven
@@ -25,9 +32,10 @@ backend-unit-tests:
     paths:
       # for sonar-scanner in next stage
       - target
-  only:
-      - main
-    
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_MERGE_REQUEST_ID'
+
 # SonarQube Analysis for Frontend and Backend
 sonarqube-analysis:
   stage: analyze
@@ -40,5 +48,6 @@ sonarqube-analysis:
     - sonar-scanner -Dsonar.projectKey=${SONAR_PROJECT_KEY} -Dsonar.projectName="${CI_PROJECT_NAME} ${GITLAB_USER_NAME}"
   dependencies:
     - backend-unit-tests
-  only:
-    - main
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
