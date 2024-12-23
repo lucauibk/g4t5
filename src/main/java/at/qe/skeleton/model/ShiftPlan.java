@@ -52,6 +52,10 @@ public class ShiftPlan implements Persistable<Long>, Serializable, Comparable<Sh
         return id;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     @Override
     public boolean isNew() {
         return (null == id);

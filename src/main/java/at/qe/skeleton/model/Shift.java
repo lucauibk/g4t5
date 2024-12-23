@@ -41,6 +41,10 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
         this.users = users;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public ShiftPlan getShiftPlan() {
         return shiftPlan;
     }

@@ -157,6 +157,30 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
     this.updateDate = updateDate;
   }
 
+  public Department getDepartment() {
+    return department;
+  }
+
+  public List<Availability> getAvailabilities() {
+    return availabilities;
+  }
+
+  public List<Shift> getShifts() {
+    return shifts;
+  }
+
+  public void setDepartment(Department department) {
+    this.department = department;
+  }
+
+  public void setAvailabilities(List<Availability> availabilities) {
+    this.availabilities = availabilities;
+  }
+
+  public void setShifts(List<Shift> shifts) {
+    this.shifts = shifts;
+  }
+
   @Override
   public int hashCode() {
     int hash = 7;
