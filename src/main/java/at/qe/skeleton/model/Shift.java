@@ -1,0 +1,81 @@
+package at.qe.skeleton.model;
+
+import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.springframework.data.domain.Persistable;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+public class Shift implements Persistable<Long>, Serializable, Comparable<Shift> {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(optional = false)
+    private ShiftPlan shiftPlan;
+
+    @ManyToMany
+    @JoinTable(name = "shift_userx", joinColumns = @JoinColumn(name = "shift_id"), inverseJoinColumns = @JoinColumn(name = "userx_id"))
+    private List<Userx> users = new ArrayList<>();
+
+    @CreationTimestamp
+    private LocalDateTime startDate;
+
+    @CreationTimestamp
+    private LocalDateTime endDate;
+
+    @Override
+    public int compareTo(Shift o) {
+        return this.id.compareTo(o.getId());
+    }
+
+    public List<Userx> getUsers() {
+        return users;
+    }
+
+    public void setUsers(List<Userx> users) {
+        this.users = users;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public ShiftPlan getShiftPlan() {
+        return shiftPlan;
+    }
+
+    public void setShiftPlan(ShiftPlan shiftPlan) {
+        this.shiftPlan = shiftPlan;
+    }
+
+    public LocalDateTime getEndDate() {
+        return endDate;
+    }
+
+    public LocalDateTime getStartDate() {
+        return startDate;
+    }
+
+    public void setEndDate(LocalDateTime endDate) {
+        this.endDate = endDate;
+    }
+
+    public void setStartDate(LocalDateTime startDate) {
+        this.startDate = startDate;
+    }
+
+    @Override
+    public Long getId() {
+        return id;
+    }
+
+    @Override
+    public boolean isNew() {
+        return (null == id);
+    }
+}

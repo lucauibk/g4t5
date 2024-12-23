@@ -1,5 +1,7 @@
 package at.qe.skeleton.tests;
 
+import at.qe.skeleton.model.Department;
+import at.qe.skeleton.services.DepartmentService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.internal.util.collections.Sets;
@@ -27,6 +29,9 @@ public class UserxServiceTest {
 
     @Autowired
     UserxService userService;
+
+    @Autowired
+    DepartmentService departmentService;
 
     @Test
     @WithMockUser(username = "admin", authorities = {"ADMIN"})
@@ -121,6 +126,10 @@ public class UserxServiceTest {
         Assertions.assertFalse(adminUserOpt.isEmpty(), "Admin user could not be loaded from test data source");
         Userx adminUser = adminUserOpt.get();
 
+        Optional<Department> departmentOpt = departmentService.getDepartmentById(1L);
+        Assertions.assertFalse(departmentOpt.isEmpty(), "Department could not be loaded from test data source");
+        Department department = departmentOpt.get();
+
         String username = "newuser";
         String password = "passwd";
         String fName = "New";
@@ -128,6 +137,7 @@ public class UserxServiceTest {
         String email = "new-email@whatever.wherever";
         String phone = "+12 345 67890";
         Userx toBeCreatedUser = new Userx();
+        toBeCreatedUser.setDepartment(department);
         toBeCreatedUser.setUsername(username);
         toBeCreatedUser.setPassword(password);
         toBeCreatedUser.setEnabled(true);
