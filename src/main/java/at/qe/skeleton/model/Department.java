@@ -6,6 +6,7 @@ import org.springframework.data.domain.Persistable;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 public class Department implements Persistable<Long>, Serializable, Comparable<Department> {
@@ -25,6 +26,19 @@ public class Department implements Persistable<Long>, Serializable, Comparable<D
     @Override
     public int compareTo(Department o) {
         return this.id.compareTo(o.getId());
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Department that = (Department) o;
+        return Objects.equals(id, that.id) && Objects.equals(name, that.name) && Objects.equals(shiftPlans, that.shiftPlans) && Objects.equals(employees, that.employees);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, shiftPlans, employees);
     }
 
     @Override
