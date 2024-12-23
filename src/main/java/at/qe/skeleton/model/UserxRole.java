@@ -7,9 +7,7 @@ package at.qe.skeleton.model;
  * course "Software Architecture" offered by Innsbruck University.
 */
 public enum UserxRole {
-
     ADMIN,
     MANAGER,
     EMPLOYEE
-
 }
