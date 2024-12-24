@@ -2,7 +2,7 @@
  * This code is part of the skeleton project provided for students of the course "Software
  * Architecture" offered by Innsbruck University.
  */
-import {useState} from "react";
+import React, { FC, CSSProperties, useState } from 'react';
 import {LoginCrud} from "../utilities/LoginCrud";
 import {InputText} from "primereact/inputtext";
 import {Password} from "primereact/password";
@@ -15,12 +15,13 @@ import {Userx} from "../DTO/Userx";
 import axios from "axios";
 import {API_BASE_URL} from "../config/config";
 import {useUser} from "../Contexts/AuthenticatedUserContext";
+import Card from "./Card"
 
 /**
  * Login component
  */
 
-const Login = () => {
+const Login:FC = () => {
 
     // States
     const [username, setUsername] = useState('');
@@ -67,8 +68,10 @@ const Login = () => {
         }
     };
 
+
     return (
-        <div className="login-wrapper">
+<Card>
+
             <div className="login-container">
                 <div className="form-section">
                     <div className="logo">
@@ -77,23 +80,27 @@ const Login = () => {
                     <h2>Welcome back</h2>
                     <form onSubmit={handleLogin}>
                         <div className="input-group">
-                            <label>Username</label>
+                            <span className="material-symbols-outlined">
+                                person
+                            </span>
                             <InputText
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
                                 required
-                                placeholder="Enter your username"
+                                placeholder="username"
                             />
                         </div>
                         <div className="input-group">
-                            <label>Password</label>
+                          <span className="material-symbols-outlined">
+                                key
+                            </span>
                             <Password
                                 style={{width: "100%"}}
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
                                 feedback={false}
-                                placeholder="Enter your password"
+                                placeholder="password"
                             />
                         </div>
                         <Button type="submit" label="Sign in" className="signin-button" />
@@ -104,11 +111,16 @@ const Login = () => {
                     </p>
                 </div>
                 <div className="image-section">
-                    <img src="/login-illustration.png" alt="Illustration" />
+
                 </div>
+
+
             </div>
-        </div>
-    );
+
+
+</Card>
+    )
+        ;
 };
 
 

@@ -1,19 +1,23 @@
-.login-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    background-color:#EEE2DF;
-}
 
+
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=key,person");
 .login-container {
     display: flex;
-    background: white;
-    width: 80%;
+
+    width: 100%;
     max-width: 1200px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
     border-radius: 8px;
 }
+
+ .material-symbols-outlined {
+     font-variation-settings:
+             'FILL' 0,
+             'wght' 400,
+             'GRAD' 0,
+             'opsz' 24
+ }
+
 
 .form-section {
     flex: 1;
@@ -26,7 +30,7 @@
 .logo h1 {
     margin-bottom: 20px;
     font-size: 24px;
-    color: #B36A5E;
+    color: #b1a7a6;
 }
 
 h2 {
@@ -36,7 +40,7 @@ h2 {
 
 p {
     margin-bottom: 20px;
-    color: #666;
+    color: #b1a7a6;
 }
 
 .input-group {
@@ -46,7 +50,7 @@ p {
 .input-group label {
     display: block;
     margin-bottom: 5px;
-    color: #333;
+    color: #b1a7a6;
     font-weight: bold;
 }
 
@@ -65,35 +69,37 @@ input, .p-inputtext {
 }
 
 .signin-button {
-    background-color: #B36A5E;
-    color: white;
+    background-color: #e5383b;
+    color: #ffffff;
     width: 100%;
     margin-bottom: 15px;
+    border: none;
+}
+.signin-button:hover{
+    background-color: #660708;
 }
 
-.google-button {
-    background-color: #fff;
-    color: #444;
-    width: 100%;
-    border: 1px solid #ddd;
-}
+
 
 .error-message {
-    color: red;
+    color: #660708;
     margin-top: 10px;
 }
 
 .image-section {
     flex: 1;
-    background:#B36A5E;
     display: flex;
+    background: #e5383b;
     align-items: center;
+    width: 200px;
     justify-content: center;
-    border-top-right-radius: 8px;
-    border-bottom-right-radius: 8px;
+
 }
 
-.image-section img {
-    width: 80%;
-    height: auto;
+.image-section:hover{
+    transition: 5s;
+    background:linear-gradient(45deg, #0b090a, #161a1d, #660708,#a4161a,#ba181b,#e5383b,#b1a7a6,#d3d3d3,#f5f3f4,#ffffff);
 }
+
+
+
