@@ -2,24 +2,15 @@ package at.qe.skeleton.model;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.domain.Persistable;
-
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
 
 /**
  * Entity representing users.
@@ -44,6 +35,15 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   private Userx updateUser;
   @UpdateTimestamp
   private LocalDateTime updateDate;
+
+  @ManyToOne(optional = false)
+  private Department department;
+
+  @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+  private List<Availability> availabilities = new ArrayList<>();
+
+  @ManyToMany(mappedBy = "users")
+  private List<Shift> shifts = new ArrayList<>();
   
   @Column(unique = true, nullable = false, length = 100)
   private String username;
@@ -155,6 +155,30 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
 
   public void setUpdateDate(LocalDateTime updateDate) {
     this.updateDate = updateDate;
+  }
+
+  public Department getDepartment() {
+    return department;
+  }
+
+  public List<Availability> getAvailabilities() {
+    return availabilities;
+  }
+
+  public List<Shift> getShifts() {
+    return shifts;
+  }
+
+  public void setDepartment(Department department) {
+    this.department = department;
+  }
+
+  public void setAvailabilities(List<Availability> availabilities) {
+    this.availabilities = availabilities;
+  }
+
+  public void setShifts(List<Shift> shifts) {
+    this.shifts = shifts;
   }
 
   @Override
