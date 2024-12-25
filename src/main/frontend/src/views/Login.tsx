@@ -77,31 +77,36 @@ const Login:FC = () => {
                     <div className="logo">
                         <h1>Shift Management and Staff Scheduling System</h1>
                     </div>
-                    <h2>Welcome back</h2>
+
                     <form onSubmit={handleLogin}>
                         <div className="input-group">
                             <span className="material-symbols-outlined">
                                 person
                             </span>
-                            <InputText
-                                value={username}
+                            <InputText className="inputstyle"
+                                value={username }
                                 onChange={(e) => setUsername(e.target.value)}
                                 required
-                                placeholder="username"
+                                       unstyled
+
                             />
+                            <label>Username</label>
                         </div>
                         <div className="input-group">
                           <span className="material-symbols-outlined">
                                 key
                             </span>
-                            <Password
-                                style={{width: "100%"}}
+                            <Password   inputClassName="custom-password-input"
+                                        className="custom-password"
+                                        panelClassName="custom-password-panel"
+                                      toggleMask
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                required
-                                feedback={false}
-                                placeholder="password"
+                                      feedback={false}
+
+                                unstyled
                             />
+                            <label>Password</label>
                         </div>
                         <Button type="submit" label="Sign in" className="signin-button" />
                         {error && <p className="error-message">{error}</p>}
@@ -111,7 +116,7 @@ const Login:FC = () => {
                     </p>
                 </div>
                 <div className="image-section">
-
+                    <h2>Welcome back!</h2>
                 </div>
 
 

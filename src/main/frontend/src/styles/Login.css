@@ -44,36 +44,85 @@ p {
 }
 
 .input-group {
-    margin-bottom: 20px;
+   position: relative;
+    margin: 30px 0;
+    width: 310px;
+    border-bottom: 2px solid #e5383b;
 }
 
-.input-group label {
-    display: block;
-    margin-bottom: 5px;
-    color: #b1a7a6;
-    font-weight: bold;
+.input-group label{
+    position: absolute;
+    top:50%;
+    left:5px;
+    transform: translateY(-50%);
+    pointer-events: none;
 }
-
-input, .p-inputtext {
+.inputstyle{
+    all: unset;
+    width:100%;
+    height: 50px;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 0 35px 0 5px;
+}
+/* Eingabefeld-Styling */
+.custom-password-input {
+    all: unset; /* Entferne alle Standard-Stile */
     width: 100%;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
+    height: 50px;
+    border: none;
+    outline: none;
+    padding: 0 35px 0 5px;
+    background: transparent;
 }
 
+/* Versteckt das Standard-Popup von PrimeReact */
+.custom-password .p-password-panel {
+    display: none !important;
+}
+
+/* Panel-Hintergrundfarbe und Schrift anpassen */
+.custom-password-panel {
+    background-color: #f0f8ff; /* Helles Blau */
+    color: #333; /* Dunkle Schrift */
+    border: 2px solid #007ad9; /* Rahmenfarbe */
+    border-radius: 8px;
+    padding: 10px;
+    position: absolute;
+    top: 60px; /* Abstand zum Eingabefeld */
+    left: 0;
+    width: 100%; /* Gleiche Breite wie das Eingabefeld */
+    z-index: 1000;
+}
+
+
+
+.disablePrimeStyles :global(Inputtext) {
+    all: unset; /* Deaktiviert alle PrimeReact-Styles */
+}
 .options {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
 }
+.custom-password-panel {
+    position: absolute !important;
+    top: 100%; /* Direkt unter dem Eingabefeld */
+    left: 0;
+    width: 100%; /* Gleiche Breite wie das Eingabefeld */
+    z-index: 1000; /* Über anderen Elementen */
+}
 
 .signin-button {
     background-color: #e5383b;
     color: #ffffff;
     width: 100%;
+    margin-top:40px;
     margin-bottom: 15px;
     border: none;
+    display:none;
 }
 .signin-button:hover{
     background-color: #660708;
