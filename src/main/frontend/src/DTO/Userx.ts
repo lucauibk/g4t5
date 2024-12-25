@@ -29,6 +29,9 @@ export interface UserDTO {
     phone: string;
     enabled: boolean;
     roles: UserxRole[];
+    departmentId?: number;
+    availabilities?: number[];
+    shifts?: number[];
 }
 
 /**
@@ -48,6 +51,9 @@ export class Userx implements UserDTO {
     phone: string;
     enabled: boolean = true;
     roles: UserxRole[];
+    departmentId?: number;
+    availabilities?: number[];
+    shifts?: number [] =[];
 
     /**
      * Constructor for the User class
@@ -67,6 +73,9 @@ export class Userx implements UserDTO {
         this.phone = data.phone;
         this.enabled = data.enabled
         this.roles = data.roles;
+        this.departmentId = data.departmentId;
+        this.availabilities = data.availabilities ?? [];
+        this.shifts = data.shifts ?? [];
     }
 
     /**
@@ -95,7 +104,10 @@ export class Userx implements UserDTO {
             email: this.email,
             phone: this.phone,
             enabled: this.enabled,
-            roles: this.roles
+            roles: this.roles,
+            departmentId: this.departmentId,
+            availabilities: this.availabilities,
+            shifts: this.shifts,
         };
     }
 
@@ -103,7 +115,7 @@ export class Userx implements UserDTO {
      * Serialize the User instance to JSON for creating a new user
      * @returns JSON object with the fields required for creating a new user
      */
-    toCreateJSON(): Pick<UserDTO, 'username' | 'password' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles' | 'enabled'> {
+    toCreateJSON(): Pick<UserDTO, 'username' | 'password' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles' | 'enabled' | 'departmentId'> {
         return {
             username: this.username,
             password: this.password,
@@ -112,7 +124,8 @@ export class Userx implements UserDTO {
             email: this.email,
             phone: this.phone,
             enabled: this.enabled,
-            roles: this.roles
+            roles: this.roles,
+            departmentId: this.departmentId,
         };
     }
 
@@ -120,7 +133,7 @@ export class Userx implements UserDTO {
      * Serialize the User instance to JSON for updating an existing user
      * @returns JSON object with the fields required for updating a user
      */
-    toUpdateJSON(): Pick<UserDTO, 'id' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles' | 'enabled'> {
+    toUpdateJSON(): Pick<UserDTO, 'id' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles' | 'enabled' | 'departmentId' | 'availabilities' | 'shifts'> {
         return {
             id: this.id,
             firstName: this.firstName,
@@ -128,7 +141,10 @@ export class Userx implements UserDTO {
             email: this.email,
             phone: this.phone,
             enabled: this.enabled,
-            roles: this.roles
+            roles: this.roles,
+            departmentId: this.departmentId,
+            availabilities: this.availabilities,
+            shifts: this.shifts,
         };
     }
 
@@ -150,7 +166,10 @@ export class Userx implements UserDTO {
             email: '',
             phone: '',
             enabled: true,
-            roles: []
+            roles: [],
+            departmentId: 0,
+            availabilities: [],
+            shifts: [],
         });
     }
 
