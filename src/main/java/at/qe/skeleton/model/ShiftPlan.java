@@ -47,6 +47,38 @@ public class ShiftPlan implements Persistable<Long>, Serializable, Comparable<Sh
         return this.id.compareTo(o.getId());
     }
 
+    public Department getDepartment() {
+        return department;
+    }
+
+    public Set<ShiftPlanStatus> getStatus() {
+        return status;
+    }
+
+    public List<Shift> getShifts() {
+        return shifts;
+    }
+
+    public LocalDate getWeekStartDate() {
+        return weekStartDate;
+    }
+
+    public void setDepartment(Department department) {
+        this.department = department;
+    }
+
+    public void setStatus(Set<ShiftPlanStatus> status) {
+        this.status = status;
+    }
+
+    public void setShifts(List<Shift> shifts) {
+        this.shifts = shifts;
+    }
+
+    public void setWeekStartDate(LocalDate weekStartDate) {
+        this.weekStartDate = weekStartDate;
+    }
+
     @Override
     public Long getId() {
         return id;
