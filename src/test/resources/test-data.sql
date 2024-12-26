@@ -10,19 +10,19 @@ INSERT INTO DEPARTMENT (ID, NAME) VALUES (3, 'Finance Department');
 
 -- Insert the first user (Admin)
 INSERT INTO USERX (ID, ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, DEPARTMENT_ID)
-VALUES (1000, TRUE, 'Admin', 'Istrator', 'passwd', 'admin', 1000, '2024-01-01 00:00:00', 1);  -- Link to IT Department
+VALUES (1000, TRUE, 'Admin', 'Istrator', '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK', 'admin', 1000, '2024-01-01 00:00:00', 1);  -- Link to IT Department
 
 -- Insert the second user (Susi)
 INSERT INTO USERX (ID, ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, DEPARTMENT_ID)
-VALUES (2000, TRUE, 'Susi', 'Kaufgern', 'passwd', 'user1', 1000, '2024-01-01 00:00:00', 2);  -- Link to HR Department
+VALUES (2000, TRUE, 'Susi', 'Kaufgern', '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK', 'user1', 1000, '2024-01-01 00:00:00', 2);  -- Link to HR Department
 
 -- Insert the third user (Max)
 INSERT INTO USERX (ID, ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, DEPARTMENT_ID)
-VALUES (3000, TRUE, 'Max', 'Mustermann', 'passwd', 'user2', 1000, '2024-01-01 00:00:00', 3);  -- Link to Finance Department
+VALUES (3000, TRUE, 'Max', 'Mustermann', '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK', 'user2', 1000, '2024-01-01 00:00:00', 3);  -- Link to Finance Department
 
 -- Insert the fourth user (Elvis)
 INSERT INTO USERX (ID, ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, DEPARTMENT_ID)
-VALUES (4000, TRUE, 'Elvis', 'The King', 'passwd', 'elvis', 1000, '2024-01-01 00:00:00', 1);  -- Link to IT Department
+VALUES (4000, TRUE, 'Elvis', 'The King', '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK', 'elvis', 1000, '2024-01-01 00:00:00', 1);  -- Link to IT Department
 
 -- Insert roles into USERX_USERX_ROLE table by looking up the corresponding user ID
 
