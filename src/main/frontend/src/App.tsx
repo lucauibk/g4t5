@@ -3,7 +3,7 @@
  * Architecture" offered by Innsbruck University.
  */
 import './styles/App.css';
-import "primereact/resources/themes/lara-light-cyan/theme.css";
+//import "primereact/resources/themes/lara-light-cyan/theme.css";
 import React, {Suspense} from "react";
 import {BrowserRouter, Route, Routes} from "react-router-dom";
 import {HomePageRoute, LoginsRoute, LogoutsRoute, ManageUsersRoute} from "./routes";
