@@ -1,0 +1,73 @@
+
+
+.remember-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    gap: 20px;
+}
+
+/* Linker Bereich für den Graph */
+.graph-section {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f4f4f4;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    height: 400px;
+    min-width: 300px;
+}
+
+.graph-placeholder {
+    color: #888;
+    font-size: 1.2rem;
+    font-style: italic;
+}
+
+/* Rechter Bereich für die Begrüßung und Rollen */
+.info-section {
+    flex: 0.5;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background-color: #ffffff;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    height: auto;
+    min-width: 300px;
+}
+
+.welcome-text {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.roles-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.role-item {
+    background-color: #f0f8ff;
+    border: 1px solid #007ad9;
+    border-radius: 5px;
+    padding: 10px;
+    text-align: left;
+    font-size: 1rem;
+    color: #333;
+    width: 100%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
