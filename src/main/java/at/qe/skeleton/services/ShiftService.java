@@ -1,7 +1,11 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
+import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.model.Shift;
+import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.ShiftRepository;
+import at.qe.skeleton.repositories.UserxRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -14,10 +18,12 @@ import java.util.Optional;
 @Scope("application")
 public class ShiftService {
     private final ShiftRepository shiftRepository;
+    private final UserxRepository userxRepository;
 
     @Autowired
-    public ShiftService(ShiftRepository shiftRepository) {
+    public ShiftService(ShiftRepository shiftRepository, UserxRepository userxRepository) {
         this.shiftRepository = shiftRepository;
+        this.userxRepository = userxRepository;
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -28,5 +34,26 @@ public class ShiftService {
     @PreAuthorize("hasAuthority('ADMIN')")
     public List<Shift> getAllShifts() {
         return shiftRepository.findAll();
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public Shift assignEmployeeToShift(Long shiftId, Long userId) throws ShiftDoesNotExistException, UserDoesNotExistException {
+        Optional<Shift> shiftOpt = shiftRepository.findById(shiftId);
+        Optional<Userx> userOpt = userxRepository.findById(userId);
+
+        if (shiftOpt.isPresent()) {
+            if(userOpt.isPresent()) {
+                Shift shift = shiftOpt.get();
+                Userx user = userOpt.get();
+                shift.getUsers().add(user);
+                user.getShifts().add(shift);
+                userxRepository.save(user);
+                return shiftRepository.save(shift);
+            }else{
+                throw new UserDoesNotExistException(userId);
+            }
+        } else {
+            throw new ShiftDoesNotExistException(shiftId);
+        }
     }
 }
