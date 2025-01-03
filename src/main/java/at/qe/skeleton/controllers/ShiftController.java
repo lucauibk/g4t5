@@ -38,23 +38,6 @@ public class ShiftController {
         return shiftService.getAllShifts();
     }
 
-    @PostMapping
-    @PreAuthorize("hasAuthority('ADMIN')")
-    public Shift addShift(@RequestBody Shift shift) {
-        return shiftService.addShift(shift);
-    }
-
-    @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<Void> removeShift(@PathVariable Long id) {
-        try {
-            shiftService.removeShift(id);
-            return ResponseEntity.ok().build();
-        } catch (ShiftDoesNotExistException e) {
-            return ResponseEntity.notFound().build();
-        }
-    }
-
     @PostMapping("/{shiftId}/assign/{userId}")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<Shift> assignEmployeeToShift(@PathVariable Long shiftId, @PathVariable Long userId) {
