@@ -1,5 +1,8 @@
 package at.qe.skeleton.controllers;
 
+import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
+import at.qe.skeleton.exceptions.ShiftPlanDoesNotExistException;
+import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.ShiftPlan;
 import at.qe.skeleton.services.ShiftPlanService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,5 +26,27 @@ public class ShiftPlanController {
     public ResponseEntity<ShiftPlan> createShiftPlan(@RequestBody ShiftPlan shiftPlan) {
         ShiftPlan createdShiftPlan = shiftPlanService.createShiftPlan(shiftPlan);
         return ResponseEntity.ok(createdShiftPlan);
+    }
+
+    @PostMapping("/{shiftPlanId}")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<Shift> addShift(@PathVariable Long shiftPlanId, @RequestBody Shift shift) {
+        try {
+            Shift createdShift = shiftPlanService.addShift(shiftPlanId, shift);
+            return ResponseEntity.ok(createdShift);
+        } catch (ShiftPlanDoesNotExistException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @DeleteMapping("/{shiftPlanId}/{shiftId}")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<Void> removeShift(@PathVariable Long shiftPlanId, @PathVariable Long shiftId) {
+        try {
+            shiftPlanService.removeShift(shiftPlanId, shiftId);
+            return ResponseEntity.ok().build();
+        } catch (ShiftDoesNotExistException | ShiftPlanDoesNotExistException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }
