@@ -69,6 +69,11 @@ public class ShiftService {
         }
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public Shift addShift(Shift shift) {
+        return shiftRepository.save(shift);
+    }
+
     private boolean isUserAvailableForShift(Userx user, Shift shift) {
         LocalDateTime shiftStart = shift.getStartDate();
         LocalDateTime shiftEnd = shift.getEndDate();
