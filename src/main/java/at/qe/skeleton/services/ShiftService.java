@@ -54,6 +54,21 @@ public class ShiftService {
         .orElseThrow(() -> new ShiftDoesNotExistException(shiftId));
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public void removeShift(Long shiftId) throws ShiftDoesNotExistException {
+        Optional<Shift> shiftOpt = shiftRepository.findById(shiftId);
+        if (shiftOpt.isPresent()) {
+            Shift shift = shiftOpt.get();
+            for (Userx user : shift.getUsers()) {
+                user.getShifts().remove(shift);
+                userxRepository.save(user);
+            }
+            shiftRepository.delete(shift);
+        } else {
+            throw new ShiftDoesNotExistException(shiftId);
+        }
+    }
+
     private boolean isUserAvailableForShift(Userx user, Shift shift) {
         LocalDateTime shiftStart = shift.getStartDate();
         LocalDateTime shiftEnd = shift.getEndDate();
