@@ -64,11 +64,7 @@ public class AdminController {
     @GetMapping("/{id}")
     public ResponseEntity<UserxDTO> getUser(@PathVariable Long id) {
         Optional<Userx> existingUserx = userService.loadUser(id);
-        if (existingUserx.isPresent()) {
-            return ResponseEntity.ok(userMapper.mapTo(existingUserx.get()));
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+        return existingUserx.map(userx -> ResponseEntity.ok(userMapper.mapTo(userx))).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**

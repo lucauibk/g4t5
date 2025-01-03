@@ -44,24 +44,14 @@ public class ShiftService {
         Optional<Shift> shiftOpt = shiftRepository.findById(shiftId);
         Optional<Userx> userOpt = userxRepository.findById(userId);
 
-        if (shiftOpt.isPresent()) {
-            if(userOpt.isPresent()) {
-                Shift shift = shiftOpt.get();
-                Userx user = userOpt.get();
-                if (isUserAvailableForShift(user, shift)) {
+        return shiftOpt.map(shift ->
+                userOpt.filter(user -> isUserAvailableForShift(user, shift)).map(user -> {
                     shift.getUsers().add(user);
                     user.getShifts().add(shift);
                     userxRepository.save(user);
                     return shiftRepository.save(shift);
-                } else {
-                    throw new UserIsNotAvailableForShiftTimeException(userId);
-                }
-            } else {
-                throw new UserDoesNotExistException(userId);
-            }
-        } else {
-            throw new ShiftDoesNotExistException(shiftId);
-        }
+                }).orElseThrow(() -> new UserIsNotAvailableForShiftTimeException(userId)))
+        .orElseThrow(() -> new ShiftDoesNotExistException(shiftId));
     }
 
     private boolean isUserAvailableForShift(Userx user, Shift shift) {
