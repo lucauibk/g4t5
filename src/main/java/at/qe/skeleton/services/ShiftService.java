@@ -5,7 +5,9 @@ import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.exceptions.UserIsNotAvailableForShiftTimeException;
 import at.qe.skeleton.model.Availability;
 import at.qe.skeleton.model.Shift;
+import at.qe.skeleton.model.ShiftPlan;
 import at.qe.skeleton.model.Userx;
+import at.qe.skeleton.repositories.ShiftPlanRepository;
 import at.qe.skeleton.repositories.ShiftRepository;
 import at.qe.skeleton.repositories.UserxRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,11 +24,13 @@ import java.util.Optional;
 public class ShiftService {
     private final ShiftRepository shiftRepository;
     private final UserxRepository userxRepository;
+    private final ShiftPlanRepository shiftPlanRepository;
 
     @Autowired
-    public ShiftService(ShiftRepository shiftRepository, UserxRepository userxRepository) {
+    public ShiftService(ShiftRepository shiftRepository, UserxRepository userxRepository, ShiftPlanRepository shiftPlanRepository) {
         this.shiftRepository = shiftRepository;
         this.userxRepository = userxRepository;
+        this.shiftPlanRepository = shiftPlanRepository;
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -52,26 +56,6 @@ public class ShiftService {
                     return shiftRepository.save(shift);
                 }).orElseThrow(() -> new UserIsNotAvailableForShiftTimeException(userId)))
         .orElseThrow(() -> new ShiftDoesNotExistException(shiftId));
-    }
-
-    @PreAuthorize("hasAuthority('ADMIN')")
-    public void removeShift(Long shiftId) throws ShiftDoesNotExistException {
-        Optional<Shift> shiftOpt = shiftRepository.findById(shiftId);
-        if (shiftOpt.isPresent()) {
-            Shift shift = shiftOpt.get();
-            for (Userx user : shift.getUsers()) {
-                user.getShifts().remove(shift);
-                userxRepository.save(user);
-            }
-            shiftRepository.delete(shift);
-        } else {
-            throw new ShiftDoesNotExistException(shiftId);
-        }
-    }
-
-    @PreAuthorize("hasAuthority('ADMIN')")
-    public Shift addShift(Shift shift) {
-        return shiftRepository.save(shift);
     }
 
     private boolean isUserAvailableForShift(Userx user, Shift shift) {
