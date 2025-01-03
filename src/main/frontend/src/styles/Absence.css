@@ -1,0 +1,68 @@
+:root {
+    --dark-background: #0B090A;
+    --light-background: #161A1D;
+    --primary-red: #660708;
+    --highlight-red: #A4161A;
+    --accent-red: #BA181B;
+    --soft-red: #E5383B;
+    --gray: #B1A7A6;
+    --light-gray: #D3D3D3;
+    --white: #F5F3F4;
+    --pure-white: #FFFFFF;
+}
+.absence-form-container {
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.absence-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.absence-label {
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.absence-input {
+    margin-top: 5px;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 100%;
+}
+
+.absence-button {
+    margin-top: 20px;
+    padding: 10px;
+    background-color: var(--primary-red);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.absence-button:hover {
+    background-color: var(--highlight-red);
+}
+
+.absence-list {
+    margin-top: 20px;
+}
+
+.absence-list h2 {
+    font-size: 1.2em;
+    margin-bottom: 10px;
+}
+
+.absence-item {
+    margin-bottom: 5px;
+    padding: 8px;
+    background-color: var(--white);
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}

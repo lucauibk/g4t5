@@ -7,6 +7,7 @@ import HomePage from "./views/HomePage";
 import ManageUsers from "./views/ManageUsers";
 import Login from "./views/Login";
 import Logout from "./views/Logout";
+import Abssence from "./views/Absence";
 
 /**
  * Define the routes of the application.
@@ -28,5 +29,9 @@ export const LoginsRoute = {
 export const LogoutsRoute = {
     url: '/logout',
     component: Logout
+}
+export const AbsenceRoute = {
+    url: '/absence',
+    component: Abssence
 }
 
