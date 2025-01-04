@@ -57,4 +57,19 @@ public class ShiftPlanService {
             throw new ShiftPlanDoesNotExistException(shiftPlanId);
         }
     }
+
+    public boolean validateShiftPlan(Long shiftPlanId) throws ShiftPlanDoesNotExistException {
+        Optional<ShiftPlan> shiftPlanOpt = shiftPlanRepository.findById(shiftPlanId);
+        if (shiftPlanOpt.isPresent()) {
+            ShiftPlan shiftPlan = shiftPlanOpt.get();
+            for (Shift shift : shiftPlan.getShifts()) {
+                if (shift.getUsers().isEmpty()) {
+                    return false;
+                }
+            }
+            return true;
+        } else {
+            throw new ShiftPlanDoesNotExistException(shiftPlanId);
+        }
+    }
 }
