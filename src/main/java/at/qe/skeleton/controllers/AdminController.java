@@ -39,14 +39,11 @@ public class AdminController {
     private final UserxMapper userMapper;
     private final UserxService userService;
 
-    private final AvailabilityMapper availabilityMapper;
-
     @Autowired
-    public AdminController(UserxCreateMapper userCreateMapper, AvailabilityMapper availabilityMapper, UserxMapper userMapper, UserxService userService) {
+    public AdminController(UserxCreateMapper userCreateMapper, UserxMapper userMapper, UserxService userService) {
         this.userCreateMapper = userCreateMapper;
         this.userMapper = userMapper;
         this.userService = userService;
-        this.availabilityMapper = availabilityMapper;
     }
     
     /**
@@ -64,6 +61,7 @@ public class AdminController {
     @PostMapping("/absent{userId}")
     public ResponseEntity<AvailabilityDTO> createAvailability(@PathVariable Long userId, @Valid @RequestBody AvailabilityDTO availabilityDTO) {
         Optional<Userx> userOpt = userService.loadUser(userId);
+        AvailabilityMapper availabilityMapper = new AvailabilityMapper();
         if (userOpt.isPresent()) {
             Availability availability = availabilityMapper.mapFrom(availabilityDTO);
             userOpt.get().getAvailabilities().add(availability);
@@ -74,6 +72,7 @@ public class AdminController {
 
     @GetMapping("/allAbsents")
     public ResponseEntity<Collection<AvailabilityDTO>> getAllAvailabilities() {
+        AvailabilityMapper availabilityMapper = new AvailabilityMapper();
         Collection<Userx> allUsers = userService.getAllUsers();
         Collection<List<Availability>> allAvailabilities = allUsers.stream().map(Userx::getAvailabilities).toList();
         return ResponseEntity.ok(allAvailabilities.stream().flatMap(List::stream).map(availabilityMapper::mapTo).toList());
