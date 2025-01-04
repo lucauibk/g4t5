@@ -58,7 +58,7 @@ public class AdminController {
         return ResponseEntity.ok(allUsersMapped);
     }
 
-    @PostMapping("/absent{userId}")
+    @PostMapping("/absent/{userId}")
     public ResponseEntity<AvailabilityDTO> createAvailability(@PathVariable Long userId, @Valid @RequestBody AvailabilityDTO availabilityDTO) {
         Optional<Userx> userOpt = userService.loadUser(userId);
         AvailabilityMapper availabilityMapper = new AvailabilityMapper();
