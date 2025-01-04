@@ -49,4 +49,15 @@ public class ShiftPlanController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    @PostMapping("/{shiftPlanId}")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<Boolean> validateShiftPlan(@PathVariable Long shiftPlanId) {
+        try {
+            boolean isValid = shiftPlanService.validateShiftPlan(shiftPlanId);
+            return ResponseEntity.ok(isValid);
+        } catch (ShiftPlanDoesNotExistException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
 }
