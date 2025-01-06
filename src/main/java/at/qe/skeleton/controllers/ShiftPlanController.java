@@ -50,7 +50,7 @@ public class ShiftPlanController {
         }
     }
 
-    @PostMapping("/{shiftPlanId}")
+    @GetMapping("/{shiftPlanId}")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<Boolean> validateShiftPlan(@PathVariable Long shiftPlanId) {
         try {
