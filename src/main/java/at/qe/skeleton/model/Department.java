@@ -36,6 +36,10 @@ public class Department implements Persistable<Long>, Serializable, Comparable<D
         return Objects.equals(id, that.id) && Objects.equals(name, that.name) && Objects.equals(shiftPlans, that.shiftPlans) && Objects.equals(employees, that.employees);
     }
 
+    public List<ShiftPlan> getShiftPlans() {
+        return shiftPlans;
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(id, name, shiftPlans, employees);
