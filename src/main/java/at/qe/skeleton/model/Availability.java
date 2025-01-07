@@ -30,6 +30,42 @@ public class Availability implements Persistable<Long>, Serializable, Comparable
         return id;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setUser(Userx user) {
+        this.user = user;
+    }
+
+    public void setStartDateTime(LocalDateTime startDateTime) {
+        this.startDateTime = startDateTime;
+    }
+
+    public void setEndDateTime(LocalDateTime endDateTime) {
+        this.endDateTime = endDateTime;
+    }
+
+    public void setRecurring(boolean recurring) {
+        this.recurring = recurring;
+    }
+
+    public Userx getUser() {
+        return user;
+    }
+
+    public LocalDateTime getStartDateTime() {
+        return startDateTime;
+    }
+
+    public LocalDateTime getEndDateTime() {
+        return endDateTime;
+    }
+
+    public boolean isRecurring() {
+        return recurring;
+    }
+
     @Override
     public boolean isNew() {
         return (null == id);
