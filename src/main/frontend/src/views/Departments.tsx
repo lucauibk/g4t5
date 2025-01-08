@@ -3,7 +3,8 @@ import axios from "axios";
 import DepartmentForm from "../components/DepartmentFormComponent";
 import DepartmentList from "../components/DepartmentListComponent";
 import NavbarComponent from "../components/NavbarComponent";
-import "../styles/Departments.css"; // Ensure the stylesheet is imported correctly
+import "../styles/Departments.css";
+import {FooterComponent} from "../components/FooterComponent";
 
 interface User {
     id: string;
@@ -27,9 +28,9 @@ const Departments: React.FC = () => {
         const fetchData = async () => {
             try {
                 const [deptResponse, managerResponse, employeeResponse] = await Promise.all([
-                    axios.get("/api/departments"),
-                    axios.get("/api/users?role=MANAGER"),
-                    axios.get("/api/users?role=EMPLOYEE"),
+                    axios.get("/departments"),
+                    axios.get("/users?role=MANAGER"),
+                    axios.get("/users?role=EMPLOYEE"), // add routes
                 ]);
                 setDepartments(deptResponse.data);
                 setManagers(managerResponse.data);
@@ -48,7 +49,7 @@ const Departments: React.FC = () => {
         employeeIds: string[];
     }) => {
         try {
-            const response = await axios.post("/api/departments", newDepartment);
+            const response = await axios.post("/departments", newDepartment); // add route
             setDepartments([...departments, response.data]);
         } catch (error) {
             console.error("Error adding department:", error);
@@ -75,6 +76,7 @@ const Departments: React.FC = () => {
                     />
                 </div>
             </div>
+            <FooterComponent/>
         </div>
     );
 };

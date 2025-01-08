@@ -8,7 +8,7 @@ interface Absence {
     startDate: string;
     endDate: string;
     reason: string;
-    employeeId?: string; // Optional for manager view
+    employeeId?: string;
 }
 
 const AbsenceComponent: React.FC = () => {
