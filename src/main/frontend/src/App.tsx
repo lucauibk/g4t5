@@ -6,7 +6,7 @@ import './styles/App.css';
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import React, {Suspense} from "react";
 import {BrowserRouter, Route, Routes} from "react-router-dom";
-import {HomePageRoute, LoginsRoute, LogoutsRoute, ManageUsersRoute} from "./routes";
+import {DepartmentRoute, HomePageRoute, LoginsRoute, LogoutsRoute, ManageUsersRoute} from "./routes";
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
 import {AbsenceRoute} from "./routes";
@@ -24,6 +24,7 @@ const App: React.FC = () => {
                         <Route element={<PrivateRoute/>}>
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
                             <Route path={ManageUsersRoute.url} Component={ManageUsersRoute.component}/>
+                            <Route path={DepartmentRoute.url} Component={DepartmentRoute.component}/>
                         </Route>
                         <Route element={<PrivateRoute/>}>
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
