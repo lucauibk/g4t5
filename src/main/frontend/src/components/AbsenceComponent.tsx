@@ -25,11 +25,19 @@ const AbsenceComponent: React.FC = () => {
     useEffect(() => {
         const fetchAbsences = async () => {
             try {
-                const endpoint = isManager
-                    ? "/api/absences"
-                    : `/api/absences?userId=${userId}`;
-                const response = await axios.get(endpoint);
-                setAbsences(response.data);
+                const mockAbsences = isManager
+                    ? [
+                        { id: 1, startDate: "2025-01-10", endDate: "2025-01-15", reason: "Vacation", employeeId: "101" },
+                        { id: 2, startDate: "2025-02-01", endDate: "2025-02-05", reason: "Sick Leave", employeeId: "102" },
+                    ]
+                    : [
+                        { id: 3, startDate: "2025-03-10", endDate: "2025-03-15", reason: "Personal", employeeId: userId ? String(userId) : undefined },
+                    ];
+                const simulatedResponse = await new Promise<Absence[]>((resolve) =>
+                    setTimeout(() => resolve(mockAbsences), 500)
+                );
+
+                setAbsences(simulatedResponse);
             } catch (error) {
                 console.error("Error fetching absences:", error);
             }
@@ -41,9 +49,9 @@ const AbsenceComponent: React.FC = () => {
     const handleSubmit = async () => {
         const newAbsence = { startDate, endDate, reason };
         try {
-            await axios.post("/api/absences", {
+            await axios.post("/absences", { // add route
                 ...newAbsence,
-                userId, // Benutzer-ID nur für Mitarbeiter hinzufügen
+                userId,
             });
             setAbsences([...absences, { ...newAbsence, id: absences.length + 1 }]);
             setStartDate("");
