@@ -6,10 +6,10 @@ import './styles/App.css';
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import React, {Suspense} from "react";
 import {BrowserRouter, Route, Routes} from "react-router-dom";
-import {DepartmentRoute, HomePageRoute, LoginsRoute, LogoutsRoute, ManageUsersRoute} from "./routes";
+import {AbsenceRoute, DepartmentRoute, HomePageRoute, LoginsRoute, LogoutsRoute, ManageUsersRoute} from "./routes";
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
-import {AbsenceRoute} from "./routes";
+import {UserxRole} from "./DTO/Userx";
 
 const App: React.FC = () => {
     return (
@@ -21,7 +21,7 @@ const App: React.FC = () => {
                         <Route path={LoginsRoute.url} Component={LoginsRoute.component}/>
                         <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
                         {/* Protected Routes (authentication required) */}
-                        <Route element={<PrivateRoute/>}>
+                        <Route element={<PrivateRoute requiredRoles={[UserxRole.ADMIN]}/>}>
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
                             <Route path={ManageUsersRoute.url} Component={ManageUsersRoute.component}/>
                             <Route path={DepartmentRoute.url} Component={DepartmentRoute.component}/>
