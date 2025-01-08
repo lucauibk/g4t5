@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import DepartmentForm from "../components/DepartmentFormComponent";
 import DepartmentList from "../components/DepartmentListComponent";
+import NavbarComponent from "../components/NavbarComponent";
+import "../styles/Departments.css"; // Ensure the stylesheet is imported correctly
 
 interface User {
     id: string;
@@ -54,18 +56,25 @@ const Departments: React.FC = () => {
     };
 
     return (
-        <div className="department-container">
-            <h1>Department Management</h1>
-            <DepartmentForm
-                managers={managers}
-                employees={employees}
-                onSubmit={handleAddDepartment}
-            />
-            <DepartmentList
-                departments={departments}
-                managers={managers}
-                employees={employees}
-            />
+        <div className="departments-page">
+            <NavbarComponent />
+            <div className="departments-container">
+                <h1 className="departments-header">Department Management</h1>
+                <div className="departments-form-section">
+                    <DepartmentForm
+                        managers={managers}
+                        employees={employees}
+                        onSubmit={handleAddDepartment}
+                    />
+                </div>
+                <div className="departments-list-section">
+                    <DepartmentList
+                        departments={departments}
+                        managers={managers}
+                        employees={employees}
+                    />
+                </div>
+            </div>
         </div>
     );
 };
