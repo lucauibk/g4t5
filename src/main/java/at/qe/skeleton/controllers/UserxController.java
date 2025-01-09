@@ -7,15 +7,14 @@ import at.qe.skeleton.mappers.UserxMapper;
 import at.qe.skeleton.model.Absence;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.services.UserxService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
 import java.util.List;
@@ -30,7 +29,7 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/users")
 public class UserxController {
- 
+
     private final UserxMapper userMapper;
     private final UserxService userService;
 
@@ -55,7 +54,7 @@ public class UserxController {
         Optional<Userx> user = userService.loadUser(id);
         return user.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
-    
+
     @GetMapping("/me")
     public ResponseEntity<UserxDTO> getCurrentUser() {
         Userx authenticatedUser = userService.getAuthenticatedUser();
@@ -67,6 +66,15 @@ public class UserxController {
         Userx authenticatedUser = userService.getAuthenticatedUser();
         Collection<Absence> absences = authenticatedUser.getAbsences();
         return ResponseEntity.ok(absences.stream().map(absenceMapper::mapTo).toList());
+    }
+
+    @PostMapping("/absent")
+    public ResponseEntity<AbsenceDTO> createAbsence(@Valid @RequestBody AbsenceDTO absenceDTO) {
+        Userx user = userService.getAuthenticatedUser();
+        AbsenceMapper absenceMapper = new AbsenceMapper();
+        Absence absence = absenceMapper.mapFrom(absenceDTO);
+        user.getAbsences().add(absence);
+        return ResponseEntity.status(HttpStatus.CREATED).body(absenceMapper.mapTo(absence));
     }
 
     @GetMapping("/authenticated")
