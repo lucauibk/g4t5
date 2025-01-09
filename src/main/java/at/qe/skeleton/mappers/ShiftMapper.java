@@ -1,0 +1,38 @@
+package at.qe.skeleton.mappers;
+
+import at.qe.skeleton.dtos.ShiftDTO;
+import at.qe.skeleton.dtos.ShiftPlanDTO;
+import at.qe.skeleton.model.Department;
+import at.qe.skeleton.model.Shift;
+import at.qe.skeleton.model.ShiftPlan;
+import at.qe.skeleton.services.DepartmentService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class ShiftMapper implements DTOMapper<Shift, ShiftDTO> {
+
+    @Override
+    public ShiftDTO mapTo(Shift entity) {
+        if (entity == null)
+            return null;
+        return new ShiftDTO(
+                entity.getId(),
+                entity.getShiftPlan(),
+                entity.getUsers(),
+                entity.getStartDate(),
+                entity.getEndDate()
+        );
+    }
+
+    @Override
+    public Shift mapFrom(ShiftDTO dto) {
+        var s = new Shift();
+        s.setId(dto.id());
+        s.setShiftPlan(dto.shiftPlan());
+        s.setUsers(dto.users());
+        s.setStartDate(dto.startDate());
+        s.setEndDate(dto.endDate());
+        return s;
+    }
+}

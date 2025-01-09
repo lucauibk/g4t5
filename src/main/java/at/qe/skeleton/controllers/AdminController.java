@@ -1,9 +1,12 @@
 package at.qe.skeleton.controllers;
 
+import at.qe.skeleton.dtos.AbsenceDTO;
 import at.qe.skeleton.dtos.UserxCreateDTO;
 import at.qe.skeleton.dtos.UserxDTO;
+import at.qe.skeleton.mappers.AbsenceMapper;
 import at.qe.skeleton.mappers.UserxCreateMapper;
 import at.qe.skeleton.mappers.UserxMapper;
+import at.qe.skeleton.model.Absence;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.services.UserxService;
 import jakarta.validation.Valid;
@@ -51,8 +54,28 @@ public class AdminController {
     @GetMapping("")
     public ResponseEntity<Collection<UserxDTO>> getAllUsers() {
         Collection<Userx> allUsers = userService.getAllUsers();
-        List<UserxDTO> allUsersMapped = allUsers.stream().map(user -> userMapper.mapTo(user)).toList();
+        List<UserxDTO> allUsersMapped = allUsers.stream().map(userMapper::mapTo).toList();
         return ResponseEntity.ok(allUsersMapped);
+    }
+
+    @PostMapping("/absent/{userId}")
+    public ResponseEntity<AbsenceDTO> createAbsence(@PathVariable Long userId, @Valid @RequestBody AbsenceDTO absenceDTO) {
+        Optional<Userx> userOpt = userService.loadUser(userId);
+        AbsenceMapper absenceMapper = new AbsenceMapper();
+        if (userOpt.isPresent()) {
+            Absence absence = absenceMapper.mapFrom(absenceDTO);
+            userOpt.get().getAbsences().add(absence);
+            return ResponseEntity.status(HttpStatus.CREATED).body(absenceMapper.mapTo(absence));
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/allAbsents")
+    public ResponseEntity<Collection<AbsenceDTO>> getAllAvailabilities() {
+        AbsenceMapper absenceMapper = new AbsenceMapper();
+        Collection<Userx> allUsers = userService.getAllUsers();
+        Collection<List<Absence>> allAvailabilities = allUsers.stream().map(Userx::getAbsences).toList();
+        return ResponseEntity.ok(allAvailabilities.stream().flatMap(List::stream).map(absenceMapper::mapTo).toList());
     }
 
     /**
@@ -64,11 +87,7 @@ public class AdminController {
     @GetMapping("/{id}")
     public ResponseEntity<UserxDTO> getUser(@PathVariable Long id) {
         Optional<Userx> existingUserx = userService.loadUser(id);
-        if (existingUserx.isPresent()) {
-            return ResponseEntity.ok(userMapper.mapTo(existingUserx.get()));
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+        return existingUserx.map(userx -> ResponseEntity.ok(userMapper.mapTo(userx))).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**
