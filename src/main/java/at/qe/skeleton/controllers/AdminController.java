@@ -1,12 +1,12 @@
 package at.qe.skeleton.controllers;
 
-import at.qe.skeleton.dtos.AvailabilityDTO;
+import at.qe.skeleton.dtos.AbsenceDTO;
 import at.qe.skeleton.dtos.UserxCreateDTO;
 import at.qe.skeleton.dtos.UserxDTO;
-import at.qe.skeleton.mappers.AvailabilityMapper;
+import at.qe.skeleton.mappers.AbsenceMapper;
 import at.qe.skeleton.mappers.UserxCreateMapper;
 import at.qe.skeleton.mappers.UserxMapper;
-import at.qe.skeleton.model.Availability;
+import at.qe.skeleton.model.Absence;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.services.UserxService;
 import jakarta.validation.Valid;
@@ -59,23 +59,23 @@ public class AdminController {
     }
 
     @PostMapping("/absent/{userId}")
-    public ResponseEntity<AvailabilityDTO> createAvailability(@PathVariable Long userId, @Valid @RequestBody AvailabilityDTO availabilityDTO) {
+    public ResponseEntity<AbsenceDTO> createAbsence(@PathVariable Long userId, @Valid @RequestBody AbsenceDTO absenceDTO) {
         Optional<Userx> userOpt = userService.loadUser(userId);
-        AvailabilityMapper availabilityMapper = new AvailabilityMapper();
+        AbsenceMapper absenceMapper = new AbsenceMapper();
         if (userOpt.isPresent()) {
-            Availability availability = availabilityMapper.mapFrom(availabilityDTO);
-            userOpt.get().getAvailabilities().add(availability);
-            return ResponseEntity.status(HttpStatus.CREATED).body(availabilityMapper.mapTo(availability));
+            Absence absence = absenceMapper.mapFrom(absenceDTO);
+            userOpt.get().getAbsences().add(absence);
+            return ResponseEntity.status(HttpStatus.CREATED).body(absenceMapper.mapTo(absence));
         }
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/allAbsents")
-    public ResponseEntity<Collection<AvailabilityDTO>> getAllAvailabilities() {
-        AvailabilityMapper availabilityMapper = new AvailabilityMapper();
+    public ResponseEntity<Collection<AbsenceDTO>> getAllAvailabilities() {
+        AbsenceMapper absenceMapper = new AbsenceMapper();
         Collection<Userx> allUsers = userService.getAllUsers();
-        Collection<List<Availability>> allAvailabilities = allUsers.stream().map(Userx::getAvailabilities).toList();
-        return ResponseEntity.ok(allAvailabilities.stream().flatMap(List::stream).map(availabilityMapper::mapTo).toList());
+        Collection<List<Absence>> allAvailabilities = allUsers.stream().map(Userx::getAbsences).toList();
+        return ResponseEntity.ok(allAvailabilities.stream().flatMap(List::stream).map(absenceMapper::mapTo).toList());
     }
 
     /**

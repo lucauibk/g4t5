@@ -1,7 +1,7 @@
 package at.qe.skeleton.tests;
 
 import at.qe.skeleton.controllers.AdminController;
-import at.qe.skeleton.dtos.AvailabilityDTO;
+import at.qe.skeleton.dtos.AbsenceDTO;
 import at.qe.skeleton.dtos.UserxCreateDTO;
 import at.qe.skeleton.dtos.UserxDTO;
 import at.qe.skeleton.mappers.UserxCreateMapper;
@@ -165,7 +165,7 @@ public class AdminControllerTest {
 
     @Test
     @WithMockUser(username = "admin", roles = {"ADMIN"})
-    void testAvailabilityCreate() throws Exception {
+    void testAbsenceCreate() throws Exception {
         Long userId = 1L;
         String username = "newUser";
         String password = "password";
@@ -183,7 +183,7 @@ public class AdminControllerTest {
                 .findAndAddModules()
                 .build();
 
-        AvailabilityDTO availabilityDTO = new AvailabilityDTO(1L, user, LocalDateTime.now(), LocalDateTime.now(), false);
+        AbsenceDTO absenceDTO = new AbsenceDTO(1L, user, LocalDateTime.now(), LocalDateTime.now(), false);
         user.setAvailabilities(new ArrayList<>());
 
         Mockito.when(userService.loadUser(userId)).thenReturn(Optional.of(user));
@@ -193,9 +193,9 @@ public class AdminControllerTest {
         mockMvc.perform(MockMvcRequestBuilders.post("/api/admin/absent/{userId}", userId)
                         .with(SecurityMockMvcRequestPostProcessors.csrf())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(availabilityDTO)))
+                        .content(mapper.writeValueAsString(absenceDTO)))
                 .andExpect(MockMvcResultMatchers.status().isCreated());
 
-        assertEquals(1, user.getAvailabilities().size());
+        assertEquals(1, user.getAbsences().size());
     }
 }

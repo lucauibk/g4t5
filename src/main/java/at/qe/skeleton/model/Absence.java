@@ -7,7 +7,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Entity
-public class Availability implements Persistable<Long>, Serializable, Comparable<Availability>  {
+public class Absence implements Persistable<Long>, Serializable, Comparable<Absence>  {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -18,10 +18,10 @@ public class Availability implements Persistable<Long>, Serializable, Comparable
     private LocalDateTime startDateTime;
     private LocalDateTime endDateTime;
 
-    private boolean recurring; // true if the availability is recurring
+    private boolean recurring; // true if the absence is recurring
 
     @Override
-    public int compareTo(Availability o) {
+    public int compareTo(Absence o) {
         return this.id.compareTo(o.getId());
     }
 

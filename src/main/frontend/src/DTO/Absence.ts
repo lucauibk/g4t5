@@ -1,7 +1,7 @@
 /**
- * Interface for the Availability DTO
+ * Interface for the Absence DTO
  */
-export interface AvailabilityDTO {
+export interface AbsenceDTO {
     id?: number;
     userId: number;
     startDateTime: string;
@@ -10,9 +10,9 @@ export interface AvailabilityDTO {
 }
 
 /**
- * Class representing an Availability
+ * Class representing an Absence
  */
-export class Availability implements AvailabilityDTO {
+export class Absence implements AbsenceDTO {
     id?: number;
     userId: number;
     startDateTime: string;
@@ -20,10 +20,10 @@ export class Availability implements AvailabilityDTO {
     recurring: boolean;
 
     /**
-     * Constructor for the Availability class
-     * @param data :AvailabilityDTO object
+     * Constructor for the Absence class
+     * @param data :AbsenceDTO object
      */
-    constructor(data: AvailabilityDTO) {
+    constructor(data: AbsenceDTO) {
         this.id = data.id;
         this.userId = data.userId;
         this.startDateTime = data.startDateTime;
@@ -32,10 +32,10 @@ export class Availability implements AvailabilityDTO {
     }
 
     /**
-     * Serialize the Availability instance to JSON
+     * Serialize the Absence instance to JSON
      * @returns JSON object for API interaction
      */
-    toJSON(): AvailabilityDTO {
+    toJSON(): AbsenceDTO {
         return {
             id: this.id,
             userId: this.userId,
@@ -46,11 +46,11 @@ export class Availability implements AvailabilityDTO {
     }
 
     /**
-     * Create an empty Availability instance
-     * @returns Availability instance with default values
+     * Create an empty Absence instance
+     * @returns Absence instance with default values
      */
-    static empty(): Availability {
-        return new Availability({
+    static empty(): Absence {
+        return new Absence({
             id: undefined,
             userId: 0,
             startDateTime: new Date().toISOString(),
@@ -60,15 +60,15 @@ export class Availability implements AvailabilityDTO {
     }
 
     /**
-     * Create an Availability instance from a JSON object
+     * Create an Absence instance from a JSON object
      * @param json :Any valid JSON object
-     * @returns Availability instance
+     * @returns Absence instance
      */
-    static fromJSON(json: any): Availability {
+    static fromJSON(json: any): Absence {
         if (!json || typeof json !== 'object') {
-            throw new Error('Invalid JSON for Availability');
+            throw new Error('Invalid JSON for Absence');
         }
-        return new Availability({
+        return new Absence({
             id: json.id,
             userId: json.userId,
             startDateTime: json.startDateTime,

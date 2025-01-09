@@ -1,10 +1,10 @@
 package at.qe.skeleton.controllers;
 
-import at.qe.skeleton.dtos.AvailabilityDTO;
+import at.qe.skeleton.dtos.AbsenceDTO;
 import at.qe.skeleton.dtos.UserxDTO;
-import at.qe.skeleton.mappers.AvailabilityMapper;
+import at.qe.skeleton.mappers.AbsenceMapper;
 import at.qe.skeleton.mappers.UserxMapper;
-import at.qe.skeleton.model.Availability;
+import at.qe.skeleton.model.Absence;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.services.UserxService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,13 +34,13 @@ public class UserxController {
     private final UserxMapper userMapper;
     private final UserxService userService;
 
-    private final AvailabilityMapper availabilityMapper;
+    private final AbsenceMapper absenceMapper;
 
     @Autowired
-    public UserxController(UserxMapper userMapper, AvailabilityMapper availabilityMapper, UserxService userService) {
+    public UserxController(UserxMapper userMapper, AbsenceMapper absenceMapper, UserxService userService) {
         this.userMapper = userMapper;
         this.userService = userService;
-        this.availabilityMapper = availabilityMapper;
+        this.absenceMapper = absenceMapper;
     }
 
     @GetMapping
@@ -63,10 +63,10 @@ public class UserxController {
     }
 
     @GetMapping("/absents")
-    public ResponseEntity<Collection<AvailabilityDTO>> getAvailabilitiesFromCurrentUser() {
+    public ResponseEntity<Collection<AbsenceDTO>> getAbsencesFromCurrentUser() {
         Userx authenticatedUser = userService.getAuthenticatedUser();
-        Collection<Availability> availabilities = authenticatedUser.getAvailabilities();
-        return ResponseEntity.ok(availabilities.stream().map(availabilityMapper::mapTo).toList());
+        Collection<Absence> absences = authenticatedUser.getAbsences();
+        return ResponseEntity.ok(absences.stream().map(absenceMapper::mapTo).toList());
     }
 
     @GetMapping("/authenticated")

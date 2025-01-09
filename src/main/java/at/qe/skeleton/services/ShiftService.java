@@ -3,7 +3,7 @@ package at.qe.skeleton.services;
 import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
 import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.exceptions.UserIsNotAvailableForShiftTimeException;
-import at.qe.skeleton.model.Availability;
+import at.qe.skeleton.model.Absence;
 import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.ShiftPlan;
 import at.qe.skeleton.model.Userx;
@@ -61,8 +61,8 @@ public class ShiftService {
     private boolean isUserAvailableForShift(Userx user, Shift shift) {
         LocalDateTime shiftStart = shift.getStartDate();
         LocalDateTime shiftEnd = shift.getEndDate();
-        for (Availability availability : user.getAvailabilities()) {
-            if (availability.getStartDateTime().isBefore(shiftEnd) && availability.getEndDateTime().isAfter(shiftStart)) {
+        for (Absence absence : user.getAbsences()) {
+            if (absence.getStartDateTime().isBefore(shiftEnd) && absence.getEndDateTime().isAfter(shiftStart)) {
                 return true;
             }
         }

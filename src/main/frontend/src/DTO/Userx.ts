@@ -30,7 +30,7 @@ export interface UserDTO {
     enabled: boolean;
     roles: UserxRole[];
     departmentId?: number;
-    availabilities?: number[];
+    absences?: number[];
     shifts?: number[];
 }
 
@@ -52,7 +52,7 @@ export class Userx implements UserDTO {
     enabled: boolean = true;
     roles: UserxRole[];
     departmentId?: number;
-    availabilities?: number[];
+    absences?: number[];
     shifts?: number [] =[];
 
     /**
@@ -74,7 +74,7 @@ export class Userx implements UserDTO {
         this.enabled = data.enabled
         this.roles = data.roles;
         this.departmentId = data.departmentId;
-        this.availabilities = data.availabilities ?? [];
+        this.absences = data.absences ?? [];
         this.shifts = data.shifts ?? [];
     }
 
@@ -106,7 +106,7 @@ export class Userx implements UserDTO {
             enabled: this.enabled,
             roles: this.roles,
             departmentId: this.departmentId,
-            availabilities: this.availabilities,
+            absences: this.absences,
             shifts: this.shifts,
         };
     }
@@ -133,7 +133,7 @@ export class Userx implements UserDTO {
      * Serialize the User instance to JSON for updating an existing user
      * @returns JSON object with the fields required for updating a user
      */
-    toUpdateJSON(): Pick<UserDTO, 'id' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles' | 'enabled' | 'departmentId' | 'availabilities' | 'shifts'> {
+    toUpdateJSON(): Pick<UserDTO, 'id' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles' | 'enabled' | 'departmentId' | 'absences' | 'shifts'> {
         return {
             id: this.id,
             firstName: this.firstName,
@@ -143,7 +143,7 @@ export class Userx implements UserDTO {
             enabled: this.enabled,
             roles: this.roles,
             departmentId: this.departmentId,
-            availabilities: this.availabilities,
+            absences: this.absences,
             shifts: this.shifts,
         };
     }
@@ -168,7 +168,7 @@ export class Userx implements UserDTO {
             enabled: true,
             roles: [],
             departmentId: 0,
-            availabilities: [],
+            absences: [],
             shifts: [],
         });
     }

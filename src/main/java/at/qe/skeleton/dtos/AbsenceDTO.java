@@ -4,7 +4,7 @@ import at.qe.skeleton.model.Userx;
 
 import java.time.LocalDateTime;
 
-public record AvailabilityDTO(
+public record AbsenceDTO(
         Long id,
         Userx user,
         LocalDateTime startDateTime,
