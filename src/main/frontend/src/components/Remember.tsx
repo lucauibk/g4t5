@@ -8,6 +8,7 @@ import DashGraph from "./DashGraph";
 import AvailabilityGraph from "./AvailabilityGraph";
 import NewestAvailabilityList from "./NewestAvailabilityList";
 import {Department} from "../DTO/Department";
+import {generateDummyShifts} from "../dummy/DummyShift";
 
 const Remember: React.FC<{ onMount?: () => void; onUnmount?: () => void ;currentUser: any; departments: Department[]}> = ({ onMount, onUnmount,currentUser, departments }) => {
     useEffect(() => {
@@ -16,6 +17,14 @@ const Remember: React.FC<{ onMount?: () => void; onUnmount?: () => void ;current
             onUnmount?.();
         };
     }, [onMount, onUnmount]);
+    const weekStartDate = '2023-12-04'; // Monday of the desired week
+    const shiftPlanId = 1;
+
+    const dummyShifts = generateDummyShifts(weekStartDate, shiftPlanId);
+
+// Log the dummy shifts
+    console.log(dummyShifts.map(shift => shift.toJSON()));
+
 
     //const isAdmin = currentUser?.roles.some((role: string) => role.toLowerCase() === 'admin');
     const monitoredDepartments = departments.filter(department => department.managerId === currentUser?.id);

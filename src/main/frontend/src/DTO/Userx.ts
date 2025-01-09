@@ -1,15 +1,23 @@
 /**
- * This code is part of the skeleton project provided for students of the course "Software
- * Architecture" offered by Innsbruck University.
- */
-
-/**
  * User roles
  */
 export enum UserxRole {
     ADMIN = 'ADMIN',
     MANAGER = 'MANAGER',
-    EMPLOYEE = 'EMPLOYEE'
+    EMPLOYEE = 'EMPLOYEE',
+}
+
+/**
+ * Days of the week
+ */
+export enum Day {
+    Monday = 0,
+    Tuesday = 1,
+    Wednesday = 2,
+    Thursday = 3,
+    Friday = 4,
+    Saturday = 5,
+    Sunday = 6,
 }
 
 /**
@@ -32,10 +40,11 @@ export interface UserDTO {
     departmentId?: number;
     availabilities?: number[];
     shifts?: number[];
+    occupied?: Day[];
 }
 
 /**
- * User class with methods for serialization
+ * User class with methods for serialization and helpers
  */
 export class Userx implements UserDTO {
     id?: number;
@@ -52,8 +61,9 @@ export class Userx implements UserDTO {
     enabled: boolean = true;
     roles: UserxRole[];
     departmentId?: number;
-    availabilities?: number[];
-    shifts?: number [] =[];
+    availabilities?: number[] = [];
+    shifts?: number[] = [];
+    occupied?: Day[] = [];
 
     /**
      * Constructor for the User class
@@ -71,11 +81,12 @@ export class Userx implements UserDTO {
         this.lastName = data.lastName;
         this.email = data.email;
         this.phone = data.phone;
-        this.enabled = data.enabled
+        this.enabled = data.enabled;
         this.roles = data.roles;
         this.departmentId = data.departmentId;
         this.availabilities = data.availabilities ?? [];
         this.shifts = data.shifts ?? [];
+        this.occupied = data.occupied ?? [];
     }
 
     /**
@@ -85,6 +96,34 @@ export class Userx implements UserDTO {
      */
     get fullName(): string {
         return `${this.firstName} ${this.lastName}`;
+    }
+
+    /**
+     * Check if the user is occupied on a specific day
+     * @param day - The day to check
+     * @returns True if the user is occupied on the given day
+     */
+    isOccupied(day: Day): boolean {
+        return this.occupied?.includes(day) ?? false;
+    }
+
+    /**
+     * Add a day to the user's occupied list
+     * @param day - The day to add
+     */
+    addOccupiedDay(day: Day): void {
+        if (!this.occupied) this.occupied = [];
+        if (!this.occupied.includes(day)) this.occupied.push(day);
+    }
+
+    /**
+     * Remove a day from the user's occupied list
+     * @param day - The day to remove
+     */
+    removeOccupiedDay(day: Day): void {
+        if (this.occupied) {
+            this.occupied = this.occupied.filter(d => d !== day);
+        }
     }
 
     /**
@@ -108,6 +147,7 @@ export class Userx implements UserDTO {
             departmentId: this.departmentId,
             availabilities: this.availabilities,
             shifts: this.shifts,
+            occupied: this.occupied,
         };
     }
 
@@ -115,7 +155,7 @@ export class Userx implements UserDTO {
      * Serialize the User instance to JSON for creating a new user
      * @returns JSON object with the fields required for creating a new user
      */
-    toCreateJSON(): Pick<UserDTO, 'username' | 'password' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles' | 'enabled' | 'departmentId'> {
+    toCreateJSON(): Pick<UserDTO, 'username' | 'password' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles' | 'enabled' | 'departmentId' | 'occupied'> {
         return {
             username: this.username,
             password: this.password,
@@ -126,6 +166,7 @@ export class Userx implements UserDTO {
             enabled: this.enabled,
             roles: this.roles,
             departmentId: this.departmentId,
+            occupied: this.occupied,
         };
     }
 
@@ -133,7 +174,7 @@ export class Userx implements UserDTO {
      * Serialize the User instance to JSON for updating an existing user
      * @returns JSON object with the fields required for updating a user
      */
-    toUpdateJSON(): Pick<UserDTO, 'id' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles' | 'enabled' | 'departmentId' | 'availabilities' | 'shifts'> {
+    toUpdateJSON(): Pick<UserDTO, 'id' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles' | 'enabled' | 'departmentId' | 'availabilities' | 'shifts' | 'occupied'> {
         return {
             id: this.id,
             firstName: this.firstName,
@@ -145,6 +186,7 @@ export class Userx implements UserDTO {
             departmentId: this.departmentId,
             availabilities: this.availabilities,
             shifts: this.shifts,
+            occupied: this.occupied,
         };
     }
 
@@ -170,6 +212,7 @@ export class Userx implements UserDTO {
             departmentId: 0,
             availabilities: [],
             shifts: [],
+            occupied: [],
         });
     }
 
