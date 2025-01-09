@@ -55,15 +55,6 @@ public class UserxController {
         return user.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @PostMapping("/absent")
-    public ResponseEntity<AbsenceDTO> createAbsence(@Valid @RequestBody AbsenceDTO absenceDTO) {
-        Userx user = userService.getAuthenticatedUser();
-        AbsenceMapper absenceMapper = new AbsenceMapper();
-        Absence absence = absenceMapper.mapFrom(absenceDTO);
-        user.getAbsences().add(absence);
-        return ResponseEntity.status(HttpStatus.CREATED).body(absenceMapper.mapTo(absence));
-    }
-    
     @GetMapping("/me")
     public ResponseEntity<UserxDTO> getCurrentUser() {
         Userx authenticatedUser = userService.getAuthenticatedUser();
