@@ -1,7 +1,10 @@
 package at.qe.skeleton.tests;
 
 import at.qe.skeleton.model.Department;
+import at.qe.skeleton.model.Userx;
+import at.qe.skeleton.model.UserxRole;
 import at.qe.skeleton.services.DepartmentService;
+import at.qe.skeleton.services.UserxService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.internal.util.collections.Sets;
@@ -11,9 +14,6 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.web.WebAppConfiguration;
 
-import at.qe.skeleton.model.Userx;
-import at.qe.skeleton.model.UserxRole;
-import at.qe.skeleton.services.UserxService;
 import java.util.Optional;
 
 /**

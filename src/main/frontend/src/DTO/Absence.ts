@@ -1,18 +1,13 @@
 /**
  * Interface for the Availability DTO
  */
-
-
 export interface AvailabilityDTO {
     id?: number;
     userId: number;
     startDateTime: string;
     endDateTime: string;
     recurring: boolean;
-
-
 }
-
 
 /**
  * Class representing an Availability

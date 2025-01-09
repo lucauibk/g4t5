@@ -40,7 +40,7 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   private Department department;
 
   @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
-  private List<Availability> availabilities = new ArrayList<>();
+  private List<Absence> absences = new ArrayList<>();
 
   @ManyToMany(mappedBy = "users")
   private List<Shift> shifts = new ArrayList<>();
@@ -161,8 +161,8 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
     return department;
   }
 
-  public List<Availability> getAvailabilities() {
-    return availabilities;
+  public List<Absence> getAbsences() {
+    return absences;
   }
 
   public List<Shift> getShifts() {
@@ -173,8 +173,8 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
     this.department = department;
   }
 
-  public void setAvailabilities(List<Availability> availabilities) {
-    this.availabilities = availabilities;
+  public void setAbsences(List<Absence> absences) {
+    this.absences = absences;
   }
 
   public void setShifts(List<Shift> shifts) {
