@@ -29,7 +29,7 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/users")
 public class UserxController {
- 
+
     private final UserxMapper userMapper;
     private final UserxService userService;
 
@@ -75,6 +75,15 @@ public class UserxController {
         Userx authenticatedUser = userService.getAuthenticatedUser();
         Collection<Absence> absences = authenticatedUser.getAbsences();
         return ResponseEntity.ok(absences.stream().map(absenceMapper::mapTo).toList());
+    }
+
+    @PostMapping("/absent")
+    public ResponseEntity<AbsenceDTO> createAbsence(@Valid @RequestBody AbsenceDTO absenceDTO) {
+        Userx user = userService.getAuthenticatedUser();
+        AbsenceMapper absenceMapper = new AbsenceMapper();
+        Absence absence = absenceMapper.mapFrom(absenceDTO);
+        user.getAbsences().add(absence);
+        return ResponseEntity.status(HttpStatus.CREATED).body(absenceMapper.mapTo(absence));
     }
 
     @GetMapping("/authenticated")
