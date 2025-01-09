@@ -173,7 +173,7 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
     this.department = department;
   }
 
-  public void setAvailabilities(List<Absence> absences) {
+  public void setAbsences(List<Absence> absences) {
     this.absences = absences;
   }
 
