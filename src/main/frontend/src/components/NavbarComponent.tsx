@@ -23,7 +23,7 @@ const NavbarComponent: React.FC = () => {
         items: [
             {label: 'Manage Users', icon: 'pi pi-star', url: ManageUsersRoute.url},
             {label: 'Absence', icon: 'pi pi-star', url: AbsenceRoute.url},
-            {label: 'Departments', icon: 'pi pi-start', url: DepartmentRoute.url}
+            {label: 'Departments', icon: 'pi pi-star', url: DepartmentRoute.url}
         ]
     }, {
         label: "Logout", icon: "pi pi-sign-out", url: "/logout"

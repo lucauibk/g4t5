@@ -6,7 +6,7 @@ import { Absence, AbsenceDTO } from "../DTO/Absence";
 
 const AbsenceComponent: React.FC = () => {
     const { currentUser } = useUser();
-    const isManager = currentUser?.roles.includes(UserxRole.MANAGER);
+    const isAdmin = currentUser?.roles.includes(UserxRole.ADMIN);
 
     const [absences, setAbsences] = useState<Absence[]>([]);
     const [newAbsence, setNewAbsence] = useState<Absence>(Absence.empty());
@@ -26,7 +26,7 @@ const AbsenceComponent: React.FC = () => {
     useEffect(() => {
         const fetchAbsences = async () => {
             try {
-                const endpoint = isManager
+                const endpoint = isAdmin
                     ? "/api/admin/allAbsents"
                     : "/api/users/absents";
 
@@ -40,7 +40,7 @@ const AbsenceComponent: React.FC = () => {
         };
 
         fetchAbsences();
-    }, [isManager]);
+    }, [isAdmin]);
 
     const handleChange = (field: keyof AbsenceDTO, value: string | boolean) => {
         setNewAbsence((prev) => new Absence({ ...prev.toJSON(), [field]: value }));
@@ -66,7 +66,7 @@ const AbsenceComponent: React.FC = () => {
             {error && <div className="error-message">{error}</div>}
 
             {/* Absence Form for Employees */}
-            {!isManager && (
+            {!isAdmin && (
                 <form className="absence-form">
                     <label className="absence-label">
                         Startdatum:
@@ -107,14 +107,14 @@ const AbsenceComponent: React.FC = () => {
 
             {/* Absences List */}
             <div className="absence-list">
-                <h2>{isManager ? "Alle Abwesenheiten" : "Ihre Abwesenheiten"}</h2>
+                <h2>{isAdmin ? "Alle Abwesenheiten" : "Ihre Abwesenheiten"}</h2>
                 <ul>
                     {absences.length > 0 ? (
                         absences.map((absence) => (
                             <li key={absence.id} className="absence-item">
                                 {absence.startDateTime} bis {absence.endDateTime} -{" "}
                                 {absence.recurring ? "Wiederkehrend" : "Einmalig"}
-                                {isManager && absence.userId && (
+                                {isAdmin && absence.userId && (
                                     <span> (Mitarbeiter ID: {absence.userId})</span>
                                 )}
                             </li>
