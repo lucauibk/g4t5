@@ -22,14 +22,14 @@ public class ShiftPlanController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('ADMIN')")
+    //@PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<ShiftPlan> createShiftPlan(@RequestBody ShiftPlan shiftPlan) {
         ShiftPlan createdShiftPlan = shiftPlanService.createShiftPlan(shiftPlan);
         return ResponseEntity.ok(createdShiftPlan);
     }
 
     @PostMapping("/{shiftPlanId}")
-    @PreAuthorize("hasAuthority('ADMIN')")
+    //@PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<Shift> addShift(@PathVariable Long shiftPlanId, @RequestBody Shift shift) {
         try {
             Shift createdShift = shiftPlanService.addShift(shiftPlanId, shift);
@@ -40,7 +40,7 @@ public class ShiftPlanController {
     }
 
     @DeleteMapping("/{shiftPlanId}/{shiftId}")
-    @PreAuthorize("hasAuthority('ADMIN')")
+    //@PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<Void> removeShift(@PathVariable Long shiftPlanId, @PathVariable Long shiftId) {
         try {
             shiftPlanService.removeShift(shiftPlanId, shiftId);
@@ -51,7 +51,7 @@ public class ShiftPlanController {
     }
 
     @GetMapping("/{shiftPlanId}")
-    @PreAuthorize("hasAuthority('ADMIN')")
+    //@PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<Boolean> validateShiftPlan(@PathVariable Long shiftPlanId) {
         try {
             boolean isValid = shiftPlanService.validateShiftPlan(shiftPlanId);

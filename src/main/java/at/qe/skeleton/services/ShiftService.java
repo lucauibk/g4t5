@@ -5,32 +5,28 @@ import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.exceptions.UserIsNotAvailableForShiftTimeException;
 import at.qe.skeleton.model.Absence;
 import at.qe.skeleton.model.Shift;
-import at.qe.skeleton.model.ShiftPlan;
 import at.qe.skeleton.model.Userx;
-import at.qe.skeleton.repositories.ShiftPlanRepository;
 import at.qe.skeleton.repositories.ShiftRepository;
-import at.qe.skeleton.repositories.UserxRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.Collection;
 import java.util.Optional;
 
 @Component
 @Scope("application")
 public class ShiftService {
+
     private final ShiftRepository shiftRepository;
-    private final UserxRepository userxRepository;
-    private final ShiftPlanRepository shiftPlanRepository;
+    private final UserxService userxService;
 
     @Autowired
-    public ShiftService(ShiftRepository shiftRepository, UserxRepository userxRepository, ShiftPlanRepository shiftPlanRepository) {
+    public ShiftService(ShiftRepository shiftRepository, UserxService userxService) {
         this.shiftRepository = shiftRepository;
-        this.userxRepository = userxRepository;
-        this.shiftPlanRepository = shiftPlanRepository;
+        this.userxService = userxService;
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -39,20 +35,20 @@ public class ShiftService {
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
-    public List<Shift> getAllShifts() {
+    public Collection<Shift> getAllShifts() {
         return shiftRepository.findAll();
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     public Shift assignEmployeeToShift(Long shiftId, Long userId) throws ShiftDoesNotExistException, UserDoesNotExistException, UserIsNotAvailableForShiftTimeException {
-        Optional<Shift> shiftOpt = shiftRepository.findById(shiftId);
-        Optional<Userx> userOpt = userxRepository.findById(userId);
+        Optional<Shift> shiftOpt = loadShift(shiftId);
+        Optional<Userx> userOpt = userxService.loadUser(userId);
 
         return shiftOpt.map(shift ->
                 userOpt.filter(user -> isUserAvailableForShift(user, shift)).map(user -> {
                     shift.getUsers().add(user);
                     user.getShifts().add(shift);
-                    userxRepository.save(user);
+                    userxService.saveUser(user);
                     return shiftRepository.save(shift);
                 }).orElseThrow(() -> new UserIsNotAvailableForShiftTimeException(userId)))
         .orElseThrow(() -> new ShiftDoesNotExistException(shiftId));
@@ -63,9 +59,9 @@ public class ShiftService {
         LocalDateTime shiftEnd = shift.getEndDate();
         for (Absence absence : user.getAbsences()) {
             if (absence.getStartDateTime().isBefore(shiftEnd) && absence.getEndDateTime().isAfter(shiftStart)) {
-                return true;
+                return false;
             }
         }
-        return false;
+        return true;
     }
 }
