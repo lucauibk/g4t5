@@ -1,96 +1,98 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useUser } from "../Contexts/AuthenticatedUserContext";
-import {UserxRole} from "../DTO/Userx";
-
-interface Absence {
-    id: number;
-    startDate: string;
-    endDate: string;
-    reason: string;
-    employeeId?: string;
-}
+import { UserxRole } from "../DTO/Userx";
+import { Absence, AbsenceDTO } from "../DTO/Absence";
 
 const AbsenceComponent: React.FC = () => {
-    const { currentUser } = useUser(); // Zugriff auf den aktuellen Benutzer
-    const isManager = currentUser?.roles.includes("MANAGER" as UserxRole); // Rollenprüfung
-    const userId = currentUser?.id;
+    const { currentUser } = useUser();
+    const isManager = currentUser?.roles.includes(UserxRole.MANAGER);
 
     const [absences, setAbsences] = useState<Absence[]>([]);
-    const [startDate, setStartDate] = useState<string>("");
-    const [endDate, setEndDate] = useState<string>("");
-    const [reason, setReason] = useState<string>("");
+    const [newAbsence, setNewAbsence] = useState<Absence>(Absence.empty());
+    const [error, setError] = useState<string | null>(null);
 
-    // Abrufen der Abwesenheiten
+    const formatDateForInput = (date: string): string => {
+        try {
+            // Kürzt ISO-Format auf "yyyy-MM-ddThh:mm gab feheler im web"
+            return new Date(date).toISOString().slice(0, 16);
+        } catch (e) {
+            console.error("Invalid date format:", date);
+            return "";
+        }
+    };
+
+    // Fetch absences
     useEffect(() => {
         const fetchAbsences = async () => {
             try {
-                const mockAbsences = isManager
-                    ? [
-                        { id: 1, startDate: "2025-01-10", endDate: "2025-01-15", reason: "Vacation", employeeId: "101" },
-                        { id: 2, startDate: "2025-02-01", endDate: "2025-02-05", reason: "Sick Leave", employeeId: "102" },
-                    ]
-                    : [
-                        { id: 3, startDate: "2025-03-10", endDate: "2025-03-15", reason: "Personal", employeeId: userId ? String(userId) : undefined },
-                    ];
-                const simulatedResponse = await new Promise<Absence[]>((resolve) =>
-                    setTimeout(() => resolve(mockAbsences), 500)
-                );
+                const endpoint = isManager
+                    ? "/api/admin/allAbsents"
+                    : "/api/users/absents";
 
-                setAbsences(simulatedResponse);
+                const response = await axios.get<AbsenceDTO[]>(endpoint);
+                const absenceList = response.data.map((data) => Absence.fromJSON(data));
+                setAbsences(absenceList);
             } catch (error) {
+                setError("Fehler beim Abrufen der Abwesenheiten.");
                 console.error("Error fetching absences:", error);
             }
         };
-        fetchAbsences();
-    }, [isManager, userId]);
 
-    // Hinzufügen einer Abwesenheit
+        fetchAbsences();
+    }, [isManager]);
+
+    const handleChange = (field: keyof AbsenceDTO, value: string | boolean) => {
+        setNewAbsence((prev) => new Absence({ ...prev.toJSON(), [field]: value }));
+    };
+
     const handleSubmit = async () => {
-        const newAbsence = { startDate, endDate, reason };
         try {
-            await axios.post("/absences", { // add route
-                ...newAbsence,
-                userId,
-            });
-            setAbsences([...absences, { ...newAbsence, id: absences.length + 1 }]);
-            setStartDate("");
-            setEndDate("");
-            setReason("");
+            const endpoint = "/api/users/absent";
+            const response = await axios.post<AbsenceDTO>(endpoint, newAbsence.toJSON());
+
+            const createdAbsence = Absence.fromJSON(response.data);
+            setAbsences((prev) => [...prev, createdAbsence]);
+            setNewAbsence(Absence.empty());
         } catch (error) {
+            setError("Fehler beim Speichern der Abwesenheit.");
             console.error("Error adding absence:", error);
         }
     };
 
     return (
         <div className="absence-form-container">
+            {/* Error Message */}
+            {error && <div className="error-message">{error}</div>}
+
+            {/* Absence Form for Employees */}
             {!isManager && (
                 <form className="absence-form">
                     <label className="absence-label">
                         Startdatum:
                         <input
                             className="absence-input"
-                            type="date"
-                            value={startDate}
-                            onChange={(e) => setStartDate(e.target.value)}
+                            type="datetime-local"
+                            value={formatDateForInput(newAbsence.startDateTime)}
+                            onChange={(e) => handleChange("startDateTime", e.target.value)}
                         />
                     </label>
                     <label className="absence-label">
                         Enddatum:
                         <input
                             className="absence-input"
-                            type="date"
-                            value={endDate}
-                            onChange={(e) => setEndDate(e.target.value)}
+                            type="datetime-local"
+                            value={formatDateForInput(newAbsence.endDateTime)}
+                            onChange={(e) => handleChange("endDateTime", e.target.value)}
                         />
                     </label>
                     <label className="absence-label">
-                        Grund (optional):
+                        Wiederkehrend:
                         <input
                             className="absence-input"
-                            type="text"
-                            value={reason}
-                            onChange={(e) => setReason(e.target.value)}
+                            type="checkbox"
+                            checked={newAbsence.recurring}
+                            onChange={(e) => handleChange("recurring", e.target.checked)}
                         />
                     </label>
                     <button
@@ -102,18 +104,24 @@ const AbsenceComponent: React.FC = () => {
                     </button>
                 </form>
             )}
+
+            {/* Absences List */}
             <div className="absence-list">
                 <h2>{isManager ? "Alle Abwesenheiten" : "Ihre Abwesenheiten"}</h2>
                 <ul>
-                    {absences.map((absence) => (
-                        <li key={absence.id} className="absence-item">
-                            {absence.startDate} bis {absence.endDate} - Grund:{" "}
-                            {absence.reason || "Kein Grund angegeben"}
-                            {isManager && absence.employeeId && (
-                                <span> (Mitarbeiter ID: {absence.employeeId})</span>
-                            )}
-                        </li>
-                    ))}
+                    {absences.length > 0 ? (
+                        absences.map((absence) => (
+                            <li key={absence.id} className="absence-item">
+                                {absence.startDateTime} bis {absence.endDateTime} -{" "}
+                                {absence.recurring ? "Wiederkehrend" : "Einmalig"}
+                                {isManager && absence.userId && (
+                                    <span> (Mitarbeiter ID: {absence.userId})</span>
+                                )}
+                            </li>
+                        ))
+                    ) : (
+                        <p>Keine Abwesenheiten vorhanden.</p>
+                    )}
                 </ul>
             </div>
         </div>
