@@ -4,9 +4,10 @@
  */
 import React from 'react';
 import {Menubar} from "primereact/menubar";
-import {HomePageRoute, ManageUsersRoute} from "../routes";
+import {AbsenceRoute, HomePageRoute, ManageUsersRoute} from "../routes";
 import {useUser} from "../Contexts/AuthenticatedUserContext";
 import {UserxRole} from "../DTO/Userx";
+import colors from '../theme/Colors';
 
 /**
  * Navbar component.
@@ -16,12 +17,13 @@ const NavbarComponent: React.FC = () => {
     const { currentUser } = useUser();
 
     const items = [{
-        label: 'Home', icon: 'pi pi-home', url: HomePageRoute.url
+        label: 'Staff Management System', icon: '', url: HomePageRoute.url
     }, {
-        label: 'Admin Submenu', icon: 'pi pi-star',
-        items: [{
-            label: 'Manage Users', icon: 'pi pi-star', url: ManageUsersRoute.url
-        }]
+        label: '', icon: 'pi pi-star',
+        items: [
+            {label: 'Manage Users', icon: 'pi pi-star', url: ManageUsersRoute.url},
+            {label: 'Absence', icon: 'pi pi-star', url: AbsenceRoute.url}
+        ]
     }, {
         label: "Logout", icon: "pi pi-sign-out", url: "/logout"
     }];
@@ -36,7 +38,7 @@ const NavbarComponent: React.FC = () => {
 
     return (
         <div className="card">
-            <Menubar model={getItems()} />
+            <Menubar style={{backgroundColor:`${colors.lightBackground}`}} model={getItems()} />
         </div>
     );
 }

@@ -1,4 +1,4 @@
-/* Basic Styles */
+@import url('Theme.css');
 
 .App {
   text-align: center;
@@ -20,13 +20,108 @@
 }
 
 .App-header {
-  background-color: #f6f6f6;
+  background-color: var(--light-background);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   font-size: calc(10px + 2vmin);
+}
+
+.homepage-container {
+  display: flex;
+  flex-direction: column; /* Stack top-pane and content-pane vertically */
+  width: 100%;
+  height: 100%;
+}
+
+.top-pane {
+  width: 100%;
+  background-color: #e0e0e0; /* Optional: Add a background color */
+  padding: 10px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.days-container {
+  display: flex;
+  justify-content: space-between; /* Space out the days evenly */
+  gap: 10px; /* Optional: Add space between days */
+}
+
+.content-pane {
+  display: flex;
+  flex: 1; /* Allow content pane to grow and fill the remaining space */
+}
+
+.left-pane {
+  width: 20vw;
+  margin-top: 10vh;
+  background-color: var(--white);
+  padding: 10px;
+}
+
+.right-pane {
+  width: 100vw;
+  background-color: var(--pure-white);
+  padding: 10px;
+}
+
+.person-cell {
+  display: flex;
+  align-items: center;
+  padding: 10%;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.person-cell.service {
+  background-color: #f8f9fa;
+}
+
+.person-cell.kiosk {
+  background-color: #fff7e6;
+}
+
+.person-cell.mcafe {
+  background-color: #fdecea;
+}
+
+.person-cell .avatar {
+  width: 40px;
+  height: 40px;
+  margin-right: 10px;
+}
+
+.person-cell .avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.placeholder-avatar {
+  width: 100%;
+  height: 100%;
+  background-color: #ccc;
+  border-radius: 50%;
+}
+
+.details {
+  flex-grow: 1;
+}
+
+.name {
+  font-weight: bold;
+}
+
+.role {
+  font-size: 0.9em;
+  color: #666;
+}
+
+.score {
+  font-weight: bold;
+  color: #333;
 }
 
 .App-link {
