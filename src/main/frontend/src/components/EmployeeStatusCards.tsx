@@ -7,7 +7,7 @@ import {
     Legend,
     Title,
 } from 'chart.js';
-import '../styles/EmployeeStatusCards.css'; // CSS für Styling
+//import '../styles/EmployeeStatusCards.css'; // CSS für Styling
 
 // Registriere ChartJS-Komponenten
 ChartJS.register(ArcElement, Tooltip, Legend, Title);

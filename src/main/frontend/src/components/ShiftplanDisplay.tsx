@@ -1,6 +1,6 @@
 import React from 'react';
 
-import '../styles/ShiftPlanDisplay.css';
+//import '../styles/ShiftPlanDisplay.css';
 
 import {Shift} from "../DTO/Shift";
 import {ShiftPlan} from "../DTO/ShiftPlan"; // CSS-Datei für das Layout

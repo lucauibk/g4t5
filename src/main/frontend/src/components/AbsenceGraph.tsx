@@ -10,15 +10,15 @@ import {
     Tooltip,
     Legend,
 } from 'chart.js';
-import {Availability} from "../DTO/Availability";
-import {fetchAllAvailabilities} from "../utilities/AvailabilityCRUD";
+import {Absence} from "../DTO/Absence";
+import {fetchAllAvailabilities} from "../utilities/AbsenceCRUD";
 import {getDummyAvailabilities} from "../dummy/Dummy";
 
 // Registriere ChartJS-Komponenten
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
-const AvailabilityBarChart: React.FC = () => {
-    const [availabilities, setAvailabilities] = useState<Availability[]>([]);
+const AbsenceBarChart: React.FC = () => {
+    const [availabilities, setAvailabilities] = useState<Absence[]>([]);
   /*  const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
@@ -93,4 +93,4 @@ const AvailabilityBarChart: React.FC = () => {
     );
 };
 
-export default AvailabilityBarChart;
+export default AbsenceBarChart;

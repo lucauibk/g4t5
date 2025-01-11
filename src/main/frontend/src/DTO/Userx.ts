@@ -45,6 +45,7 @@ export interface UserDTO {
     departmentId?: number;
     absences?: number[];
     shifts?: number[];
+    occupied: Day[];
 }
 
 /**
@@ -67,6 +68,8 @@ export class Userx implements UserDTO {
     departmentId?: number;
     absences?: number[];
     shifts?: number [] =[];
+    occupied: Day[];
+
 
     /**
      * Constructor for the User class
@@ -89,6 +92,7 @@ export class Userx implements UserDTO {
         this.departmentId = data.departmentId;
         this.absences = data.absences ?? [];
         this.shifts = data.shifts ?? [];
+        this.occupied = data.occupied;
     }
 
     /**
@@ -121,6 +125,7 @@ export class Userx implements UserDTO {
             departmentId: this.departmentId,
             absences: this.absences,
             shifts: this.shifts,
+            occupied: this.occupied,
         };
     }
 
@@ -128,7 +133,7 @@ export class Userx implements UserDTO {
      * Serialize the User instance to JSON for creating a new user
      * @returns JSON object with the fields required for creating a new user
      */
-    toCreateJSON(): Pick<UserDTO, 'username' | 'password' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles' | 'enabled' | 'departmentId'> {
+    toCreateJSON(): Pick<UserDTO, 'username' | 'password' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles' | 'enabled' | 'departmentId' | 'occupied'> {
         return {
             username: this.username,
             password: this.password,
@@ -139,6 +144,7 @@ export class Userx implements UserDTO {
             enabled: this.enabled,
             roles: this.roles,
             departmentId: this.departmentId,
+            occupied: this.occupied,
         };
     }
 
@@ -146,7 +152,7 @@ export class Userx implements UserDTO {
      * Serialize the User instance to JSON for updating an existing user
      * @returns JSON object with the fields required for updating a user
      */
-    toUpdateJSON(): Pick<UserDTO, 'id' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles' | 'enabled' | 'departmentId' | 'absences' | 'shifts'> {
+    toUpdateJSON(): Pick<UserDTO, 'id' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles' | 'enabled' | 'departmentId' | 'absences' | 'shifts' | 'occupied'> {
         return {
             id: this.id,
             firstName: this.firstName,
@@ -158,6 +164,7 @@ export class Userx implements UserDTO {
             departmentId: this.departmentId,
             absences: this.absences,
             shifts: this.shifts,
+            occupied: this.occupied,
         };
     }
 
@@ -183,6 +190,7 @@ export class Userx implements UserDTO {
             departmentId: 0,
             absences: [],
             shifts: [],
+            occupied: [],
         });
     }
 

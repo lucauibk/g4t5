@@ -1,10 +1,10 @@
 import React from 'react';
 
-import '../styles/Homepage.css';
+//import '../styles/Homepage.css';
 import NavbarComponent from "../components/NavbarComponent";
 import Remember from "../components/Remember";
-import NewestAvailabilityList from "../components/NewestAvailabilityList";
-import AvailabilityGraph from "../components/AvailabilityGraph";
+import NewestAbsenceList from "../components/NewestAbsenceList";
+import AbsenceGraph from "../components/AbsenceGraph";
 import {useUser} from "../Contexts/AuthenticatedUserContext";
 import {getUpdatedDummyDepartments} from "../dummy/dummyDepartment";
 import EmployeeStatusCards from "../components/EmployeeStatusCards";
@@ -37,32 +37,26 @@ const Homepage: React.FC = () => {
     shiftPlan.shifts = shifts.map(shift => shift.id!);
 
     return (
-        <div>
+        <div  >
             {/* Navigation Bar */}
             <NavbarComponent />
 
             {/* Main App Container */}
-            <div className="App">
-                <div className="homepage-container">
-                    {/* Top Pane */}
-                    <div className="top-pane">
-                        <Remember
-                            onMount={() => handleShowFooter(true)}
-                            onUnmount={() => handleShowFooter(false)}
-                            currentUser={currentUser}
-                            departments={departments}
+            <div className="h-screen bg-customWhite-middle">
+                <div className="h-[40%] ">
+                    <Remember
+                        onMount={() => handleShowFooter(true)}
+                        onUnmount={() => handleShowFooter(false)}
+                        currentUser={currentUser}
+                        departments={departments}
 
-                        />
-                        <EmployeeStatusCards/>
-                        <ShiftplanDisplay shifts={shifts} shiftPlan={shiftPlan}/>
-                    </div>
-
-                    {/* Content Pane */}
-
-
+                    />
                 </div>
+                <div className="">Element 2</div>
+                <div className="">Element 3</div>
 
             </div>
+
         </div>
     );
 };

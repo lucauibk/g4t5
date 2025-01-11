@@ -1,14 +1,16 @@
 import React, {useEffect} from "react";
 
 import {useUser} from "../Contexts/AuthenticatedUserContext";
-import "../styles/Remember.css"
+//import "../styles/Remember.css"
 import {rolesBodyTemplate} from "../utilities/rolesBodyTemplate";
 import {UserDTO} from "../DTO/Userx";
 import DashGraph from "./DashGraph";
-import AvailabilityGraph from "./AvailabilityGraph";
-import NewestAvailabilityList from "./NewestAvailabilityList";
+import AbsenceGraph from "./AbsenceGraph";
+import NewestAbsenceList from "./NewestAbsenceList";
 import {Department} from "../DTO/Department";
 import {generateDummyShifts} from "../dummy/DummyShift";
+import GridLayout from "./GridLayout";
+import Alle from "./Alle";
 
 const Remember: React.FC<{ onMount?: () => void; onUnmount?: () => void ;currentUser: any; departments: Department[]}> = ({ onMount, onUnmount,currentUser, departments }) => {
     useEffect(() => {
@@ -29,20 +31,23 @@ const Remember: React.FC<{ onMount?: () => void; onUnmount?: () => void ;current
     //const isAdmin = currentUser?.roles.some((role: string) => role.toLowerCase() === 'admin');
     const monitoredDepartments = departments.filter(department => department.managerId === currentUser?.id);
     return (
-        <div className="remember-container">
+
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-4 h-[100%] bg-blue p-4">
             {/* Linke Liste */}
-            <div className="list-section">
-                <NewestAvailabilityList/>
+            <div className="overflow-auto hide-scrollbar pt-10  rounded-lg shadow-2xl bg-white p-6">
+
+                <NewestAbsenceList/>
             </div>
 
             {/* Diagramm */}
-            <div className="graph-section">
-                <AvailabilityGraph/>
+            <div className="overflow-auto hide-scrollbar pt-10  rounded-lg shadow-2xl bg-white p-6">
+                <AbsenceGraph/>
                 {/* Block unter dem Diagramm */}
 
 
                 {/* Rechte Info-Box */}
-                <div className="info-section">
+                <div className="">
                     <h1 className="welcome-text">Welcome Back, {currentUser?.firstName}!</h1>
                     <div className="roles-list">
                         {currentUser?.roles.map((role: string, index: number) => (
@@ -54,7 +59,9 @@ const Remember: React.FC<{ onMount?: () => void; onUnmount?: () => void ;current
                     <p>{currentUser?.id}</p>
                 </div>
             </div>
-            <div className="monitored-departments">
+
+
+            <div className=" overflow-auto hide-scrollbar pt-10  rounded-lg shadow-2xl bg-white p-6">
                 <h2>Monitored Departments</h2>
                 {monitoredDepartments.length === 0 ? (
                     <p>No departments to monitor.</p>
@@ -70,7 +77,9 @@ const Remember: React.FC<{ onMount?: () => void; onUnmount?: () => void ;current
                     </ul>
                 )}
             </div>
+
         </div>
+
     );
 };
 
