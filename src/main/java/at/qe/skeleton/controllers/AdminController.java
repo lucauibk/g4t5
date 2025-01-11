@@ -71,7 +71,7 @@ public class AdminController {
     }
 
     @GetMapping("/allAbsents")
-    public ResponseEntity<Collection<AbsenceDTO>> getAllAvailabilities() {
+    public ResponseEntity<Collection<AbsenceDTO>> getAllAbsences() {
         AbsenceMapper absenceMapper = new AbsenceMapper();
         Collection<Userx> allUsers = userService.getAllUsers();
         Collection<List<Absence>> allAvailabilities = allUsers.stream().map(Userx::getAbsences).toList();
