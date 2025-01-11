@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -39,7 +40,8 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @ManyToOne(optional = false)
   private Department department;
 
-  @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+  @OneToMany(cascade = CascadeType.ALL)
+  @JsonManagedReference
   private List<Absence> absences = new ArrayList<>();
 
   @ManyToMany(mappedBy = "users")
