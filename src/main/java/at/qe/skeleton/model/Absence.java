@@ -14,7 +14,7 @@ public class Absence implements Persistable<Long>, Serializable, Comparable<Abse
     private Long id;
 
     @ManyToOne(optional = false)
-    @JsonIgnore
+    @JoinColumn(name = "user_id")
     private Userx user;
 
     private LocalDateTime startDateTime;

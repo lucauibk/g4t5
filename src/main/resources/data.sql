@@ -50,3 +50,10 @@ UPDATE USERX SET CREATE_USER_ID = (SELECT ID FROM USERX WHERE USERNAME = 'elvis'
 
 -- Add the not null constraint back
 ALTER TABLE USERX ALTER COLUMN CREATE_USER_ID SET NOT NULL;
+
+-- INSERT für den Benutzer mit den genannten Werten (Admin)
+INSERT INTO Absence (user_id, start_date_time, end_date_time, recurring)
+VALUES
+    (1, '2024-01-01 00:00:00', '2024-01-02 00:00:00', TRUE), -- Beispiel: Wiederkehrende Abwesenheit
+    (1, '2024-02-01 08:00:00', '2024-02-01 17:00:00', FALSE); -- Beispiel: Einmalige Abwesenheit
+
