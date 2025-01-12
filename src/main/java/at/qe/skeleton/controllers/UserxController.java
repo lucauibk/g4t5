@@ -44,15 +44,15 @@ public class UserxController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('ADMIN')")
-    public Collection<Userx> getAllUsers() {
-        return userService.getAllUsers();
+    public Collection<UserxDTO> getAllUsers() {
+        return userService.getAllUsers().stream().map(userMapper::mapTo).toList();
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<Userx> getUserById(@PathVariable Long id) {
+    public ResponseEntity<UserxDTO> getUserById(@PathVariable Long id) {
         Optional<Userx> user = userService.loadUser(id);
-        return user.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+        return user.map(userMapper::mapTo).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/me")
