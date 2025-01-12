@@ -11,7 +11,7 @@ import java.util.Objects;
 @Entity
 public class Department implements Persistable<Long>, Serializable, Comparable<Department> {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(unique = true, nullable = false, length = 100)

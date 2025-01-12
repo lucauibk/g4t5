@@ -1,5 +1,6 @@
 package at.qe.skeleton.controllers;
 
+import at.qe.skeleton.dtos.AbsenceDTO;
 import at.qe.skeleton.model.Absence;
 import at.qe.skeleton.services.AbsenceService;
 import org.springframework.http.HttpStatus;
@@ -7,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/absences")
@@ -19,9 +21,17 @@ public class AbsenceController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Absence>> getAllAbsences() {
+    public List<AbsenceDTO> getAbsences() {
         List<Absence> absences = absenceService.getAllAbsences();
-        return ResponseEntity.ok(absences);
+        return absences.stream()
+                .map(absence -> new AbsenceDTO(
+                        absence.getId(),
+                        absence.getUser() != null ? absence.getUser().getId() : null, // Only include user_id
+                        absence.getStartDateTime(),
+                        absence.getEndDateTime(),
+                        absence.isRecurring()
+                ))
+                .collect(Collectors.toList());
     }
 
     @GetMapping("/{id}")

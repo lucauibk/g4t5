@@ -3,7 +3,7 @@ import CalendarComponent from "./CalendarComponent";
 
 const ShiftPlan: React.FC = () => {
     return (
-        <div className="shift-plan" style={{ display: "flex", justifyContent: "center", marginTop: "50px" }}>
+        <div className="shift-plan" >
             <CalendarComponent></CalendarComponent>
         </div>
     )

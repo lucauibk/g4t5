@@ -7,6 +7,7 @@ import axios from "axios";
 export const API_BASE_URL = process.env.REACT_APP_BACKEND_SERVER_URL
 
 // Or set globally for all requests
+axios.defaults.headers.common['Content-Type'] = 'application/x-www-form-urlencoded';
 axios.defaults.withCredentials = true;
 
 export const AUTH_STATUS = {
