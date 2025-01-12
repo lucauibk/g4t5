@@ -1,5 +1,8 @@
 package at.qe.skeleton.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.data.domain.Persistable;
@@ -15,11 +18,13 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, cascade = CascadeType.ALL)
     private ShiftPlan shiftPlan;
 
-    @ManyToMany
+    @ManyToMany(cascade = CascadeType.ALL)
     @JoinTable(name = "shift_userx", joinColumns = @JoinColumn(name = "shift_id"), inverseJoinColumns = @JoinColumn(name = "userx_id"))
+    @JsonManagedReference
+    @JsonIgnore
     private List<Userx> users = new ArrayList<>();
 
     @CreationTimestamp

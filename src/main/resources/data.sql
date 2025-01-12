@@ -2,7 +2,9 @@
 -- If not, insert a department for testing
 
 -- Insert a test department into the DEPARTMENT table
-INSERT INTO DEPARTMENT (ID, NAME) VALUES (1, 'HR'); -- Adjust according to your department setup
+INSERT INTO DEPARTMENT (ID, NAME) VALUES (1, 'IT Department');
+INSERT INTO DEPARTMENT (ID, NAME) VALUES (2, 'HR Department');
+INSERT INTO DEPARTMENT (ID, NAME) VALUES (3, 'Finance Department');
 
 -- Drop the not null constraint (you can use ALTER TABLE depending on your database)
 ALTER TABLE USERX ALTER COLUMN CREATE_USER_ID DROP NOT NULL;
@@ -57,3 +59,20 @@ VALUES
     (1, '2024-01-01 00:00:00', '2024-01-02 00:00:00', TRUE), -- Beispiel: Wiederkehrende Abwesenheit
     (1, '2024-02-01 08:00:00', '2024-02-01 17:00:00', FALSE); -- Beispiel: Einmalige Abwesenheit
 
+INSERT INTO Absence (user_id, start_date_time, end_date_time, recurring)
+VALUES
+    (1, '2024-01-01 00:00:00', '2024-01-02 00:00:00', TRUE), -- Beispiel: Wiederkehrende Abwesenheit
+    (1, '2024-02-01 08:00:00', '2024-02-01 17:00:00', FALSE); -- Beispiel: Einmalige Abwesenheit
+
+INSERT INTO shift_plan (department_id, week_start_date) VALUES (1, '2025-01-06'), (2, '2025-01-13');
+
+INSERT INTO shift (shift_plan_id, start_date, end_date) VALUES
+    (1, '2025-01-06 08:00:00', '2025-01-06 16:00:00'),
+    (1, '2025-01-07 08:00:00', '2025-01-07 16:00:00'),
+    (2, '2025-01-13 08:00:00', '2025-01-13 16:00:00');
+
+INSERT INTO shift_userx (shift_id, userx_id) VALUES
+    (1, 1),
+    (1, 2),
+    (2, 2),
+    (3, 3);

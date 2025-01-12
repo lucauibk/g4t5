@@ -6,5 +6,4 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface AbsenceRepository extends JpaRepository<Absence, Long> {
-    // Zusätzliche benutzerdefinierte Abfragen können hier hinzugefügt werden
 }

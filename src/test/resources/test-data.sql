@@ -46,3 +46,15 @@ VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'elvis'), 'ADMIN');
 
 INSERT INTO USERX_USERX_ROLE (USERX_ID, ROLES)
 VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'elvis'), 'EMPLOYEE');
+
+INSERT INTO Absence (user_id, start_date_time, end_date_time, recurring)
+VALUES
+    (1, '2024-01-01 00:00:00', '2024-01-02 00:00:00', TRUE), -- Beispiel: Wiederkehrende Abwesenheit
+    (1, '2024-02-01 08:00:00', '2024-02-01 17:00:00', FALSE); -- Beispiel: Einmalige Abwesenheit
+
+INSERT INTO shiftplan (id, department_id, week_start_date) VALUES (1, 1, '2025-01-06'), (2, 2, '2025-01-13');
+
+INSERT INTO Shift (id, shift_plan_id, start_date, end_date) VALUES
+                                                                (1, 1, '2025-01-06 08:00:00', '2025-01-06 16:00:00'),
+                                                                (2, 1, '2025-01-07 08:00:00', '2025-01-07 16:00:00'),
+                                                                (3, 2, '2025-01-13 08:00:00', '2025-01-13 16:00:00');
