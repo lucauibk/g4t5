@@ -37,17 +37,17 @@ public class ShiftService {
         shiftRepository.delete(shift);
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('MANAGER')")
     public Optional<Shift> loadShift(Long id) {
         return shiftRepository.findById(id);
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('MANAGER')")
     public Collection<Shift> getAllShifts() {
         return shiftRepository.findAll();
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('MANAGER')")
     public Shift assignEmployeeToShift(Long shiftId, Long userId) throws ShiftDoesNotExistException, UserDoesNotExistException, UserIsNotAvailableForShiftTimeException {
         Optional<Shift> shiftOpt = loadShift(shiftId);
         Optional<Userx> userOpt = userxService.loadUser(userId);
