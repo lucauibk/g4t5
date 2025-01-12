@@ -12,6 +12,7 @@ import {
 import axios from 'axios';
 import { Absence } from "../DTO/Absence";
 import { Userx } from "../DTO/Userx";
+import ShiftsonDay from "./ShiftsonDay";
 
 // Registriere Chart.js-Komponenten
 ChartJS.register(CategoryScale, LinearScale, ArcElement, Title, Tooltip, Legend);
@@ -26,12 +27,12 @@ const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
         occupied: 0,
         free: 0,
     });
+    const [freeUsers, setFreeUsers] = useState<Userx[]>([]); // Liste der freien Mitarbeiter
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         async function loadData() {
             try {
-                // Datum in ein Date-Objekt umwandeln
                 const targetDate = new Date(date);
 
                 // Fetch all absences
@@ -60,6 +61,7 @@ const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
                 ) as Userx[];
 
                 // Count users into absence, occupied, and free categories
+                const freeUsersList: Userx[] = [];
                 const statusCounts = users.reduce<{ absence: number; occupied: number; free: number }>(
                     (acc, user) => {
                         const hasAbsence = absences.some(
@@ -75,6 +77,7 @@ const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
                             acc.occupied += 1; // User is occupied on the given date
                         } else {
                             acc.free += 1; // User is free on the given date
+                            freeUsersList.push(user); // Add to free users list
                         }
 
                         return acc;
@@ -83,6 +86,7 @@ const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
                 );
 
                 setUserStatuses(statusCounts);
+                setFreeUsers(freeUsersList); // Set free users
             } catch (err) {
                 console.error('Error loading data:', err);
                 setError('Failed to load data');
@@ -91,6 +95,11 @@ const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
 
         loadData();
     }, [date]);
+
+    const handleDragStart = (event: React.DragEvent<HTMLButtonElement>, user: Userx) => {
+        event.dataTransfer.setData('application/json', JSON.stringify(user));
+        console.log(`Dragging user: ${user.fullName}`);
+    };
 
     if (error) {
         return <div>Error: {error}</div>;
@@ -137,7 +146,34 @@ const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
 
     return (
         <div>
+            {/* Doughnut Graph */}
             <Doughnut data={chartData} options={chartOptions} />
+
+            {/* Drag-and-Drop Buttons für freie Mitarbeiter */}
+            <div className="mt-8">
+                <h3 className="text-lg font-semibold mb-4">Free Employees</h3>
+                {freeUsers.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                        {freeUsers.map((user) => (
+                            <button
+                                key={user.id}
+                                className="px-4 py-2 bg-green-500 text-white rounded-lg shadow hover:bg-green-600"
+                                draggable
+                                onDragStart={(event) => handleDragStart(event, user)}
+                            >
+                                {user.fullName}
+                            </button>
+                        ))}
+                    </div>
+                ) : (
+                    <p className="text-gray-600">No free employees available.</p>
+                )}
+            </div>
+
+            {/* Shift Plan Anzeige */}
+            <div>
+                <ShiftsonDay date={date} />
+            </div>
         </div>
     );
 };

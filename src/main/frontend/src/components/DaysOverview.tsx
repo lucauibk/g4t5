@@ -109,21 +109,7 @@ const DaysOverview: React.FC = () => {
                 ))}
             </div>
 
-            {/* Liste der freien Mitarbeiter */}
-             <div className="mt-8">
-                <h3 className="text-xl font-semibold mb-4">Free Employees on {currentWeekStart.toDateString()}</h3>
-                <ul className="list-disc ml-6">
-                    {freeUsers.length > 0 ? (
-                        freeUsers.map((user) => (
-                            <li key={user.id} className="text-lg">
-                                {user.fullName}
-                            </li>
-                        ))
-                    ) : (
-                        <p className="text-lg text-gray-600">No free employees on this day.</p>
-                    )}
-                </ul>
-            </div>
+
 
 
         </div>

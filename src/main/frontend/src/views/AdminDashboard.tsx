@@ -56,7 +56,7 @@ const AdminDashboard: React.FC = () => {
                 <div className="h-screen bg-customWhite-middle">
                     <DaysOverview/>
                 </div>
-                <div className="">Element 3</div>
+
 
             </div>
 
