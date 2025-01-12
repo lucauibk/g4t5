@@ -49,7 +49,7 @@ const DaysOverview: React.FC = () => {
                 const usersResponse = await fetch('/api/users');
                 const usersData: Userx[] = await usersResponse.json();
                 setAllUsers(usersData);
-                const shiftsResponse = await fetch('/api/shifts');
+                const shiftsResponse = await fetch('/api/shift');
                 const shiftsData: Shift[] = await shiftsResponse.json();
 
                 const shiftPlansResponse = await fetch('/api/shiftplans');
