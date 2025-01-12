@@ -10,23 +10,23 @@ import {
     Tooltip,
     Legend,
 } from 'chart.js';
-import {Absence} from "../DTO/Absence";
-import {fetchAllAvailabilities} from "../utilities/AbsenceCRUD";
-import {getDummyAvailabilities} from "../dummy/Dummy";
+import { Absence } from "../DTO/Absence";
+import axios from 'axios';
 
 // Registriere ChartJS-Komponenten
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const AbsenceBarChart: React.FC = () => {
     const [availabilities, setAvailabilities] = useState<Absence[]>([]);
-  /*  const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         async function loadAvailabilities() {
             try {
-                const data = await fetchAllAvailabilities();
-                setAvailabilities(data);
+                const response = await axios.get<Absence[]>('/api/absences');
+                setAvailabilities(response.data);
             } catch (err) {
+                console.error('Error fetching availabilities:', err);
                 setError('Failed to fetch availabilities');
             }
         }
@@ -39,25 +39,14 @@ const AbsenceBarChart: React.FC = () => {
     }
 
     if (availabilities.length === 0) {
-        return <div>No availabilities found.</div>;
-    }
-*/
-    useEffect(() => {
-        // Dummy-Daten verwenden
-        const data = getDummyAvailabilities();
-        setAvailabilities(data);
-    }, []);
-
-    if (availabilities.length === 0) {
         return <div>No availabilities to display.</div>;
     }
+
     // Berechne die Anzahl der Abwesenheiten pro Mitarbeiter
     const availabilityCounts = availabilities.reduce<Record<number, number>>((acc, availability) => {
         acc[availability.userId] = (acc[availability.userId] || 0) + 1;
         return acc;
     }, {});
-
-
 
     // Labels und Daten für das Diagramm
     const chartData = {

@@ -10,7 +10,7 @@ import NewestAbsenceList from "./NewestAbsenceList";
 import {Department} from "../DTO/Department";
 import {generateDummyShifts} from "../dummy/DummyShift";
 import GridLayout from "./GridLayout";
-import Alle from "./Alle";
+
 
 const Remember: React.FC<{ onMount?: () => void; onUnmount?: () => void ;currentUser: any; departments: Department[]}> = ({ onMount, onUnmount,currentUser, departments }) => {
     useEffect(() => {
@@ -35,34 +35,28 @@ const Remember: React.FC<{ onMount?: () => void; onUnmount?: () => void ;current
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-4 h-[100%] bg-blue p-4">
             {/* Linke Liste */}
-            <div className="overflow-auto hide-scrollbar pt-10  rounded-lg shadow-2xl bg-white p-6">
+            <div className="overflow-auto hide-scrollbar pt-10  rounded-lg shadow-2xl bg-white p-6 ">
 
                 <NewestAbsenceList/>
             </div>
 
             {/* Diagramm */}
-            <div className="overflow-auto hide-scrollbar pt-10  rounded-lg shadow-2xl bg-white p-6">
+            <div className="overflow-auto hide-scrollbar pt-10  rounded-lg shadow-2xl bg-white p-6 flex  justify-center">
                 <AbsenceGraph/>
                 {/* Block unter dem Diagramm */}
 
 
                 {/* Rechte Info-Box */}
                 <div className="">
-                    <h1 className="welcome-text">Welcome Back, {currentUser?.firstName}!</h1>
-                    <div className="roles-list">
-                        {currentUser?.roles.map((role: string, index: number) => (
-                            <div key={index} className="role-item">
-                                <p>{role}</p>
-                            </div>
-                        ))}
-                    </div>
-                    <p>{currentUser?.id}</p>
+
+
                 </div>
             </div>
 
 
             <div className=" overflow-auto hide-scrollbar pt-10  rounded-lg shadow-2xl bg-white p-6">
-                <h2>Monitored Departments</h2>
+                <h2 className="welcome-text">Welcome Back, {currentUser?.firstName}!</h2>
+                <h1>Monitored Departments</h1>
                 {monitoredDepartments.length === 0 ? (
                     <p>No departments to monitor.</p>
                 ) : (
@@ -76,6 +70,15 @@ const Remember: React.FC<{ onMount?: () => void; onUnmount?: () => void ;current
                         ))}
                     </ul>
                 )}
+                <div className="roles-list">
+                    <h2>Roles:</h2>
+                    {currentUser?.roles.map((role: string, index: number) => (
+                        <div key={index} className="role-item">
+                            <p>{role}</p>
+                        </div>
+                    ))}
+                </div>
+
             </div>
 
         </div>

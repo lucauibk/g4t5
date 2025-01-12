@@ -26,7 +26,7 @@ export async function fetchUserAvailabilities(userId: number): Promise<Absence[]
  */
 export async function fetchAllAvailabilities(): Promise<Absence[]> {
     try {
-        const response = await axios.get<AbsenceDTO[]>('/absents');
+        const response = await axios.get<AbsenceDTO[]>('/api/absences');
 
         // Transformiere die Antwort in Absence-Objekte
         return response.data.map(Absence.fromJSON);
@@ -35,3 +35,4 @@ export async function fetchAllAvailabilities(): Promise<Absence[]> {
         throw error;
     }
 }
+

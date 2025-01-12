@@ -1,18 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import '../styles/Flip.css'; // CSS enthält die Flip-Logik
 import dayjs, { Dayjs} from 'dayjs';
+import {UserCrud} from '../utilities/UserCrud'
 
 //import '../styles/AvailiabilityList.css';
 import {Absence} from "../DTO/Absence";
 import {getDummyAvailabilities} from "../dummy/Dummy";
-import {fetchAllAvailabilities} from "../utilities/AbsenceCRUD"; // CSS für Styling
+import {fetchAllAvailabilities} from "../utilities/AbsenceCRUD";
+import {UserDTO, Userx} from "../DTO/Userx"; // CSS für Styling
 const Card: React.FC<{
     start: Dayjs;
     end: Dayjs;
     title: number;
+    user: Userx | undefined;
 
-
-}> = ({  title, start, end }) => {
+}> = ({  title, start, end, user }) => {
     const [flipped, setFlipped] = useState(false);
     const WeekdaysBetweenDates: React.FC<{ start: Dayjs; end: Dayjs }> = ({ start, end}) => {
         const getWeekdaysBetweenDates = (start: Dayjs, end: Dayjs): string[] => {
@@ -51,6 +53,7 @@ const Card: React.FC<{
                            person_cancel
                     </span>
                     <h3 className="text-white text-xl">{title}</h3>
+                    <h3>{user?.firstName}</h3>
                     <WeekdaysBetweenDates start={start} end={end} />
 
 
@@ -72,6 +75,7 @@ const Card: React.FC<{
 
 const NewestAbsenceList: React.FC = () => {
     const [availabilities, setAvailabilities] = useState<Absence[]>([]);
+    const [userCache, setUserCache] = useState<Map<number, Userx>>(new Map());
 
 
     const [error, setError] = useState<string | null>(null);
@@ -87,7 +91,24 @@ const NewestAbsenceList: React.FC = () => {
         }
 
         loadAvailabilities();
-    }, []);
+    },
+
+        []);
+    // Funktion, um Benutzer basierend auf der userId abzurufen und zu cachen
+    const fetchUser = async (userId: number): Promise<Userx | null> => {
+        if (userCache.has(userId)) {
+            return userCache.get(userId) || null;
+        }
+
+        try {
+            const user = await UserCrud.getUserbyID(userId); // API-Abfrage für Benutzer
+            setUserCache((prevCache) => new Map(prevCache).set(userId, user)); // Benutzer cachen
+            return user;
+        } catch (err) {
+            console.error(`Fehler beim Laden des Benutzers mit ID ${userId}:`, err);
+            return null;
+        }
+    };
 
     if (error) {
         return <div>Error: {error}</div>;
@@ -115,13 +136,16 @@ const NewestAbsenceList: React.FC = () => {
     //const sortedAvailabilities = availabilities.sort((a, b) => new Date(b.endDateTime).getTime() - new Date(a.endDateTime).getTime());
     return (
         <div className="flex  justify-center ">
+            
             <div className="w-[95%]">
                 {sortedAvailabilities.map((availability, index) => (
                 <Card
 
-                    title={availability.userId}
+
                     start={dayjs(availability.startDateTime)}
                     end={dayjs(availability.endDateTime)}
+                    title={availability.userId}
+                    user={userCache.get(availability.userId)}
 
                 />
                 ))}
