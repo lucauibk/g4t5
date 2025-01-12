@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer.FrameOptionsConfig;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.NoOpPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -78,7 +79,10 @@ public class WebSecurityConfig {
                     .requestMatchers(new AntPathRequestMatcher("/error/**")).permitAll()
                     .requestMatchers(new AntPathRequestMatcher("/api/authentication")).permitAll()
                     .requestMatchers(new AntPathRequestMatcher("/api/admin/**")).hasAnyAuthority("ADMIN")
+                    .requestMatchers(new AntPathRequestMatcher("/api/shift/**")).hasAnyAuthority("ADMIN")
+                    .requestMatchers(new AntPathRequestMatcher("/api/shiftPlans/**")).hasAnyAuthority("ADMIN")
                     .requestMatchers(new AntPathRequestMatcher("/api/**")).authenticated()
+                    .requestMatchers(new AntPathRequestMatcher("/api/absences/**")).authenticated()
                 )
                     
                 .formLogin(form -> form
@@ -121,8 +125,7 @@ public class WebSecurityConfig {
     
     @Bean
     public static PasswordEncoder passwordEncoder() {
-        // :TODO: use proper passwordEncoder and do not store passwords in plain text
-        return NoOpPasswordEncoder.getInstance();
+        return new BCryptPasswordEncoder();
     }
     
     @Bean

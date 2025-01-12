@@ -2,24 +2,18 @@ package at.qe.skeleton.model;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.domain.Persistable;
-
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
 
 /**
  * Entity representing users.
@@ -44,6 +38,18 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   private Userx updateUser;
   @UpdateTimestamp
   private LocalDateTime updateDate;
+
+  @ManyToOne(optional = false)
+  private Department department;
+
+  @OneToMany(cascade = CascadeType.ALL)
+  @JsonManagedReference
+  private List<Absence> absences = new ArrayList<>();
+
+  @ManyToMany(mappedBy = "users")
+  @JsonBackReference
+  @JsonIgnore
+  private List<Shift> shifts = new ArrayList<>();
   
   @Column(unique = true, nullable = false, length = 100)
   private String username;
@@ -60,6 +66,8 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   private Set<UserxRole> roles;
 
   boolean enabled;
+
+  private Day occupied;
   
   public String getUsername() {
     return username;
@@ -87,6 +95,14 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
 
   public String getLastName() {
     return lastName;
+  }
+
+  public Day getOccupied() {
+    return occupied;
+  }
+
+  public void setOccupied(Day occupied) {
+    this.occupied = occupied;
   }
 
   public void setLastName(String lastName) {
@@ -155,6 +171,30 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
 
   public void setUpdateDate(LocalDateTime updateDate) {
     this.updateDate = updateDate;
+  }
+
+  public Department getDepartment() {
+    return department;
+  }
+
+  public List<Absence> getAbsences() {
+    return absences;
+  }
+
+  public List<Shift> getShifts() {
+    return shifts;
+  }
+
+  public void setDepartment(Department department) {
+    this.department = department;
+  }
+
+  public void setAbsences(List<Absence> absences) {
+    this.absences = absences;
+  }
+
+  public void setShifts(List<Shift> shifts) {
+    this.shifts = shifts;
   }
 
   @Override

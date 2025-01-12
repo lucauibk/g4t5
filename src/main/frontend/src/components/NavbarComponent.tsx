@@ -4,9 +4,10 @@
  */
 import React from 'react';
 import {Menubar} from "primereact/menubar";
-import {HomePageRoute, ManageUsersRoute} from "../routes";
+import {AbsenceRoute, DashboardRoute, HomePageRoute, ManageUsersRoute} from "../routes";
 import {useUser} from "../Contexts/AuthenticatedUserContext";
 import {UserxRole} from "../DTO/Userx";
+import colors from '../theme/Colors';
 
 /**
  * Navbar component.
@@ -16,27 +17,42 @@ const NavbarComponent: React.FC = () => {
     const { currentUser } = useUser();
 
     const items = [{
-        label: 'Home', icon: 'pi pi-home', url: HomePageRoute.url
+        label: 'Staff Management System', icon: '', url: HomePageRoute.url
     }, {
-        label: 'Admin Submenu', icon: 'pi pi-star',
-        items: [{
-            label: 'Manage Users', icon: 'pi pi-star', url: ManageUsersRoute.url
-        }]
+        label: '', icon: 'pi pi-star',
+        items: [
+            {label: 'Manage Users', icon: 'pi pi-star', url: ManageUsersRoute.url},
+            {label: 'Absence', icon: 'pi pi-star', url: AbsenceRoute.url},
+            {label: 'Dashboard', icon: 'pi pi-star', url: DashboardRoute.url}
+        ]
     }, {
         label: "Logout", icon: "pi pi-sign-out", url: "/logout"
     }];
 
     const getItems = () => {
-        if (currentUser?.roles.includes(UserxRole.ADMIN)) {
-            return items;
-        } else {
-            return items.filter(item => item.label !== "Admin Submenu");
-        }
-    }
+        const filteredItems = items.map((item) => {
+            if (item.items) {
+                // Wenn das Menü Unterelemente hat, filtern wir dort weiter
+                return {
+                    ...item,
+                    items: item.items.filter((subItem) => {
+                        if (subItem.label === 'Dashboard' || subItem.label === 'Manage Users') {
+                            // Zeige "Dashboard" nur für Admins an
+                            return currentUser?.roles.includes(UserxRole.ADMIN);
+                        }
+                        return true;
+                    }),
+                };
+            }
+            return item;
+        });
+
+        return filteredItems;
+    };
 
     return (
         <div className="card">
-            <Menubar model={getItems()} />
+            <Menubar className=""  style={{backgroundColor:`${colors.lightBackground}`}} model={getItems()} />
         </div>
     );
 }

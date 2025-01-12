@@ -1,29 +1,123 @@
-/* Login Styles */
-
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=key,person,person_cancel");
 .login-container {
     display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-}
 
-.login-card {
-    width: 400px;
-    padding: 2rem;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 1200px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
     border-radius: 8px;
-    background-color: #fff;
 }
 
-.input-field {
-    width: 100% !important;
+.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
 }
 
-.input-field input {
-    width: 100% !important;
+.form-section {
+    flex: 1;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
-.loginButton {
-    margin-top: 25px;
-    float: right;
+.logo h1 {
+    margin-bottom: 20px;
+    font-size: 24px;
+    color: #b1a7a6;
 }
+
+h2 {
+    margin-bottom: 10px;
+    font-size: 28px;
+}
+
+p {
+    margin-bottom: 20px;
+    color: #b1a7a6;
+}
+
+.input-group {
+    position: relative;
+    margin: 30px 0;
+    width: 90%;
+    border-bottom: 2px solid #e5383b;
+}
+
+.input-group label {
+    position: absolute;
+    top: 50%;
+    left: 5px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+.inputstyle {
+    all: unset;
+    width: 100%;
+    height: 50px;
+    background: transparent;
+    border: none;
+    color: #e5383b;
+    outline: none;
+    size: 1rem;
+    padding: 0 35px 0 5px;
+}
+
+.custom-password-input {
+    all: unset;
+    width: 100%;
+    height: 50px;
+    border: none;
+    outline: none;
+    padding: 0 35px 0 5px;
+    background: transparent;
+}
+
+.custom-password .p-password-panel {
+    display: none !important;
+}
+
+.disablePrimeStyles :global(Inputtext) {
+    all: unset;
+}
+.options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.custom-password-panel {
+    position: absolute !important;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+}
+
+.signin-button {
+    background-color: #e5383b;
+    color: #ffffff;
+    width: 100%;
+    margin-top: 40px;
+    margin-bottom: 15px;
+    border: none;
+    display: none;
+}
+.signin-button:hover {
+    background-color: #660708;
+}
+
+.error-message {
+    color: #660708;
+    margin-top: 10px;
+}
+
+.image-section {
+    flex: 1;
+    display: flex;
+    background: #e5383b;
+    align-items: center;
+    width: 200px;
+    justify-content: center;
+}
+
+

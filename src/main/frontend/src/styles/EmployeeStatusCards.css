@@ -1,0 +1,79 @@
+/* Container für die Donut-Charts und Listen */
+.status-cards-container {
+    display: flex;
+    flex-wrap: wrap; /* Ermöglicht das Umbrechen der Karten */
+    gap: 20px;
+    margin-top: 20px;
+    padding: 20px;
+    justify-content: flex-start; /* Linksbündige Ausrichtung der Karten */
+}
+
+/* Einzelne Karte */
+.status-card {
+    flex: 1 1 calc(14.28% - 20px); /* Sieben Karten in einer Zeile */
+    max-width: calc(14.28% - 20px);
+    min-width: 280px; /* Mindestbreite für kleinere Bildschirme */
+    background-color: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Donut-Chart */
+.status-graph {
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.status-graph h3 {
+    margin-bottom: 20px;
+    font-size: 18px;
+    color: #333;
+}
+
+/* Liste der verfügbaren Mitarbeiter */
+.status-list {
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.status-list h3 {
+    margin-bottom: 20px;
+    font-size: 18px;
+    color: #333;
+}
+
+/* Karten der Mitarbeiter */
+.employee-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.employee-card {
+    flex: 1 1 calc(50% - 10px); /* Zwei Karten nebeneinander in der Liste */
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 10px;
+    background-color: #ffffff;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.employee-card h4 {
+    margin: 0;
+    font-size: 16px;
+    color: #007bff;
+}
+
+.employee-card p {
+    margin: 5px 0 0 0;
+    font-size: 14px;
+    color: #555;
+}

@@ -83,9 +83,20 @@ const deleteUser = async (selectedUser: UserDTO) => {
     }
 }
 
+const getUserbyID = async (userId: number) =>{
+    try{
+        const response = await axios.get<UserDTO>(`api/admin/${userId}`);
+        const userDTO =  response.data;
+        return new Userx(userDTO);
+    }catch (error){
+        console.error("Fehler beim Abrufen des Benutzers: ",error);
+        throw error;
+    }
+}
 export const UserCrud = {
     createUser,
     updateUser,
     deleteUser,
-    fetchAllUsers
+    fetchAllUsers,
+    getUserbyID
 }

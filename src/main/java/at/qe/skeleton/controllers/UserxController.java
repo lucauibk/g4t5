@@ -1,16 +1,24 @@
 package at.qe.skeleton.controllers;
 
+import at.qe.skeleton.dtos.AbsenceDTO;
 import at.qe.skeleton.dtos.UserxDTO;
+import at.qe.skeleton.mappers.AbsenceMapper;
 import at.qe.skeleton.mappers.UserxMapper;
+import at.qe.skeleton.model.Absence;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.services.UserxService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Userx endpoints exposed by the server.
@@ -21,28 +29,59 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/users")
 public class UserxController {
- 
+
     private final UserxMapper userMapper;
     private final UserxService userService;
 
+    private final AbsenceMapper absenceMapper;
+
     @Autowired
-    public UserxController(UserxMapper userMapper, UserxService userService) {
+    public UserxController(UserxMapper userMapper, AbsenceMapper absenceMapper, UserxService userService) {
         this.userMapper = userMapper;
         this.userService = userService;
+        this.absenceMapper = absenceMapper;
     }
-    
+
+    @GetMapping
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public Collection<UserxDTO> getAllUsers() {
+        return userService.getAllUsers().stream().map(userMapper::mapTo).toList();
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<UserxDTO> getUserById(@PathVariable Long id) {
+        Optional<Userx> user = userService.loadUser(id);
+        return user.map(userMapper::mapTo).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     @GetMapping("/me")
     public ResponseEntity<UserxDTO> getCurrentUser() {
         Userx authenticatedUser = userService.getAuthenticatedUser();
         return ResponseEntity.ok(userMapper.mapTo(authenticatedUser));
     }
-     
+
+    @GetMapping("/absents")
+    public ResponseEntity<Collection<AbsenceDTO>> getAbsencesFromCurrentUser() {
+        Userx authenticatedUser = userService.getAuthenticatedUser();
+        Collection<Absence> absences = authenticatedUser.getAbsences();
+        return ResponseEntity.ok(absences.stream().map(absenceMapper::mapTo).toList());
+    }
+
+    @PostMapping("/absent")
+    public ResponseEntity<AbsenceDTO> createAbsence(@Valid @RequestBody AbsenceDTO absenceDTO) {
+        Userx user = userService.getAuthenticatedUser();
+        AbsenceMapper absenceMapper = new AbsenceMapper();
+        Absence absence = absenceMapper.mapFrom(absenceDTO);
+        user.getAbsences().add(absence);
+        return ResponseEntity.status(HttpStatus.CREATED).body(absenceMapper.mapTo(absence));
+    }
+
     @GetMapping("/authenticated")
     public ResponseEntity<String> isAuthenticated(@AuthenticationPrincipal UserDetails userDetails) {
         if (userDetails == null) {
             return ResponseEntity.status(401).body("User not authenticated");
         }
         return ResponseEntity.ok("User is authenticated: " + userDetails.getUsername());
-        
     }
 }

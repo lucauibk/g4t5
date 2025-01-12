@@ -1,0 +1,131 @@
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { useUser } from "../Contexts/AuthenticatedUserContext";
+import { UserxRole } from "../DTO/Userx";
+import { Absence, AbsenceDTO } from "../DTO/Absence";
+
+const AbsenceComponent: React.FC = () => {
+    const { currentUser } = useUser();
+    const isAdmin = currentUser?.roles.includes(UserxRole.ADMIN);
+
+    const [absences, setAbsences] = useState<Absence[]>([]);
+    const [newAbsence, setNewAbsence] = useState<Absence>(Absence.empty());
+    const [error, setError] = useState<string | null>(null);
+
+    const formatDateForInput = (date: string): string => {
+        try {
+            // Kürzt ISO-Format auf "yyyy-MM-ddThh:mm gab feheler im web"
+            return new Date(date).toISOString().slice(0, 16);
+        } catch (e) {
+            console.error("Invalid date format:", date);
+            return "";
+        }
+    };
+
+    // Fetch absences
+    useEffect(() => {
+        const fetchAbsences = async () => {
+            try {
+                const endpoint = isAdmin
+                    ? "/api/absences"
+                    : "/api/users/absents";
+
+                const response = await axios.get<AbsenceDTO[]>(endpoint);
+                const absenceList = response.data.map((data) => Absence.fromJSON(data));
+                setAbsences(absenceList);
+            } catch (error) {
+                setError("Fehler beim Abrufen der Abwesenheiten.");
+                console.error("Error fetching absences:", error);
+            }
+        };
+
+        fetchAbsences();
+    }, [isAdmin]);
+
+    const handleChange = (field: keyof AbsenceDTO, value: string | boolean) => {
+        setNewAbsence((prev) => new Absence({ ...prev.toJSON(), [field]: value }));
+    };
+
+    const handleSubmit = async () => {
+        try {
+            const endpoint = "/api/users/absent";
+            const response = await axios.post<AbsenceDTO>(endpoint, newAbsence.toJSON());
+
+            const createdAbsence = Absence.fromJSON(response.data);
+            setAbsences((prev) => [...prev, createdAbsence]);
+            setNewAbsence(Absence.empty());
+        } catch (error) {
+            setError("Fehler beim Speichern der Abwesenheit.");
+            console.error("Error adding absence:", error);
+        }
+    };
+
+    return (
+        <div className="absence-form-container">
+            {/* Error Message */}
+            {error && <div className="error-message">{error}</div>}
+
+            {/* Absence Form for Employees */}
+            {!isAdmin && (
+                <form className="absence-form">
+                    <label className="absence-label">
+                        Startdatum:
+                        <input
+                            className="absence-input"
+                            type="datetime-local"
+                            value={formatDateForInput(newAbsence.startDateTime)}
+                            onChange={(e) => handleChange("startDateTime", e.target.value)}
+                        />
+                    </label>
+                    <label className="absence-label">
+                        Enddatum:
+                        <input
+                            className="absence-input"
+                            type="datetime-local"
+                            value={formatDateForInput(newAbsence.endDateTime)}
+                            onChange={(e) => handleChange("endDateTime", e.target.value)}
+                        />
+                    </label>
+                    <label className="absence-label">
+                        Wiederkehrend:
+                        <input
+                            className="absence-input"
+                            type="checkbox"
+                            checked={newAbsence.recurring}
+                            onChange={(e) => handleChange("recurring", e.target.checked)}
+                        />
+                    </label>
+                    <button
+                        className="absence-button"
+                        type="button"
+                        onClick={handleSubmit}
+                    >
+                        Abwesenheit eintragen
+                    </button>
+                </form>
+            )}
+
+            {/* Absences List */}
+            <div className="absence-list">
+                <h2>{isAdmin ? "Alle Abwesenheiten" : "Ihre Abwesenheiten"}</h2>
+                <ul>
+                    {absences.length > 0 ? (
+                        absences.map((absence) => (
+                            <li key={absence.id} className="absence-item">
+                                {absence.startDateTime} bis {absence.endDateTime} -{" "}
+                                {absence.recurring ? "Wiederkehrend" : "Einmalig"}
+                                {isAdmin && absence.userId && (
+                                    <span> (Mitarbeiter ID: {absence.userId})</span>
+                                )}
+                            </li>
+                        ))
+                    ) : (
+                        <p>Keine Abwesenheiten vorhanden.</p>
+                    )}
+                </ul>
+            </div>
+        </div>
+    );
+};
+
+export default AbsenceComponent;
