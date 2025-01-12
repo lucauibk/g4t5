@@ -72,7 +72,7 @@ public class AdminControllerTest {
         
         Mockito.when(userService.getAllUsers()).thenReturn(users);
         Mockito.when(userMapper.mapTo(Mockito.any(Userx.class))).thenReturn(new UserxDTO(
-                id, null, null, null, null, "testUser", "First", "Last", null, null, false, null));
+                id, null, null, null, null, "testUser", "First", "Last", null, null, false, null, null));
 
         
         mockMvc.perform(MockMvcRequestBuilders.get("/api/admin"))
@@ -92,7 +92,7 @@ public class AdminControllerTest {
         user1.setFirstName("First");
         user1.setLastName("Last");
         Mockito.when(userService.loadUser(id)).thenReturn(Optional.of(user1));
-        Mockito.when(userMapper.mapTo(user1)).thenReturn(new UserxDTO(id, null, null, null, null, username, "First", "Last", null, null, false, null));
+        Mockito.when(userMapper.mapTo(user1)).thenReturn(new UserxDTO(id, null, null, null, null, username, "First", "Last", null, null, false, null, null));
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/admin/{id}", id))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -130,7 +130,7 @@ public class AdminControllerTest {
 
         Mockito.when(userCreateMapper.mapFrom(newUser)).thenReturn(user);
         Mockito.when(userService.saveUser(user)).thenReturn(user);
-        Mockito.when(userMapper.mapTo(user)).thenReturn(new UserxDTO(id, null, null, null, null, username, firstName, lastName, email, "", isEnabled, null));
+        Mockito.when(userMapper.mapTo(user)).thenReturn(new UserxDTO(id, null, null, null, null, username, firstName, lastName, email, "", isEnabled, null, null));
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/admin")
                 .with(SecurityMockMvcRequestPostProcessors.csrf())
@@ -192,7 +192,7 @@ public class AdminControllerTest {
         user.setAbsences(new ArrayList<>());
 
         Mockito.when(userService.loadUser(userId)).thenReturn(Optional.of(user));
-        Mockito.when(userMapper.mapTo(user)).thenReturn(new UserxDTO(userId, null, null, null, null, username, "First", "Last", null, null, false, null));
+        Mockito.when(userMapper.mapTo(user)).thenReturn(new UserxDTO(userId, null, null, null, null, username, "First", "Last", null, null, false, null, null));
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/admin/absent/{userId}", userId)
                         .with(SecurityMockMvcRequestPostProcessors.csrf())
