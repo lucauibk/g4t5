@@ -66,6 +66,8 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   private Set<UserxRole> roles;
 
   boolean enabled;
+
+  private Day occupied;
   
   public String getUsername() {
     return username;
@@ -93,6 +95,14 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
 
   public String getLastName() {
     return lastName;
+  }
+
+  public Day getOccupied() {
+    return occupied;
+  }
+
+  public void setOccupied(Day occupied) {
+    this.occupied = occupied;
   }
 
   public void setLastName(String lastName) {
