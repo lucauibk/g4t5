@@ -45,6 +45,26 @@ public class Department implements Persistable<Long>, Serializable, Comparable<D
         return Objects.hash(id, name, shiftPlans, employees);
     }
 
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setShiftPlans(List<ShiftPlan> shiftPlans) {
+        this.shiftPlans = shiftPlans;
+    }
+
+    public List<Userx> getEmployees() {
+        return employees;
+    }
+
+    public void setEmployees(List<Userx> employees) {
+        this.employees = employees;
+    }
+
     @Override
     public Long getId() {
         return id;
