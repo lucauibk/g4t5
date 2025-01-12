@@ -11,7 +11,7 @@ const DaysOverview: React.FC = () => {
     const [freeUsers, setFreeUsers] = useState<Userx[]>([]); // Liste der freien Mitarbeiter
     const [allUsers, setAllUsers] = useState<Userx[]>([]); // Alle Mitarbeiter
     const [absences, setAbsences] = useState<Absence[]>([]); // Abwesenheiten
-    const [shifts, setShifts] = useState<Shift[]>([]); // Schichten
+
     // Funktion, um die Wochentage basierend auf dem Startdatum zu berechnen
     const generateWeekDates = (start: Date): string[] => {
         const dates: string[] = [];
@@ -49,31 +49,12 @@ const DaysOverview: React.FC = () => {
                 const usersResponse = await fetch('/api/users');
                 const usersData: Userx[] = await usersResponse.json();
                 setAllUsers(usersData);
-                const shiftsResponse = await fetch('/api/shift');
-                const shiftsData: Shift[] = await shiftsResponse.json();
-
-                const shiftPlansResponse = await fetch('/api/shiftplans');
-                const shiftPlansData: ShiftPlan[] = await shiftPlansResponse.json();
 
 
-                const shiftsWithPlans = shiftsData.map((shift) => {
-                    const shiftPlan = shiftPlansData.find((plan) => plan.id === shift.shiftPlanId);
-                    return {
-                        ...shift,
-                        shiftPlan,
-                        toJSON() {
-                            return {
-                                id: this.id,
-                                shiftPlanId: this.shiftPlanId,
-                                startDate: this.startDate,
-                                endDate: this.endDate,
-                                userIds: this.userIds,
-                            };
-                        },
-                    };
-                });
 
-                setShifts(shiftsWithPlans);
+
+
+
             } catch (error) {
                 console.error("Error fetching data:", error);
             }
@@ -119,44 +100,17 @@ const DaysOverview: React.FC = () => {
             </div>
 
             {/* Grid mit Graphen für die Woche */}
-            {/* Grid mit Graphen und Schichtplänen */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-x-4 gap-y-4 bg-blue p-4">
-                {weekDates.map((date) => {
-                    // Filter Schichten für den aktuellen Tag
-                    const shiftsForDay = shifts.filter(
-                        (shift) =>
-                            new Date(shift.startDate).toDateString() ===
-                            new Date(date).toDateString()
-                    );
-
-                    return (
-                        <div key={date} className="hide-scrollbar pt-10 rounded-lg shadow-2xl bg-white p-6">
-                            {/* Graph für den Tag */}
-                            <DashGraph date={date} />
-
-                            {/* Schichtplan für den Tag */}
-                            <div className="mt-4">
-                                <h3 className="text-lg font-semibold">Shift Plan</h3>
-                                {shiftsForDay.map((shift) => (
-                                    <li key={shift.id}>
-                                        <span className="font-bold">Department:</span>  <br />
-                                        <span className="font-bold">Time:</span>{' '}
-                                        {new Date(shift.startDate).toLocaleTimeString()} -{' '}
-                                        {new Date(shift.endDate).toLocaleTimeString()}
-                                    </li>
-                                ))}
-
-                                ) : (
-                                    <p className="text-gray-600">No shifts for this day.</p>
-                                )
-                            </div>
-                        </div>
-                    );
-                })}
+            {/* Grid mit Graphen für die Woche */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-x-4 gap-y-4 h-[40%] bg-blue p-4">
+                {weekDates.map((date) => (
+                    <div key={date} className="hide-scrollbar pt-10 rounded-lg shadow-2xl bg-white p-6">
+                        <DashGraph date={date} />
+                    </div>
+                ))}
             </div>
 
             {/* Liste der freien Mitarbeiter */}
-            {/*} <div className="mt-8">
+             <div className="mt-8">
                 <h3 className="text-xl font-semibold mb-4">Free Employees on {currentWeekStart.toDateString()}</h3>
                 <ul className="list-disc ml-6">
                     {freeUsers.length > 0 ? (
@@ -169,7 +123,7 @@ const DaysOverview: React.FC = () => {
                         <p className="text-lg text-gray-600">No free employees on this day.</p>
                     )}
                 </ul>
-            </div> */}
+            </div>
 
 
         </div>
