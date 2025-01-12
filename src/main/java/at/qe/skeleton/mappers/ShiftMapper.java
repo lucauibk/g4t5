@@ -26,7 +26,7 @@ public class ShiftMapper implements DTOMapper<Shift, ShiftDTO> {
             return null;
         return new ShiftDTO(
                 entity.getId(),
-                entity.getUsers().stream().map(userxMapper::mapTo).toList(),
+                entity.getUsers() != null ? entity.getUsers().stream().map(userxMapper::mapTo).toList() : null,
                 entity.getStartDate(),
                 entity.getEndDate()
         );
@@ -36,7 +36,8 @@ public class ShiftMapper implements DTOMapper<Shift, ShiftDTO> {
     public Shift mapFrom(ShiftDTO dto) {
         var s = new Shift();
         s.setId(dto.id());
-        s.setUsers(dto.users().stream().map(userxMapper::mapFrom).toList());
+        if (dto.users() != null)
+            s.setUsers(dto.users().stream().map(userxMapper::mapFrom).toList());
         s.setStartDate(dto.startDate());
         s.setEndDate(dto.endDate());
         return s;
