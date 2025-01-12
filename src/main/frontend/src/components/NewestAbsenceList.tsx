@@ -1,65 +1,59 @@
-import React, { useEffect, useState } from 'react';
-import '../styles/Flip.css'; // CSS enthält die Flip-Logik
-import dayjs, { Dayjs} from 'dayjs';
-import {UserCrud} from '../utilities/UserCrud'
+import React, { useEffect, useState } from "react";
+import "../styles/Flip.css"; // CSS enthält die Flip-Logik
+import dayjs, { Dayjs } from "dayjs";
 
-//import '../styles/AvailiabilityList.css';
-import {Absence} from "../DTO/Absence";
-import {getDummyAvailabilities} from "../dummy/Dummy";
-import {fetchAllAvailabilities} from "../utilities/AbsenceCRUD";
-import {UserDTO, Userx} from "../DTO/Userx";
-import {useUser} from "../services/userservice"; // CSS für Styling
+import { Absence } from "../DTO/Absence";
+
+import { fetchAllAvailabilities } from "../utilities/AbsenceCRUD";
+import { UserDTO, Userx } from "../DTO/Userx";
+import { useUser } from "../services/userservice";
 const Card: React.FC<{
     start: Dayjs;
     end: Dayjs;
     title: number;
     user: Userx | undefined;
-
-}> = ({  title, start, end, user }) => {
+}> = ({ title, start, end, user }) => {
     const [flipped, setFlipped] = useState(false);
-    const WeekdaysBetweenDates: React.FC<{ start: Dayjs; end: Dayjs }> = ({ start, end}) => {
+    const WeekdaysBetweenDates: React.FC<{ start: Dayjs; end: Dayjs }> = ({
+                                                                              start,
+                                                                              end,
+                                                                          }) => {
         const getWeekdaysBetweenDates = (start: Dayjs, end: Dayjs): string[] => {
-            const weekdays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-
-
-            // Generate a list of all weekdays
+            const weekdays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
             const days = [];
-            for (let date = start; date.isBefore(end) || date.isSame(end); date = date.add(1, 'day')) {
+            for (
+                let date = start;
+                date.isBefore(end) || date.isSame(end);
+                date = date.add(1, "day")
+            ) {
                 days.push(weekdays[date.day()]);
             }
 
-            // Return unique weekdays
             return Array.from(new Set(days));
         };
 
         const weekdays = getWeekdaysBetweenDates(start, end);
 
-        return (
-            <h3>
-                {weekdays.join(', ')}
-            </h3>
-        );
+        return <h3>{weekdays.join(", ")}</h3>;
     };
-
 
     return (
         <div
-            className={`card relative w-[95%] h-[200px] cursor-pointer ${flipped ? 'flipped' : ''}`}
+            className={`card relative w-[95%] h-[200px] cursor-pointer ${
+                flipped ? "flipped" : ""
+            }`}
             onClick={() => setFlipped(!flipped)}
         >
             {/* Front Face */}
 
             <div className="face front bg-gray-800 flex justify-center items-center">
                 <div className="text-center">
-                   <span className="material-symbols-outlined text-red-500 text-6xl">
-                           person_cancel
-                    </span>
-
+          <span className="material-symbols-outlined text-red-500 text-6xl">
+            person_cancel
+          </span>
 
                     <p>{user?.lastName}</p>
                     <WeekdaysBetweenDates start={start} end={end} />
-
-
                 </div>
             </div>
 
@@ -69,7 +63,6 @@ const Card: React.FC<{
                     <p className="text-gray-800 mb-4">Id: {title}</p>
                     <p className="text-gray-800 mb-4">Start: {start.toLocaleString()}</p>
                     <p className="text-gray-800 mb-4">End: {end.toLocaleString()}</p>
-
                 </div>
             </div>
         </div>
@@ -82,27 +75,23 @@ const NewestAbsenceList: React.FC = () => {
     const { fetchUser, userCache } = useUser();
     const [error, setError] = useState<string | null>(null);
 
-    // Fetch availabilities and their users
     useEffect(() => {
         async function loadAvailabilities() {
             try {
                 const data = await fetchAllAvailabilities();
                 setAvailabilities(data);
 
-                // Fetch users for all availabilities and cache them
-                const userFetches = data.map((availability) => fetchUser(availability.userId));
+                const userFetches = data.map((availability) =>
+                    fetchUser(availability.userId)
+                );
                 await Promise.all(userFetches);
-
-
             } catch (err) {
-                setError('Failed to fetch availabilities');
+                setError("Failed to fetch availabilities");
             }
         }
 
         loadAvailabilities();
     }, [userCache]);
-    // Funktion, um Benutzer basierend auf der userId abzurufen und zu cachen
-
 
     if (error) {
         return <div>Error: {error}</div>;
@@ -112,25 +101,13 @@ const NewestAbsenceList: React.FC = () => {
         return <div>No availabilities found.</div>;
     }
 
-    // Sortiere die Abwesenheiten nach der neuesten `endDateTime` absteigend
-    const sortedAvailabilities = availabilities.sort((a, b) => new Date(b.endDateTime).getTime() - new Date(a.endDateTime).getTime());
+    const sortedAvailabilities = availabilities.sort(
+        (a, b) =>
+            new Date(b.endDateTime).getTime() - new Date(a.endDateTime).getTime()
+    );
 
-    /*
-    useEffect(() => {
-        // Dummy-Daten verwenden
-        const data = getDummyAvailabilities();
-        setAvailabilities(data);
-    }, []);
-
-    if (availabilities.length === 0) {
-        return <div>No availabilities found.</div>;
-    }
-*/
-    // Sortiere die Abwesenheiten nach der neuesten `endDateTime` absteigend
-    //const sortedAvailabilities = availabilities.sort((a, b) => new Date(b.endDateTime).getTime() - new Date(a.endDateTime).getTime());
     return (
         <div className="flex  justify-center ">
-
             <div className="w-[95%]">
                 {sortedAvailabilities.map((availability, index) => {
                     const user = userCache.get(availability.userId);

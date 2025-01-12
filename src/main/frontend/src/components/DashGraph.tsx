@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Doughnut } from 'react-chartjs-2';
+import React, { useEffect, useState } from "react";
+import { Doughnut } from "react-chartjs-2";
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -8,21 +8,32 @@ import {
     Title,
     Tooltip,
     Legend,
-} from 'chart.js';
-import axios from 'axios';
+} from "chart.js";
+import axios from "axios";
 import { Absence } from "../DTO/Absence";
 import { Userx } from "../DTO/Userx";
 import ShiftsonDay from "./ShiftsonDay";
 
 // Registriere Chart.js-Komponenten
-ChartJS.register(CategoryScale, LinearScale, ArcElement, Title, Tooltip, Legend);
+ChartJS.register(
+    CategoryScale,
+    LinearScale,
+    ArcElement,
+    Title,
+    Tooltip,
+    Legend
+);
 
 interface Props {
-    date: string; // Datum im Format "YYYY-MM-DD"
+    date: string;
 }
 
 const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
-    const [userStatuses, setUserStatuses] = useState<{ absence: number; occupied: number; free: number }>({
+    const [userStatuses, setUserStatuses] = useState<{
+        absence: number;
+        occupied: number;
+        free: number;
+    }>({
         absence: 0,
         occupied: 0,
         free: 0,
@@ -35,23 +46,25 @@ const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
             try {
                 const targetDate = new Date(date);
 
-                // Fetch all absences
-                const absenceResponse = await axios.get<Absence[]>('/api/absences');
+                const absenceResponse = await axios.get<Absence[]>("/api/absences");
                 const absences = absenceResponse.data;
 
-                // Extract unique user IDs
-                const userIds = Array.from(new Set(absences.map((item) => item.userId)));
+                const userIds = Array.from(
+                    new Set(absences.map((item) => item.userId))
+                );
 
-                // Fetch user data for all unique user IDs
                 const userFetches = userIds.map(async (userId: number) => {
                     try {
                         const userResponse = await axios.get<Userx>(`/api/admin/${userId}`);
                         return new Userx({
                             ...userResponse.data,
-                            occupied: userResponse.data.occupied ?? [], // Fallback for occupied
+                            occupied: userResponse.data.occupied ?? [],
                         });
                     } catch (error) {
-                        console.error(`Error fetching user data for userId ${userId}:`, error);
+                        console.error(
+                            `Error fetching user data for userId ${userId}:`,
+                            error
+                        );
                         return null; // Graceful handling
                     }
                 });
@@ -60,44 +73,51 @@ const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
                     (user) => user !== null
                 ) as Userx[];
 
-                // Count users into absence, occupied, and free categories
                 const freeUsersList: Userx[] = [];
-                const statusCounts = users.reduce<{ absence: number; occupied: number; free: number }>(
+                const statusCounts = users.reduce<{
+                    absence: number;
+                    occupied: number;
+                    free: number;
+                }>(
                     (acc, user) => {
                         const hasAbsence = absences.some(
                             (absence) =>
                                 absence.userId === user.id &&
-                                new Date(absence.startDateTime).toDateString() === targetDate.toDateString()
+                                new Date(absence.startDateTime).toDateString() ===
+                                targetDate.toDateString()
                         );
                         const isOccupied = user.occupied.includes(targetDate.getDay());
 
                         if (hasAbsence) {
-                            acc.absence += 1; // User has absences on the given date
+                            acc.absence += 1;
                         } else if (isOccupied) {
-                            acc.occupied += 1; // User is occupied on the given date
+                            acc.occupied += 1;
                         } else {
-                            acc.free += 1; // User is free on the given date
-                            freeUsersList.push(user); // Add to free users list
+                            acc.free += 1;
+                            freeUsersList.push(user);
                         }
 
                         return acc;
                     },
-                    { absence: 0, occupied: 0, free: 0 } // Initial accumulator value
+                    { absence: 0, occupied: 0, free: 0 }
                 );
 
                 setUserStatuses(statusCounts);
                 setFreeUsers(freeUsersList); // Set free users
             } catch (err) {
-                console.error('Error loading data:', err);
-                setError('Failed to load data');
+                console.error("Error loading data:", err);
+                setError("Failed to load data");
             }
         }
 
         loadData();
     }, [date]);
 
-    const handleDragStart = (event: React.DragEvent<HTMLButtonElement>, user: Userx) => {
-        event.dataTransfer.setData('application/json', JSON.stringify(user));
+    const handleDragStart = (
+        event: React.DragEvent<HTMLButtonElement>,
+        user: Userx
+    ) => {
+        event.dataTransfer.setData("application/json", JSON.stringify(user));
         console.log(`Dragging user: ${user.fullName}`);
     };
 
@@ -105,26 +125,29 @@ const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
         return <div>Error: {error}</div>;
     }
 
-    if (userStatuses.absence === 0 && userStatuses.occupied === 0 && userStatuses.free === 0) {
+    if (
+        userStatuses.absence === 0 &&
+        userStatuses.occupied === 0 &&
+        userStatuses.free === 0
+    ) {
         return <div>No data available</div>;
     }
 
-    // Prepare data for the Doughnut chart
     const chartData = {
-        labels: ['Absence', 'Occupied', 'Free'],
+        labels: ["Absence", "Occupied", "Free"],
         datasets: [
             {
-                label: 'User Status',
+                label: "User Status",
                 data: [userStatuses.absence, userStatuses.occupied, userStatuses.free], // Counts for absence, occupied, and free
                 backgroundColor: [
-                    'rgba(255, 159, 64, 0.6)', // Absence
-                    'rgba(255, 99, 132, 0.6)', // Occupied
-                    'rgba(75, 192, 192, 0.6)', // Free
+                    "rgba(255, 159, 64, 0.6)", // Absence
+                    "rgba(255, 99, 132, 0.6)", // Occupied
+                    "rgba(75, 192, 192, 0.6)", // Free
                 ],
                 borderColor: [
-                    'rgba(255, 159, 64, 1)', // Absence
-                    'rgba(255, 99, 132, 1)', // Occupied
-                    'rgba(75, 192, 192, 1)', // Free
+                    "rgba(255, 159, 64, 1)", // Absence
+                    "rgba(255, 99, 132, 1)", // Occupied
+                    "rgba(75, 192, 192, 1)", // Free
                 ],
                 borderWidth: 1,
             },
@@ -135,7 +158,7 @@ const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
         responsive: true,
         plugins: {
             legend: {
-                position: 'top' as const,
+                position: "top" as const,
             },
             title: {
                 display: true,
@@ -146,10 +169,8 @@ const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
 
     return (
         <div>
-            {/* Doughnut Graph */}
             <Doughnut data={chartData} options={chartOptions} />
 
-            {/* Drag-and-Drop Buttons für freie Mitarbeiter */}
             <div className="mt-8">
                 <h3 className="text-lg font-semibold mb-4">Free Employees</h3>
                 {freeUsers.length > 0 ? (
@@ -170,7 +191,6 @@ const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
                 )}
             </div>
 
-            {/* Shift Plan Anzeige */}
             <div>
                 <ShiftsonDay date={date} />
             </div>

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import { Shift } from "../DTO/Shift";
 import { ShiftPlan } from "../DTO/ShiftPlan";
 import { Userx } from "../DTO/Userx";
@@ -9,77 +9,91 @@ interface Props {
 }
 
 const ShiftsonDay: React.FC<Props> = ({ date }) => {
-    const [shiftsByDepartment, setShiftsByDepartment] = useState<Record<string, Shift[]>>({});
+    const [shiftsByDepartment, setShiftsByDepartment] = useState<
+        Record<string, Shift[]>
+    >({});
     const [users, setUsers] = useState<Userx[]>([]); // Liste aller Benutzer
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         async function loadShifts() {
             try {
-                const shiftsResponse = await axios.get<Shift[]>('/api/shift');
+                const shiftsResponse = await axios.get<Shift[]>("/api/shift");
                 const shiftsData = shiftsResponse.data.map(Shift.fromJSON);
 
-                const shiftPlansResponse = await axios.get<ShiftPlan[]>('/api/shiftPlans');
+                const shiftPlansResponse = await axios.get<ShiftPlan[]>(
+                    "/api/shiftPlans"
+                );
                 const shiftPlansData = shiftPlansResponse.data.map(ShiftPlan.fromJSON);
 
                 const filteredShifts = shiftsData.filter(
-                    (shift) => new Date(shift.startDate).toDateString() === new Date(date).toDateString()
+                    (shift) =>
+                        new Date(shift.startDate).toDateString() ===
+                        new Date(date).toDateString()
                 );
 
-                const departmentMap = shiftPlansData.reduce<Record<number, string>>((acc, plan) => {
-                    acc[plan.id!] = `Department ${plan.departmentId}`;
-                    return acc;
-                }, {});
-
-                const groupedShifts: Record<string, Shift[]> = filteredShifts.reduce<Record<string, Shift[]>>(
-                    (acc, shift) => {
-                        const departmentName = departmentMap[shift.shiftPlanId] || 'Unknown Department';
-                        if (!acc[departmentName]) {
-                            acc[departmentName] = [];
-                        }
-                        acc[departmentName].push(shift);
+                const departmentMap = shiftPlansData.reduce<Record<number, string>>(
+                    (acc, plan) => {
+                        acc[plan.id!] = `Department ${plan.departmentId}`;
                         return acc;
                     },
                     {}
                 );
 
+                const groupedShifts: Record<string, Shift[]> = filteredShifts.reduce<
+                    Record<string, Shift[]>
+                >((acc, shift) => {
+                    const departmentName =
+                        departmentMap[shift.shiftPlanId] || "Unknown Department";
+                    if (!acc[departmentName]) {
+                        acc[departmentName] = [];
+                    }
+                    acc[departmentName].push(shift);
+                    return acc;
+                }, {});
+
                 setShiftsByDepartment(groupedShifts);
 
-                // Lade alle Benutzer
-                const usersResponse = await axios.get<Userx[]>('/api/users');
+                const usersResponse = await axios.get<Userx[]>("/api/users");
                 const usersData = usersResponse.data.map((user) => new Userx(user));
                 setUsers(usersData);
             } catch (err) {
-                console.error('Error fetching shifts, shift plans, or users:', err);
-                setError('Failed to load shifts, shift plans, or users');
+                console.error("Error fetching shifts, shift plans, or users:", err);
+                setError("Failed to load shifts, shift plans, or users");
             }
         }
 
         loadShifts();
     }, [date]);
 
-    const handleDrop = async (event: React.DragEvent<HTMLDivElement>, shiftId: number) => {
+    const handleDrop = async (
+        event: React.DragEvent<HTMLDivElement>,
+        shiftId: number
+    ) => {
         event.preventDefault();
-        const userData = event.dataTransfer.getData('application/json');
+        const userData = event.dataTransfer.getData("application/json");
         const user: Userx = JSON.parse(userData);
 
         try {
-
             await axios.post(`/api/shift/${shiftId}/assign/${user.id}`);
-
 
             setUsers((prevUsers) =>
                 prevUsers.map((u) =>
                     u.id === user.id
-                        ? new Userx({ ...u, occupied: [...u.occupied, new Date(date).getDay()] })
+                        ? new Userx({
+                            ...u,
+                            occupied: [...u.occupied, new Date(date).getDay()],
+                        })
                         : u
                 )
             );
 
             console.log(`User ${user.fullName} assigned to Shift ID ${shiftId}`);
-            alert(`User ${user.fullName} successfully assigned to Shift ID ${shiftId}`);
+            alert(
+                `User ${user.fullName} successfully assigned to Shift ID ${shiftId}`
+            );
         } catch (error) {
-            console.error('Error assigning user to shift:', error);
+            console.error("Error assigning user to shift:", error);
             alert(`Failed to assign ${user.fullName} to Shift ID ${shiftId}`);
         }
     };
@@ -94,7 +108,9 @@ const ShiftsonDay: React.FC<Props> = ({ date }) => {
 
     return (
         <div>
-            <h3 className="text-xl font-semibold mb-4">Shifts on {new Date(date).toDateString()}</h3>
+            <h3 className="text-xl font-semibold mb-4">
+                Shifts on {new Date(date).toDateString()}
+            </h3>
             {Object.keys(shiftsByDepartment).length > 0 ? (
                 Object.entries(shiftsByDepartment).map(([department, shifts]) => (
                     <div key={department} className="mb-6">
@@ -108,8 +124,8 @@ const ShiftsonDay: React.FC<Props> = ({ date }) => {
                                     onDragOver={allowDrop}
                                 >
                                     <p>
-                                        <span className="font-bold">Time:</span>{' '}
-                                        {new Date(shift.startDate).toLocaleTimeString()} -{' '}
+                                        <span className="font-bold">Time:</span>{" "}
+                                        {new Date(shift.startDate).toLocaleTimeString()} -{" "}
                                         {new Date(shift.endDate).toLocaleTimeString()}
                                     </p>
                                     <p>

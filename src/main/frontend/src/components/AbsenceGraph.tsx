@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Bar } from 'react-chartjs-2';
+import React, { useEffect, useState } from "react";
+import { Bar } from "react-chartjs-2";
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -8,12 +8,19 @@ import {
     Title,
     Tooltip,
     Legend,
-} from 'chart.js';
+} from "chart.js";
 import { Absence } from "../DTO/Absence";
-import axios from 'axios';
+import axios from "axios";
 
-// Register Chart.js components
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
+
+ChartJS.register(
+    CategoryScale,
+    LinearScale,
+    BarElement,
+    Title,
+    Tooltip,
+    Legend
+);
 
 const AbsenceBarChart: React.FC = () => {
     const [availabilities, setAvailabilities] = useState<Absence[]>([]);
@@ -24,19 +31,17 @@ const AbsenceBarChart: React.FC = () => {
         async function loadAvailabilities() {
             try {
                 // Fetch availabilities
-                const response = await axios.get<Absence[]>('/api/absences');
+                const response = await axios.get<Absence[]>("/api/absences");
                 setAvailabilities(response.data);
-
 
                 const userIds = response.data.map((item) => item.userId);
                 const uniqueUserIds = new Set(userIds);
 
-
                 const lastNamesMap = await fetchLastNamesForUsers(uniqueUserIds);
                 setLastNames(lastNamesMap); // Store last names in state
             } catch (err) {
-                console.error('Error fetching availabilities:', err);
-                setError('Failed to fetch availabilities');
+                console.error("Error fetching availabilities:", err);
+                setError("Failed to fetch availabilities");
             }
         }
 
@@ -50,7 +55,7 @@ const AbsenceBarChart: React.FC = () => {
                 return { userId, lastName: response.data.lastName };
             } catch (error) {
                 console.error(`Error fetching user with ID ${userId}:`, error);
-                return { userId, lastName: 'Unknown' }; // Fallback for errors
+                return { userId, lastName: "Unknown" }; // Fallback for errors
             }
         });
 
@@ -62,23 +67,24 @@ const AbsenceBarChart: React.FC = () => {
         return <div>No availabilities to display.</div>;
     }
 
-    // Count the number of absences per userId
-    const availabilityCounts = availabilities.reduce<Record<number, number>>((acc, availability) => {
-        acc[availability.userId] = (acc[availability.userId] || 0) + 1;
-        return acc;
-    }, {});
+    const availabilityCounts = availabilities.reduce<Record<number, number>>(
+        (acc, availability) => {
+            acc[availability.userId] = (acc[availability.userId] || 0) + 1;
+            return acc;
+        },
+        {}
+    );
 
-    // Create chart data
     const chartData = {
-        labels: Object.keys(availabilityCounts).map((userId) =>
-            lastNames.get(Number(userId)) || 'Unknown'
-        ), // Replace userId with last name
+        labels: Object.keys(availabilityCounts).map(
+            (userId) => lastNames.get(Number(userId)) || "Unknown"
+        ),
         datasets: [
             {
-                label: 'Number of Absences',
+                label: "Number of Absences",
                 data: Object.values(availabilityCounts), // Count of absences
-                backgroundColor: 'rgba(75, 192, 192, 0.6)',
-                borderColor: 'rgba(75, 192, 192, 1)',
+                backgroundColor: "rgba(75, 192, 192, 0.6)",
+                borderColor: "rgba(75, 192, 192, 1)",
                 borderWidth: 1,
             },
         ],
@@ -89,11 +95,11 @@ const AbsenceBarChart: React.FC = () => {
         maintainAspectRatio: false,
         plugins: {
             legend: {
-                position: 'top' as const,
+                position: "top" as const,
             },
             title: {
                 display: true,
-                text: 'Absences per Employee',
+                text: "Absences per Employee",
             },
         },
     };
