@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -45,6 +47,8 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   private List<Absence> absences = new ArrayList<>();
 
   @ManyToMany(mappedBy = "users")
+  @JsonBackReference
+  @JsonIgnore
   private List<Shift> shifts = new ArrayList<>();
   
   @Column(unique = true, nullable = false, length = 100)

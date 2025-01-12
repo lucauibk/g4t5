@@ -56,6 +56,7 @@ public class UserxMapper implements DTOMapper<Userx, UserxDTO>{
         } else {
             user = new Userx();
         }
+        user.setId(userxDto.id());
         user.setFirstName(userxDto.firstName());
         user.setLastName(userxDto.lastName());
         user.setEmail(userxDto.email());

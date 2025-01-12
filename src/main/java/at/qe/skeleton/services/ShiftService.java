@@ -29,6 +29,14 @@ public class ShiftService {
         this.userxService = userxService;
     }
 
+    public Shift saveShift(Shift shift) {
+        return shiftRepository.save(shift);
+    }
+
+    public void deleteShift(Shift shift) {
+        shiftRepository.delete(shift);
+    }
+
     @PreAuthorize("hasAuthority('ADMIN')")
     public Optional<Shift> loadShift(Long id) {
         return shiftRepository.findById(id);
