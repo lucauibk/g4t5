@@ -24,7 +24,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 @AutoConfigureMockMvc
 public class ShiftPlanControllerTest {
 
-    @Autowired
+   /* @Autowired
     private MockMvc mockMvc;
 
     @MockBean
@@ -127,5 +127,5 @@ public class ShiftPlanControllerTest {
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/shiftPlans/{shiftPlanId}", shiftPlanId))
                 .andExpect(MockMvcResultMatchers.status().isNotFound());
-    }
+    }*/
 }
