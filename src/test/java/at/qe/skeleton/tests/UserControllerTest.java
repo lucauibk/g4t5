@@ -75,7 +75,7 @@ public class UserControllerTest {
                 .findAndAddModules()
                 .build();
 
-        AbsenceDTO absenceDTO = new AbsenceDTO(1L, user, LocalDateTime.now(), LocalDateTime.now(), false);
+        AbsenceDTO absenceDTO = new AbsenceDTO(1L, user.getId(), LocalDateTime.now(), LocalDateTime.now(), false);
         user.setAbsences(new ArrayList<>());
 
         Mockito.when(userService.getAuthenticatedUser()).thenReturn(user);
@@ -113,7 +113,7 @@ public class UserControllerTest {
 
         Mockito.when(userService.getAuthenticatedUser()).thenReturn(user1);
         Mockito.when(absenceMapper.mapTo(absence1))
-                .thenReturn(new AbsenceDTO(id, user1, absence1.getStartDateTime(), absence1.getEndDateTime(), false));
+                .thenReturn(new AbsenceDTO(id, user1.getId(), absence1.getStartDateTime(), absence1.getEndDateTime(), false));
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/users/absents")
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))

@@ -55,5 +55,28 @@ ALTER TABLE USERX ALTER COLUMN CREATE_USER_ID SET NOT NULL;
 INSERT INTO Absence (user_id, start_date_time, end_date_time, recurring)
 VALUES
     (1, '2024-01-01 00:00:00', '2024-01-02 00:00:00', TRUE), -- Beispiel: Wiederkehrende Abwesenheit
-    (1, '2024-02-01 08:00:00', '2024-02-01 17:00:00', FALSE); -- Beispiel: Einmalige Abwesenheit
+    (1, '2024-02-01 08:00:00', '2024-02-01 17:00:00', FALSE),
+    -- Benutzer 1: Einmalige Abwesenheiten
+    (1, '2024-02-01 08:00:00', '2024-02-01 17:00:00', FALSE),
+    (1, '2024-03-05 09:00:00', '2024-03-05 12:00:00', FALSE),
+
+    -- Benutzer 2: Wiederkehrende Abwesenheiten
+    (2, '2024-01-15 08:00:00', '2024-01-16 18:00:00', TRUE),
+    (2, '2024-02-10 08:00:00', '2024-02-11 18:00:00', TRUE),
+    -- Benutzer 2: Einmalige Abwesenheiten
+    (2, '2024-04-01 10:00:00', '2024-04-01 15:00:00', FALSE),
+    (2, '2024-05-05 14:00:00', '2024-05-05 18:00:00', FALSE),
+
+    -- Benutzer 3: Wiederkehrende Abwesenheiten
+    (3, '2024-06-01 09:00:00', '2024-06-01 17:00:00', TRUE),
+    (3, '2024-07-01 09:00:00', '2024-07-01 17:00:00', TRUE),
+    -- Benutzer 3: Einmalige Abwesenheiten
+    (3, '2024-06-15 12:00:00', '2024-06-15 14:00:00', FALSE),
+    (3, '2024-07-20 10:00:00', '2024-07-20 13:00:00', FALSE),
+
+    -- Benutzer 4: Kombination aus beiden
+    (4, '2024-08-01 08:00:00', '2024-08-02 18:00:00', TRUE),
+    (4, '2024-09-10 08:00:00', '2024-09-10 18:00:00', FALSE),
+    (4, '2024-10-15 08:00:00', '2024-10-15 12:00:00', FALSE);
+
 

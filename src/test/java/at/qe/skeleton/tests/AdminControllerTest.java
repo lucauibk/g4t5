@@ -188,7 +188,7 @@ public class AdminControllerTest {
                 .findAndAddModules()
                 .build();
 
-        AbsenceDTO absenceDTO = new AbsenceDTO(1L, user, LocalDateTime.now(), LocalDateTime.now(), false);
+        AbsenceDTO absenceDTO = new AbsenceDTO(1L, user.getId(), LocalDateTime.now(), LocalDateTime.now(), false);
         user.setAbsences(new ArrayList<>());
 
         Mockito.when(userService.loadUser(userId)).thenReturn(Optional.of(user));
@@ -226,7 +226,7 @@ public class AdminControllerTest {
 
         Mockito.when(userService.getAllUsers()).thenReturn(List.of(user1));
         Mockito.when(absenceMapper.mapTo(absence1))
-                .thenReturn(new AbsenceDTO(id, user1, absence1.getStartDateTime(), absence1.getEndDateTime(), false));
+                .thenReturn(new AbsenceDTO(id, user1.getId(), absence1.getStartDateTime(), absence1.getEndDateTime(), false));
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/admin/allAbsents")
                 .with(SecurityMockMvcRequestPostProcessors.csrf()))

@@ -24,6 +24,7 @@ const AbsenceBarChart: React.FC = () => {
         async function loadAvailabilities() {
             try {
                 const response = await axios.get<Absence[]>('/api/absences');
+                console.log(response.data);
                 setAvailabilities(response.data);
             } catch (err) {
                 console.error('Error fetching availabilities:', err);
