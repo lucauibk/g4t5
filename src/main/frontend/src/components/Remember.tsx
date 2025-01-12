@@ -41,16 +41,9 @@ const Remember: React.FC<{ onMount?: () => void; onUnmount?: () => void ;current
             </div>
 
             {/* Diagramm */}
-            <div className="overflow-auto hide-scrollbar pt-10  rounded-lg shadow-2xl bg-white p-6 flex  justify-center">
+            <div className="overflow-auto hide-scrollbar   rounded-lg shadow-2xl bg-white  flex  justify-center items-center">
                 <AbsenceGraph/>
-                {/* Block unter dem Diagramm */}
 
-
-                {/* Rechte Info-Box */}
-                <div className="">
-
-
-                </div>
             </div>
 
 

@@ -12,6 +12,7 @@ import ShiftplanDisplay from "../components/ShiftplanDisplay"; // CSS for stylin
 
 import {ShiftPlan, ShiftPlanStatus} from "../DTO/ShiftPlan";
 import {generateDummyShifts} from "../dummy/DummyShift";
+import DaysOverview from "../components/DaysOverview";
 
 const Homepage: React.FC = () => {
     const handleShowFooter = (show: boolean) => {
@@ -52,7 +53,9 @@ const Homepage: React.FC = () => {
 
                     />
                 </div>
-                <div className="">Element 2</div>
+                <div className="h-screen bg-customWhite-middle">
+                    <DaysOverview/>
+                </div>
                 <div className="">Element 3</div>
 
             </div>

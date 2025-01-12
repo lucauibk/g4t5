@@ -7,7 +7,8 @@ import {UserCrud} from '../utilities/UserCrud'
 import {Absence} from "../DTO/Absence";
 import {getDummyAvailabilities} from "../dummy/Dummy";
 import {fetchAllAvailabilities} from "../utilities/AbsenceCRUD";
-import {UserDTO, Userx} from "../DTO/Userx"; // CSS für Styling
+import {UserDTO, Userx} from "../DTO/Userx";
+import {useUser} from "../services/userservice"; // CSS für Styling
 const Card: React.FC<{
     start: Dayjs;
     end: Dayjs;
@@ -47,13 +48,15 @@ const Card: React.FC<{
             onClick={() => setFlipped(!flipped)}
         >
             {/* Front Face */}
+
             <div className="face front bg-gray-800 flex justify-center items-center">
                 <div className="text-center">
                    <span className="material-symbols-outlined text-red-500 text-6xl">
                            person_cancel
                     </span>
-                    <h3 className="text-white text-xl">{title}</h3>
-                    <h3>{user?.firstName}</h3>
+
+
+                    <p>{user?.lastName}</p>
                     <WeekdaysBetweenDates start={start} end={end} />
 
 
@@ -75,40 +78,31 @@ const Card: React.FC<{
 
 const NewestAbsenceList: React.FC = () => {
     const [availabilities, setAvailabilities] = useState<Absence[]>([]);
-    const [userCache, setUserCache] = useState<Map<number, Userx>>(new Map());
 
-
+    const { fetchUser, userCache } = useUser();
     const [error, setError] = useState<string | null>(null);
 
+    // Fetch availabilities and their users
     useEffect(() => {
         async function loadAvailabilities() {
             try {
                 const data = await fetchAllAvailabilities();
                 setAvailabilities(data);
+
+                // Fetch users for all availabilities and cache them
+                const userFetches = data.map((availability) => fetchUser(availability.userId));
+                await Promise.all(userFetches);
+
+
             } catch (err) {
                 setError('Failed to fetch availabilities');
             }
         }
 
         loadAvailabilities();
-    },
-
-        []);
+    }, [userCache]);
     // Funktion, um Benutzer basierend auf der userId abzurufen und zu cachen
-    const fetchUser = async (userId: number): Promise<Userx | null> => {
-        if (userCache.has(userId)) {
-            return userCache.get(userId) || null;
-        }
 
-        try {
-            const user = await UserCrud.getUserbyID(userId); // API-Abfrage für Benutzer
-            setUserCache((prevCache) => new Map(prevCache).set(userId, user)); // Benutzer cachen
-            return user;
-        } catch (err) {
-            console.error(`Fehler beim Laden des Benutzers mit ID ${userId}:`, err);
-            return null;
-        }
-    };
 
     if (error) {
         return <div>Error: {error}</div>;
@@ -136,19 +130,20 @@ const NewestAbsenceList: React.FC = () => {
     //const sortedAvailabilities = availabilities.sort((a, b) => new Date(b.endDateTime).getTime() - new Date(a.endDateTime).getTime());
     return (
         <div className="flex  justify-center ">
-            
+
             <div className="w-[95%]">
-                {sortedAvailabilities.map((availability, index) => (
-                <Card
-
-
-                    start={dayjs(availability.startDateTime)}
-                    end={dayjs(availability.endDateTime)}
-                    title={availability.userId}
-                    user={userCache.get(availability.userId)}
-
-                />
-                ))}
+                {sortedAvailabilities.map((availability, index) => {
+                    const user = userCache.get(availability.userId);
+                    return (
+                        <Card
+                            key={availability.id || index}
+                            start={dayjs(availability.startDateTime)}
+                            end={dayjs(availability.endDateTime)}
+                            title={availability.userId}
+                            user={user}
+                        />
+                    );
+                })}
             </div>
         </div>
     );
