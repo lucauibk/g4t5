@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Bar } from 'react-chartjs-2';
+import { Doughnut } from 'react-chartjs-2';
 import {
     Chart as ChartJS,
     CategoryScale,
     LinearScale,
-    BarElement,
+    ArcElement,
     Title,
     Tooltip,
     Legend,
@@ -13,11 +13,16 @@ import axios from 'axios';
 import { Absence } from "../DTO/Absence";
 import { Userx } from "../DTO/Userx";
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
+// Registriere Chart.js-Komponenten
+ChartJS.register(CategoryScale, LinearScale, ArcElement, Title, Tooltip, Legend);
 
-const OccupiedFreeGraph: React.FC = () => {
-    const [availabilities, setAvailabilities] = useState<Absence[]>([]);
-    const [userStatuses, setUserStatuses] = useState<{ occupied: number; free: number }>({
+interface Props {
+    date: string; // Datum im Format "YYYY-MM-DD"
+}
+
+const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
+    const [userStatuses, setUserStatuses] = useState<{ absence: number; occupied: number; free: number }>({
+        absence: 0,
         occupied: 0,
         free: 0,
     });
@@ -26,37 +31,55 @@ const OccupiedFreeGraph: React.FC = () => {
     useEffect(() => {
         async function loadData() {
             try {
+                // Datum in ein Date-Objekt umwandeln
+                const targetDate = new Date(date);
+
                 // Fetch all absences
                 const absenceResponse = await axios.get<Absence[]>('/api/absences');
-                setAvailabilities(absenceResponse.data);
+                const absences = absenceResponse.data;
 
                 // Extract unique user IDs
-                const userIds = Array.from(new Set(absenceResponse.data.map((item) => item.userId)));
+                const userIds = Array.from(new Set(absences.map((item) => item.userId)));
 
                 // Fetch user data for all unique user IDs
                 const userFetches = userIds.map(async (userId: number) => {
                     try {
                         const userResponse = await axios.get<Userx>(`/api/admin/${userId}`);
-                        return new Userx(userResponse.data); // Convert to Userx instance
+                        return new Userx({
+                            ...userResponse.data,
+                            occupied: userResponse.data.occupied ?? [], // Fallback for occupied
+                        });
                     } catch (error) {
                         console.error(`Error fetching user data for userId ${userId}:`, error);
-                        return null; // Handle error gracefully
+                        return null; // Graceful handling
                     }
                 });
 
-                const users = (await Promise.all(userFetches)).filter((user) => user !== null) as Userx[];
+                const users = (await Promise.all(userFetches)).filter(
+                    (user) => user !== null
+                ) as Userx[];
 
-                // Count users who are occupied vs. free
-                const statusCounts = users.reduce<{ occupied: number; free: number }>(
+                // Count users into absence, occupied, and free categories
+                const statusCounts = users.reduce<{ absence: number; occupied: number; free: number }>(
                     (acc, user) => {
-                        if (user.occupied.length > 0) {
-                            acc.occupied += 1; // User has occupied days
+                        const hasAbsence = absences.some(
+                            (absence) =>
+                                absence.userId === user.id &&
+                                new Date(absence.startDateTime).toDateString() === targetDate.toDateString()
+                        );
+                        const isOccupied = user.occupied.includes(targetDate.getDay());
+
+                        if (hasAbsence) {
+                            acc.absence += 1; // User has absences on the given date
+                        } else if (isOccupied) {
+                            acc.occupied += 1; // User is occupied on the given date
                         } else {
-                            acc.free += 1; // User is free
+                            acc.free += 1; // User is free on the given date
                         }
+
                         return acc;
                     },
-                    { occupied: 0, free: 0 } // Initial accumulator value
+                    { absence: 0, occupied: 0, free: 0 } // Initial accumulator value
                 );
 
                 setUserStatuses(statusCounts);
@@ -67,25 +90,33 @@ const OccupiedFreeGraph: React.FC = () => {
         }
 
         loadData();
-    }, []);
+    }, [date]);
 
     if (error) {
         return <div>Error: {error}</div>;
     }
 
-    if (availabilities.length === 0) {
+    if (userStatuses.absence === 0 && userStatuses.occupied === 0 && userStatuses.free === 0) {
         return <div>No data available</div>;
     }
 
-    // Prepare data for the graph
+    // Prepare data for the Doughnut chart
     const chartData = {
-        labels: ['Occupied', 'Free'],
+        labels: ['Absence', 'Occupied', 'Free'],
         datasets: [
             {
-                label: 'Number of Users',
-                data: [userStatuses.occupied, userStatuses.free], // Occupied and free counts
-                backgroundColor: ['rgba(255, 99, 132, 0.6)', 'rgba(75, 192, 192, 0.6)'],
-                borderColor: ['rgba(255, 99, 132, 1)', 'rgba(75, 192, 192, 1)'],
+                label: 'User Status',
+                data: [userStatuses.absence, userStatuses.occupied, userStatuses.free], // Counts for absence, occupied, and free
+                backgroundColor: [
+                    'rgba(255, 159, 64, 0.6)', // Absence
+                    'rgba(255, 99, 132, 0.6)', // Occupied
+                    'rgba(75, 192, 192, 0.6)', // Free
+                ],
+                borderColor: [
+                    'rgba(255, 159, 64, 1)', // Absence
+                    'rgba(255, 99, 132, 1)', // Occupied
+                    'rgba(75, 192, 192, 1)', // Free
+                ],
                 borderWidth: 1,
             },
         ],
@@ -99,16 +130,16 @@ const OccupiedFreeGraph: React.FC = () => {
             },
             title: {
                 display: true,
-                text: 'Occupied vs Free Users',
+                text: `User Status on ${new Date(date).toDateString()}`,
             },
         },
     };
 
     return (
         <div>
-            <Bar data={chartData} options={chartOptions} />
+            <Doughnut data={chartData} options={chartOptions} />
         </div>
     );
 };
 
-export default OccupiedFreeGraph;
+export default DateStatusDoughnutGraph;

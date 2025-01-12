@@ -27,11 +27,11 @@ const AbsenceBarChart: React.FC = () => {
                 const response = await axios.get<Absence[]>('/api/absences');
                 setAvailabilities(response.data);
 
-                // Extract unique userIds
+
                 const userIds = response.data.map((item) => item.userId);
                 const uniqueUserIds = new Set(userIds);
 
-                // Fetch last names for all unique userIds
+
                 const lastNamesMap = await fetchLastNamesForUsers(uniqueUserIds);
                 setLastNames(lastNamesMap); // Store last names in state
             } catch (err) {
