@@ -34,7 +34,7 @@ public class ShiftController {
      */
 
     @GetMapping
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    //@PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<Collection<ShiftDTO>> getAllShifts() {
         Collection<Shift> allShifts = shiftService.getAllShifts();
         List<ShiftDTO> allShiftsMapped = allShifts.stream().map(shiftMapper::mapTo).toList();
@@ -42,7 +42,7 @@ public class ShiftController {
     }
 
     @PostMapping("/{shiftId}/assign/{userId}")
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    //@PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<ShiftDTO> assignEmployeeToShift(@PathVariable Long shiftId, @PathVariable Long userId) {
         try {
             ShiftDTO shift = shiftMapper.mapTo(shiftService.assignEmployeeToShift(shiftId, userId));
@@ -53,7 +53,7 @@ public class ShiftController {
     }
 
     @GetMapping("/user{id}")
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    //@PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<ShiftDTO> getShiftByID(@PathVariable Long id) {
         Optional<Shift> s = shiftService.loadShift(id);
         return s.map(shift -> ResponseEntity.ok(shiftMapper.mapTo(shift))).orElseGet(() -> ResponseEntity.badRequest().build());
