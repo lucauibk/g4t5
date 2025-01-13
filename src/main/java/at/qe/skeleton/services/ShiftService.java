@@ -72,4 +72,37 @@ public class ShiftService {
         }
         return true;
     }
+
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public Shift removeEmployeeFromShift(Long shiftId, Long userId) throws ShiftDoesNotExistException, UserDoesNotExistException {
+        Optional<Shift> shiftOpt = loadShift(shiftId);
+        Optional<Userx> userOpt = userxService.loadUser(userId);
+
+        if (shiftOpt.isPresent()) {
+            if(userOpt.isPresent()) {
+                Shift shift = shiftOpt.get();
+                Userx user = userOpt.get();
+                shift.getUsers().remove(user);
+                user.getShifts().remove(shift);
+                userxService.saveUser(user);
+                return shiftRepository.save(shift);
+            } else{
+                throw new UserDoesNotExistException(userId);
+            }
+        } else {
+            throw new ShiftDoesNotExistException(shiftId);
+        }
+    }
+
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public Shift setEmployeesNeeded(Long shiftId, int employeesNeeded) throws ShiftDoesNotExistException {
+        Optional<Shift> shiftOpt = loadShift(shiftId);
+        if(shiftOpt.isPresent()){
+            Shift shift = shiftOpt.get();
+            shift.setEmployeesNeeded(employeesNeeded);
+            return shiftRepository.save(shift);
+        }else{
+            throw new ShiftDoesNotExistException(shiftId);
+        }
+    }
 }
