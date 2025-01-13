@@ -8,7 +8,6 @@ interface User {
 interface Department {
     id: string;
     name: string;
-    description: string;
     managerId?: string;
     employeeIds: string[];
 }
@@ -31,7 +30,6 @@ const DepartmentList: React.FC<DepartmentListProps> = ({
                 <thead>
                 <tr>
                     <th>Name</th>
-                    <th>Description</th>
                     <th>Manager</th>
                     <th>Employees</th>
                 </tr>
@@ -40,7 +38,6 @@ const DepartmentList: React.FC<DepartmentListProps> = ({
                 {departments.map((dept) => (
                     <tr key={dept.id}>
                         <td>{dept.name}</td>
-                        <td>{dept.description}</td>
                         <td>
                             {managers.find((m) => m.id === dept.managerId)?.fullName ||
                                 "No Manager"}

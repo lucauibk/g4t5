@@ -10,7 +10,6 @@ interface DepartmentFormProps {
     employees: User[];
     onSubmit: (department: {
         name: string;
-        description: string;
         managerId: string;
         employeeIds: string[];
     }) => void;
@@ -23,7 +22,6 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
                                                        }) => {
     const [form, setForm] = useState({
         name: "",
-        description: "",
         managerId: "",
         employeeIds: [] as string[],
     });
@@ -46,7 +44,6 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
         onSubmit(form);
         setForm({
             name: "",
-            description: "",
             managerId: "",
             employeeIds: [],
         });
@@ -61,14 +58,6 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
                 placeholder="Department Name"
                 value={form.name}
                 onChange={handleInputChange}
-            />
-            <textarea
-                name="description"
-                placeholder="Description"
-                value={form.description}
-                onChange={(e) =>
-                    handleInputChange(e as unknown as React.ChangeEvent<HTMLInputElement>)
-                }
             />
             <select
                 name="managerId"

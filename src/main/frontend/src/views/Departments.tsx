@@ -14,7 +14,6 @@ interface User {
 interface Department {
     id: string;
     name: string;
-    description: string;
     managerId?: string;
     employeeIds: string[];
 }
@@ -44,7 +43,6 @@ const Departments: React.FC = () => {
 
     const handleAddDepartment = async (newDepartment: {
         name: string;
-        description: string;
         managerId: string;
         employeeIds: string[];
     }) => {
