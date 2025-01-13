@@ -1,0 +1,112 @@
+:root {
+    --dark-background: #0B090A;
+    --light-background: #161A1D;
+    --primary-red: #660708;
+    --highlight-red: #A4161A;
+    --accent-red: #BA181B;
+    --soft-red: #E5383B;
+    --gray: #B1A7A6;
+    --light-gray: #D3D3D3;
+    --white: #F5F3F4;
+    --pure-white: #FFFFFF;
+}
+
+.departments-page {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.departments-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    padding: 20px;
+}
+
+.departments-header {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 20px;
+}
+
+.departments-form-section,
+.departments-list-section {
+    margin-bottom: 30px;
+}
+
+.departments-form-section {
+    border-bottom: 1px solid var(--gray);
+    padding-bottom: 20px;
+}
+
+.departments-list-section {
+    padding-top: 20px;
+}
+
+.department-form {
+    border: 1px solid var(--gray);
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.department-form input,
+.department-form textarea,
+.department-form select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid var(--gray);
+    border-radius: 4px;
+    background-color: var(--white);
+    font-size: 1rem;
+}
+
+.department-form button {
+    width: 100%;
+    padding: 10px;
+    background-color: var(--primary-red);
+    color: var(--pure-white);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.department-form button:hover {
+    background-color: var(--highlight-red);
+}
+
+.employee-selection label {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--light-gray);
+}
+
+.departments-list table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.departments-list th,
+.departments-list td {
+    padding: 10px;
+    border: 1px solid var(--gray);
+    text-align: left;
+    color: var(--light-gray);
+}
+
+.departments-list th {
+    background-color: var(--primary-red);
+    color: var(--pure-white);
+}
+
+.departments-list tr:nth-child(even) {
+}
+
+.departments-list tr:nth-child(odd) {
+}

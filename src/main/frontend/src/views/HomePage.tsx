@@ -14,7 +14,6 @@ const Homepage: React.FC = () => {
             <NavbarComponent />
 
 
-
         </div>
     );
 };

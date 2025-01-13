@@ -8,7 +8,7 @@ import React, {Suspense} from "react";
 import {BrowserRouter, Route, Routes} from "react-router-dom";
 import {
     AbsenceRoute,
-    DashboardRoute,
+    DashboardRoute, DepartmentRoute,
     HomePageRoute,
     LoginsRoute,
     LogoutsRoute,
@@ -36,6 +36,7 @@ const App: React.FC = () => {
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
                             <Route path={AbsenceRoute.url} Component={AbsenceRoute.component}/>
                             <Route path={DashboardRoute.url} Component={DashboardRoute.component}/>
+                            <Route path={DepartmentRoute.url} Component={DepartmentRoute.component}/>
                         </Route>
                         {/* end of protected routes */}
                         <Route path={LogoutsRoute.url} Component={LogoutsRoute.component}/>
