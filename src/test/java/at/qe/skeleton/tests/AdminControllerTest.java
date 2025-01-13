@@ -4,8 +4,10 @@ import at.qe.skeleton.controllers.AdminController;
 import at.qe.skeleton.dtos.AbsenceDTO;
 import at.qe.skeleton.dtos.UserxCreateDTO;
 import at.qe.skeleton.dtos.UserxDTO;
+import at.qe.skeleton.mappers.AbsenceMapper;
 import at.qe.skeleton.mappers.UserxCreateMapper;
 import at.qe.skeleton.mappers.UserxMapper;
+import at.qe.skeleton.model.Absence;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.services.UserxService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -51,6 +53,9 @@ public class AdminControllerTest {
     private UserxMapper userMapper;
 
     @MockBean
+    private AbsenceMapper absenceMapper;
+
+    @MockBean
     private UserxCreateMapper userCreateMapper;
 
     @Test
@@ -67,7 +72,7 @@ public class AdminControllerTest {
         
         Mockito.when(userService.getAllUsers()).thenReturn(users);
         Mockito.when(userMapper.mapTo(Mockito.any(Userx.class))).thenReturn(new UserxDTO(
-                id, null, null, null, null, "testUser", "First", "Last", null, null, false, null));
+                id, null, null, null, null, "testUser", "First", "Last", null, null, false, null, null));
 
         
         mockMvc.perform(MockMvcRequestBuilders.get("/api/admin"))
@@ -87,7 +92,7 @@ public class AdminControllerTest {
         user1.setFirstName("First");
         user1.setLastName("Last");
         Mockito.when(userService.loadUser(id)).thenReturn(Optional.of(user1));
-        Mockito.when(userMapper.mapTo(user1)).thenReturn(new UserxDTO(id, null, null, null, null, username, "First", "Last", null, null, false, null));
+        Mockito.when(userMapper.mapTo(user1)).thenReturn(new UserxDTO(id, null, null, null, null, username, "First", "Last", null, null, false, null, null));
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/admin/{id}", id))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -125,7 +130,7 @@ public class AdminControllerTest {
 
         Mockito.when(userCreateMapper.mapFrom(newUser)).thenReturn(user);
         Mockito.when(userService.saveUser(user)).thenReturn(user);
-        Mockito.when(userMapper.mapTo(user)).thenReturn(new UserxDTO(id, null, null, null, null, username, firstName, lastName, email, "", isEnabled, null));
+        Mockito.when(userMapper.mapTo(user)).thenReturn(new UserxDTO(id, null, null, null, null, username, firstName, lastName, email, "", isEnabled, null, null));
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/admin")
                 .with(SecurityMockMvcRequestPostProcessors.csrf())
@@ -183,13 +188,12 @@ public class AdminControllerTest {
                 .findAndAddModules()
                 .build();
 
-        AbsenceDTO absenceDTO = new AbsenceDTO(1L, user, LocalDateTime.now(), LocalDateTime.now(), false);
-        user.setAvailabilities(new ArrayList<>());
+        AbsenceDTO absenceDTO = new AbsenceDTO(1L, user.getId(), LocalDateTime.now(), LocalDateTime.now(), false);
+        user.setAbsences(new ArrayList<>());
 
         Mockito.when(userService.loadUser(userId)).thenReturn(Optional.of(user));
-        Mockito.when(userMapper.mapTo(user)).thenReturn(new UserxDTO(userId, null, null, null, null, username, "First", "Last", null, null, false, null));
+        Mockito.when(userMapper.mapTo(user)).thenReturn(new UserxDTO(userId, null, null, null, null, username, "First", "Last", null, null, false, null, null));
 
-        // Act & Assert
         mockMvc.perform(MockMvcRequestBuilders.post("/api/admin/absent/{userId}", userId)
                         .with(SecurityMockMvcRequestPostProcessors.csrf())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -197,5 +201,36 @@ public class AdminControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isCreated());
 
         assertEquals(1, user.getAbsences().size());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testGetAllAbsences() throws Exception {
+        Long id = 1L;
+        String username = "testUser";
+        Userx user1 = new Userx();
+        user1.setId(id);
+        user1.setUsername(username);
+        user1.setFirstName("First");
+        user1.setLastName("Last");
+
+        Absence absence1 = new Absence();
+        absence1.setId(id);
+        absence1.setStartDateTime(LocalDateTime.of(2023, 1, 1, 9, 0));
+        absence1.setEndDateTime(LocalDateTime.of(2023, 1, 1, 17, 0));
+        absence1.setRecurring(false);
+        absence1.setUser(user1);
+
+        List<Absence> absences = List.of(absence1);
+        user1.setAbsences(absences);
+
+        Mockito.when(userService.getAllUsers()).thenReturn(List.of(user1));
+        Mockito.when(absenceMapper.mapTo(absence1))
+                .thenReturn(new AbsenceDTO(id, user1.getId(), absence1.getStartDateTime(), absence1.getEndDateTime(), false));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/admin/allAbsents")
+                .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(id));
     }
 }

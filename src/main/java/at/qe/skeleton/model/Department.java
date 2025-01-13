@@ -11,7 +11,7 @@ import java.util.Objects;
 @Entity
 public class Department implements Persistable<Long>, Serializable, Comparable<Department> {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(unique = true, nullable = false, length = 100)
@@ -43,6 +43,26 @@ public class Department implements Persistable<Long>, Serializable, Comparable<D
     @Override
     public int hashCode() {
         return Objects.hash(id, name, shiftPlans, employees);
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setShiftPlans(List<ShiftPlan> shiftPlans) {
+        this.shiftPlans = shiftPlans;
+    }
+
+    public List<Userx> getEmployees() {
+        return employees;
+    }
+
+    public void setEmployees(List<Userx> employees) {
+        this.employees = employees;
     }
 
     @Override

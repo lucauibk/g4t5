@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import {Menubar} from "primereact/menubar";
-import {AbsenceRoute, DepartmentRoute, HomePageRoute, ManageUsersRoute} from "../routes";
+import {AbsenceRoute, DashboardRoute, HomePageRoute, ManageUsersRoute} from "../routes";
 import {useUser} from "../Contexts/AuthenticatedUserContext";
 import {UserxRole} from "../DTO/Userx";
 import colors from '../theme/Colors';
@@ -23,23 +23,36 @@ const NavbarComponent: React.FC = () => {
         items: [
             {label: 'Manage Users', icon: 'pi pi-star', url: ManageUsersRoute.url},
             {label: 'Absence', icon: 'pi pi-star', url: AbsenceRoute.url},
-            {label: 'Departments', icon: 'pi pi-star', url: DepartmentRoute.url}
+            {label: 'Dashboard', icon: 'pi pi-star', url: DashboardRoute.url}
         ]
     }, {
         label: "Logout", icon: "pi pi-sign-out", url: "/logout"
     }];
 
     const getItems = () => {
-        if (currentUser?.roles.includes(UserxRole.ADMIN)) {
-            return items;
-        } else {
-            return items.filter(item => item.label !== "Admin Submenu");
-        }
-    }
+        const filteredItems = items.map((item) => {
+            if (item.items) {
+                // Wenn das Menü Unterelemente hat, filtern wir dort weiter
+                return {
+                    ...item,
+                    items: item.items.filter((subItem) => {
+                        if (subItem.label === 'Dashboard' || subItem.label === 'Manage Users') {
+                            // Zeige "Dashboard" nur für Admins an
+                            return currentUser?.roles.includes(UserxRole.ADMIN);
+                        }
+                        return true;
+                    }),
+                };
+            }
+            return item;
+        });
+
+        return filteredItems;
+    };
 
     return (
         <div className="card">
-            <Menubar style={{backgroundColor:`${colors.lightBackground}`}} model={getItems()} />
+            <Menubar className=""  style={{backgroundColor:`${colors.lightBackground}`}} model={getItems()} />
         </div>
     );
 }

@@ -6,6 +6,7 @@ export interface DepartmentDTO {
     name: string;
     shiftPlanIds: number[];
     employeeIds: number[];
+    managerId?:number;
 }
 
 /**
@@ -16,6 +17,7 @@ export class Department implements DepartmentDTO {
     name: string;
     shiftPlanIds: number[] = [];
     employeeIds: number[] = [];
+    managerId?: number;
 
     /**
      * Constructor for the Department class
@@ -26,6 +28,7 @@ export class Department implements DepartmentDTO {
         this.name = data.name;
         this.shiftPlanIds = data.shiftPlanIds ?? [];
         this.employeeIds = data.employeeIds ?? [];
+        this.managerId = data.managerId;
     }
 
     /**
@@ -38,6 +41,7 @@ export class Department implements DepartmentDTO {
             name: this.name,
             shiftPlanIds: this.shiftPlanIds,
             employeeIds: this.employeeIds,
+            managerId: this.managerId,
         };
     }
 
@@ -51,6 +55,7 @@ export class Department implements DepartmentDTO {
             name: '',
             shiftPlanIds: [],
             employeeIds: [],
+            managerId: undefined,
         });
     }
 
@@ -68,6 +73,7 @@ export class Department implements DepartmentDTO {
             name: json.name,
             shiftPlanIds: json.shiftPlanIds ?? [],
             employeeIds: json.employeeIds ?? [],
+            managerId : json.managerId,
         });
     }
 }

@@ -18,13 +18,6 @@ import {API_BASE_URL} from "../config/config";
  */
 const tryUserLogin = async (login: LoginDTO) => {
     try {
-        // Set the headers and credentials (this can be done globally for all requests (look it up))
-        const config: AxiosRequestConfig = {
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-            },
-            withCredentials: true,
-        };
 
         const params = new URLSearchParams(); // URI encoding included
         params.append('username', login.username);
@@ -34,7 +27,7 @@ const tryUserLogin = async (login: LoginDTO) => {
         const response = await axios.post(
             `${API_BASE_URL}/api/authentication`,
             params,
-            config
+
         );
 
         // Return the response

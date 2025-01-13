@@ -7,10 +7,18 @@ import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.ShiftPlan;
 import at.qe.skeleton.services.DepartmentService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ShiftMapper implements DTOMapper<Shift, ShiftDTO> {
+
+    private final UserxMapper userxMapper;
+
+    @Autowired
+    public ShiftMapper(UserxMapper userxMapper) {
+        this.userxMapper = userxMapper;
+    }
 
     @Override
     public ShiftDTO mapTo(Shift entity) {
@@ -18,8 +26,7 @@ public class ShiftMapper implements DTOMapper<Shift, ShiftDTO> {
             return null;
         return new ShiftDTO(
                 entity.getId(),
-                entity.getShiftPlan(),
-                entity.getUsers(),
+                entity.getUsers() != null ? entity.getUsers().stream().map(userxMapper::mapTo).toList() : null,
                 entity.getStartDate(),
                 entity.getEndDate()
         );
@@ -29,8 +36,8 @@ public class ShiftMapper implements DTOMapper<Shift, ShiftDTO> {
     public Shift mapFrom(ShiftDTO dto) {
         var s = new Shift();
         s.setId(dto.id());
-        s.setShiftPlan(dto.shiftPlan());
-        s.setUsers(dto.users());
+        if (dto.users() != null)
+            s.setUsers(dto.users().stream().map(userxMapper::mapFrom).toList());
         s.setStartDate(dto.startDate());
         s.setEndDate(dto.endDate());
         return s;

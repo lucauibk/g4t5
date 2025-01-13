@@ -27,7 +27,7 @@ const AbsenceComponent: React.FC = () => {
         const fetchAbsences = async () => {
             try {
                 const endpoint = isAdmin
-                    ? "/api/admin/allAbsents"
+                    ? "/api/absences"
                     : "/api/users/absents";
 
                 const response = await axios.get<AbsenceDTO[]>(endpoint);

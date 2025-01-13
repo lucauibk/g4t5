@@ -1,6 +1,5 @@
 package at.qe.skeleton.dtos;
 
-import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.ShiftPlanStatus;
 
 import java.time.LocalDate;
@@ -11,6 +10,6 @@ public record ShiftPlanDTO(
         Long id,
         Long departmentId,
         Set<ShiftPlanStatus> status,
-        List<Shift> shifts,
+        List<ShiftDTO> shifts,
         LocalDate weekStartDate
 ) { }

@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -39,10 +42,13 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @ManyToOne(optional = false)
   private Department department;
 
-  @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+  @OneToMany(cascade = CascadeType.ALL)
+  @JsonManagedReference
   private List<Absence> absences = new ArrayList<>();
 
   @ManyToMany(mappedBy = "users")
+  @JsonBackReference
+  @JsonIgnore
   private List<Shift> shifts = new ArrayList<>();
   
   @Column(unique = true, nullable = false, length = 100)
@@ -60,6 +66,8 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   private Set<UserxRole> roles;
 
   boolean enabled;
+
+  private Day occupied;
   
   public String getUsername() {
     return username;
@@ -87,6 +95,14 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
 
   public String getLastName() {
     return lastName;
+  }
+
+  public Day getOccupied() {
+    return occupied;
+  }
+
+  public void setOccupied(Day occupied) {
+    this.occupied = occupied;
   }
 
   public void setLastName(String lastName) {
@@ -173,7 +189,7 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
     this.department = department;
   }
 
-  public void setAvailabilities(List<Absence> absences) {
+  public void setAbsences(List<Absence> absences) {
     this.absences = absences;
   }
 

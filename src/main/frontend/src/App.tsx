@@ -6,7 +6,14 @@ import './styles/App.css';
 //import "primereact/resources/themes/lara-light-cyan/theme.css";
 import React, {Suspense} from "react";
 import {BrowserRouter, Route, Routes} from "react-router-dom";
-import {AbsenceRoute, DepartmentRoute, HomePageRoute, LoginsRoute, LogoutsRoute, ManageUsersRoute} from "./routes";
+import {
+    AbsenceRoute,
+    DashboardRoute,
+    HomePageRoute,
+    LoginsRoute,
+    LogoutsRoute,
+    ManageUsersRoute
+} from "./routes";
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
 import {UserxRole} from "./DTO/Userx";
@@ -24,11 +31,11 @@ const App: React.FC = () => {
                         <Route element={<PrivateRoute requiredRoles={[UserxRole.ADMIN]}/>}>
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
                             <Route path={ManageUsersRoute.url} Component={ManageUsersRoute.component}/>
-                            <Route path={DepartmentRoute.url} Component={DepartmentRoute.component}/>
                         </Route>
                         <Route element={<PrivateRoute/>}>
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
                             <Route path={AbsenceRoute.url} Component={AbsenceRoute.component}/>
+                            <Route path={DashboardRoute.url} Component={DashboardRoute.component}/>
                         </Route>
                         {/* end of protected routes */}
                         <Route path={LogoutsRoute.url} Component={LogoutsRoute.component}/>

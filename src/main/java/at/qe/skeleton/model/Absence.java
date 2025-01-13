@@ -1,5 +1,8 @@
 package at.qe.skeleton.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import org.springframework.data.domain.Persistable;
 
@@ -13,6 +16,7 @@ public class Absence implements Persistable<Long>, Serializable, Comparable<Abse
     private Long id;
 
     @ManyToOne(optional = false)
+    @JoinColumn(name = "user_id")
     private Userx user;
 
     private LocalDateTime startDateTime;
