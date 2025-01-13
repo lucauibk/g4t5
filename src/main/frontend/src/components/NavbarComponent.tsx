@@ -37,7 +37,7 @@ const NavbarComponent: React.FC = () => {
                 return {
                     ...item,
                     items: item.items.filter((subItem) => {
-                        if (subItem.label === 'Dashboard' || subItem.label === 'Manage Users') {
+                        if (subItem.label === 'Dashboard' || subItem.label === 'Manage Users' || subItem.label === 'Department') {
                             // Zeige "Dashboard" nur für Admins an
                             return currentUser?.roles.includes(UserxRole.ADMIN);
                         }
