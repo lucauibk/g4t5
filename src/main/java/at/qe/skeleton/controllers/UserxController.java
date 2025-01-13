@@ -1,7 +1,10 @@
 package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.AbsenceDTO;
+import at.qe.skeleton.dtos.ShiftDTO;
 import at.qe.skeleton.dtos.UserxDTO;
+import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
+import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.mappers.AbsenceMapper;
 import at.qe.skeleton.mappers.UserxMapper;
 import at.qe.skeleton.model.Absence;
@@ -13,9 +16,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -83,5 +88,23 @@ public class UserxController {
             return ResponseEntity.status(401).body("User not authenticated");
         }
         return ResponseEntity.ok("User is authenticated: " + userDetails.getUsername());
+    }
+
+    @GetMapping("/{startDate}/{endDate}")
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public List<ResponseEntity<UserxDTO>> getAvailableEmployees(@PathVariable LocalDateTime startDate, @PathVariable LocalDateTime endDate) {
+        List<UserxDTO> users = userService.getAvailableEmployees(startDate, endDate).stream().map(userMapper::mapTo).toList();
+        return users.stream().map(ResponseEntity::ok).toList();
+    }
+
+    @GetMapping("/{id}/{startDate}/{endDate}")
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public ResponseEntity<Boolean> isEmployeeAvailable(@PathVariable Long userId, @PathVariable LocalDateTime startDate, @PathVariable LocalDateTime endDate) {
+        try {
+            boolean isValid = userService.isEmployeeAvailable(userId, startDate, endDate);
+            return ResponseEntity.ok(isValid);
+        } catch (UserDoesNotExistException e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 }
