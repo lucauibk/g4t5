@@ -58,4 +58,26 @@ public class ShiftController {
         Optional<Shift> s = shiftService.loadShift(id);
         return s.map(shift -> ResponseEntity.ok(shiftMapper.mapTo(shift))).orElseGet(() -> ResponseEntity.badRequest().build());
     }
+
+    @GetMapping("/user{id}")
+    //@PreAuthorize("hasAuthority('MANAGER')")
+    public ResponseEntity<ShiftDTO> removeEmployeeFromShift(@PathVariable Long shiftId, @PathVariable Long userId) {
+        try {
+            ShiftDTO shift = shiftMapper.mapTo(shiftService.removeEmployeeFromShift(shiftId, userId));
+            return ResponseEntity.ok(shift);
+        } catch (ShiftDoesNotExistException | UserDoesNotExistException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping("/{shiftId}/employeesNeeded/{employeesNeeded}")
+    //@PreAuthorize("hasAuthority('MANAGER')")
+    public ResponseEntity<ShiftDTO> setEmployeesNeeded(@PathVariable Long shiftId, @PathVariable int employeesNeeded) {
+        try {
+            ShiftDTO shift = shiftMapper.mapTo(shiftService.setEmployeesNeeded(shiftId, employeesNeeded));
+            return ResponseEntity.ok(shift);
+        } catch (ShiftDoesNotExistException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
 }
