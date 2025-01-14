@@ -2,6 +2,7 @@ import React from 'react';
 
 
 import NavbarComponent from "../components/NavbarComponent";
+import ShiftPlan from "../components/ShiftPlan";
 
 
 
@@ -12,6 +13,7 @@ const Homepage: React.FC = () => {
         <div  >
 
             <NavbarComponent />
+            <ShiftPlan />
 
 
 
