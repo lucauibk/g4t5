@@ -12,7 +12,8 @@ import {
     HomePageRoute,
     LoginsRoute,
     LogoutsRoute,
-    ManageUsersRoute
+    ManageUsersRoute,
+    ShiftPlanRoute
 } from "./routes";
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
@@ -27,6 +28,7 @@ const App: React.FC = () => {
                     <Routes>
                         <Route path={LoginsRoute.url} Component={LoginsRoute.component}/>
                         <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
+                        <Route path={ShiftPlanRoute.url} Component={ShiftPlanRoute.component}/>
                         {/* Protected Routes (authentication required) */}
                         <Route element={<PrivateRoute requiredRoles={[UserxRole.ADMIN]}/>}>
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>

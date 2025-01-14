@@ -3,7 +3,7 @@ import ShiftPlanDisplay from "./ShiftplanDisplay";
 import ShiftsonDay from "./ShiftsonDay";
 import { ShiftPlan, ShiftPlanStatus } from "../DTO/ShiftPlan";
 import { Shift } from "../DTO/Shift";
-import "../styles/Shiftplan.css";
+import "../styles/ShiftPlan.css";
 import axios from "axios";
 import {useUser} from "../services/userservice";
 // import axios from "axios"; // Commented out axios for mocking

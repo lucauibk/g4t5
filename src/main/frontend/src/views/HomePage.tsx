@@ -14,7 +14,6 @@ const Homepage: React.FC = () => {
         <div  >
 
             <NavbarComponent />
-            <ShiftPlanComponent />
             <FooterComponent />
 
 
