@@ -3,7 +3,9 @@ import ShiftPlanDisplay from "./ShiftplanDisplay";
 import ShiftsonDay from "./ShiftsonDay";
 import { ShiftPlan, ShiftPlanStatus } from "../DTO/ShiftPlan";
 import { Shift } from "../DTO/Shift";
-import "../styles/Shiftplan.css"; // Import stylesheet
+import "../styles/Shiftplan.css";
+import axios from "axios";
+import {useUser} from "../services/userservice";
 // import axios from "axios"; // Commented out axios for mocking
 
 const ShiftPlanComponent: React.FC = () => {
@@ -11,6 +13,7 @@ const ShiftPlanComponent: React.FC = () => {
     const [shifts, setShifts] = useState<Shift[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
+
 
     // Mock data
     const mockShiftPlans: ShiftPlan[] = [
@@ -65,10 +68,11 @@ const ShiftPlanComponent: React.FC = () => {
         }
     };
 
-    const fetchShifts = async () => {
+    const fetchShifts = async (userId:number) => {
         try {
-            // const response = await axios.get<Shift[]>("/api/shift");
-            // setShifts(response.data);
+
+            //const response = await axios.get<Shift[]>("/api/shift/${userId}");
+            //setShifts(response.data);
             setShifts(mockShifts); // Use mock data
         } catch (err) {
             console.error("Error fetching shifts:", err);
@@ -94,7 +98,7 @@ const ShiftPlanComponent: React.FC = () => {
     useEffect(() => {
         const fetchData = async () => {
             setLoading(true);
-            await Promise.all([fetchShiftPlans(), fetchShifts()]);
+            await Promise.all([fetchShiftPlans(), fetchShifts(2)]);
             setLoading(false);
         };
 
