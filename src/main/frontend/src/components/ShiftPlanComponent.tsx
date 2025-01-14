@@ -4,9 +4,10 @@ import ShiftsonDay from "./ShiftsonDay";
 import { ShiftPlan, ShiftPlanStatus } from "../DTO/ShiftPlan";
 import { Shift } from "../DTO/Shift";
 import "../styles/ShiftPlan.css";
+import { useUser } from "../Contexts/AuthenticatedUserContext";
 import axios from "axios";
-import {useUser} from "../services/userservice";
-// import axios from "axios"; // Commented out axios for mocking
+import { API_BASE_URL } from "../config/config";
+import { Userx } from "../DTO/Userx";
 
 const ShiftPlanComponent: React.FC = () => {
     const [shiftPlans, setShiftPlans] = useState<ShiftPlan[]>([]);
@@ -14,8 +15,8 @@ const ShiftPlanComponent: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
 
+    const { currentUser, setCurrentUser } = useUser();
 
-    // Mock data
     const mockShiftPlans: ShiftPlan[] = [
         new ShiftPlan({
             id: 1,
@@ -37,68 +38,88 @@ const ShiftPlanComponent: React.FC = () => {
         new Shift({
             id: 1,
             shiftPlanId: 1,
-            userIds: [101, 102],
+            userIds: [1, 102],
             startDate: "2025-01-14T08:00:00Z",
             endDate: "2025-01-14T12:00:00Z",
         }),
         new Shift({
             id: 2,
             shiftPlanId: 1,
-            userIds: [103],
+            userIds: [2],
             startDate: "2025-01-14T12:00:00Z",
             endDate: "2025-01-14T16:00:00Z",
         }),
         new Shift({
             id: 3,
             shiftPlanId: 2,
-            userIds: [104],
+            userIds: [3],
             startDate: "2025-01-14T16:00:00Z",
             endDate: "2025-01-14T20:00:00Z",
         }),
     ];
 
-    const fetchShiftPlans = async () => {
+    const fetchCurrentUser = async () => {
         try {
-            // const response = await axios.get<ShiftPlan[]>("/api/shiftPlans");
-            // setShiftPlans(response.data);
-            setShiftPlans(mockShiftPlans); // Use mock data
+            const { data } = await axios.get("api/users/me");
+            const user = new Userx(data);
+            setCurrentUser(user);
+            return user;
+        } catch (err) {
+            console.error("Error fetching current user:", err);
+            setError("Failed to load user data. Please login again.");
+            return null;
+        }
+    };
+
+    const fetchShiftPlans = async (userId: number | undefined) => {
+        if (userId === undefined) {
+            console.error("Error: User ID is undefined.");
+            setError("Failed to load shift plans. User ID is missing.");
+            return;
+        }
+
+        try {
+            const userShiftIds = mockShifts
+                .filter((shift) => shift.userIds.includes(userId))
+                .map((shift) => shift.id);
+
+            const filteredPlans = mockShiftPlans.filter((plan) =>
+                plan.shifts.some((shiftId) => userShiftIds.includes(shiftId))
+            );
+
+            setShiftPlans(filteredPlans);
         } catch (err) {
             console.error("Error fetching shift plans:", err);
             setError("Failed to load shift plans. Please try again later.");
         }
     };
 
-    const fetchShifts = async (userId:number) => {
-        try {
+    const fetchShifts = async (userId: number | undefined) => {
+        if (userId === undefined) {
+            console.error("Error: User ID is undefined.");
+            setError("Failed to load shifts. User ID is missing.");
+            return;
+        }
 
-            //const response = await axios.get<Shift[]>("/api/shift/${userId}");
-            //setShifts(response.data);
-            setShifts(mockShifts); // Use mock data
+        try {
+            const userShifts = mockShifts.filter((shift) =>
+                shift.userIds.includes(userId)
+            );
+            setShifts(userShifts);
         } catch (err) {
             console.error("Error fetching shifts:", err);
             setError("Failed to load shifts. Please try again later.");
         }
     };
 
-    const validateShiftPlan = async (shiftPlanId: number | undefined) => {
-        try {
-            // Mock validation response
-            const isValid = mockShiftPlans.some(plan => plan.id === shiftPlanId);
-            if (isValid) {
-                alert(`Shift plan ${shiftPlanId} is valid.`);
-            } else {
-                alert(`Shift plan ${shiftPlanId} is invalid.`);
-            }
-        } catch (err) {
-            console.error(`Error validating shift plan ${shiftPlanId}:`, err);
-            alert("Failed to validate the shift plan. Please try again later.");
-        }
-    };
 
     useEffect(() => {
         const fetchData = async () => {
             setLoading(true);
-            await Promise.all([fetchShiftPlans(), fetchShifts(2)]);
+            const user = await fetchCurrentUser();
+            if (user) {
+                await Promise.all([fetchShiftPlans(user.id), fetchShifts(user.id)]);
+            }
             setLoading(false);
         };
 
@@ -114,7 +135,7 @@ const ShiftPlanComponent: React.FC = () => {
     }
 
     if (shiftPlans.length === 0) {
-        return <div className="no-data">No shift plans available.</div>;
+        return <div className="no-data">No shift plans available</div>;
     }
 
     return (
@@ -127,7 +148,7 @@ const ShiftPlanComponent: React.FC = () => {
                         shifts={shifts.filter((shift) => plan.shifts.includes(shift.id as number))}
                     />
                     <button
-                        onClick={() => validateShiftPlan(plan.id)}
+                        onClick={() => alert(`Shift plan ${plan.id} validated!`)}
                         className="validate-button"
                     >
                         Validate Shift Plan

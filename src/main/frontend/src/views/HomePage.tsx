@@ -2,7 +2,6 @@ import React from 'react';
 
 
 import NavbarComponent from "../components/NavbarComponent";
-import ShiftPlanComponent from "../components/ShiftPlanComponent";
 import {FooterComponent} from "../components/FooterComponent";
 
 
