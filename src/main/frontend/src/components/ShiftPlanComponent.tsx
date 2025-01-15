@@ -79,15 +79,19 @@ const ShiftPlanComponent: React.FC = () => {
         }
 
         try {
-            const userShiftIds = mockShifts
-                .filter((shift) => shift.userIds.includes(userId))
-                .map((shift) => shift.id);
+            //const { data: allShiftPlans } = await axios.get("api/shiftPlans");
+            //const allShifts: Shift[] = allShiftPlans.flatMap((plan: ShiftPlan) => plan.shifts);
 
-            const filteredPlans = mockShiftPlans.filter((plan) =>
-                plan.shifts.some((shiftId) => userShiftIds.includes(shiftId))
+            const userShiftIds = mockShifts
+                .filter((shift: Shift) => shift.userIds.includes(userId))
+                .map((shift: Shift) => shift.id);
+
+            const filteredPlans = mockShiftPlans.filter((plan: ShiftPlan) =>
+                plan.shifts.some((shiftId: number) => userShiftIds.includes(shiftId))
             );
 
             setShiftPlans(filteredPlans);
+            //setShifts(allShifts);
         } catch (err) {
             console.error("Error fetching shift plans:", err);
             setError("Failed to load shift plans. Please try again later.");
@@ -140,6 +144,7 @@ const ShiftPlanComponent: React.FC = () => {
 
     return (
         <div className="shift-plan-container">
+            <ShiftsonDay date={new Date().toISOString()} />
             <h2 className="title">Your Shift Plans</h2>
             {shiftPlans.map((plan) => (
                 <div key={plan.id} className="shift-plan">
@@ -149,7 +154,6 @@ const ShiftPlanComponent: React.FC = () => {
                     />
                 </div>
             ))}
-            <ShiftsonDay date={new Date().toISOString()} />
         </div>
     );
 };
