@@ -147,12 +147,6 @@ const ShiftPlanComponent: React.FC = () => {
                         shiftPlan={plan}
                         shifts={shifts.filter((shift) => plan.shifts.includes(shift.id as number))}
                     />
-                    <button
-                        onClick={() => alert(`Shift plan ${plan.id} validated!`)}
-                        className="validate-button"
-                    >
-                        Validate Shift Plan
-                    </button>
                 </div>
             ))}
             <ShiftsonDay date={new Date().toISOString()} />
