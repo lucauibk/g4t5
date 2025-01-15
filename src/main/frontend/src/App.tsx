@@ -12,11 +12,14 @@ import {
     HomePageRoute,
     LoginsRoute,
     LogoutsRoute,
-    ManageUsersRoute
+    ManageUsersRoute,
+    CreatShiftplanRoute
 } from "./routes";
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
 import {UserxRole} from "./DTO/Userx";
+
+
 
 const App: React.FC = () => {
     return (
@@ -36,6 +39,7 @@ const App: React.FC = () => {
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
                             <Route path={AbsenceRoute.url} Component={AbsenceRoute.component}/>
                             <Route path={DashboardRoute.url} Component={DashboardRoute.component}/>
+                            <Route path={CreatShiftplanRoute.url} Component={CreatShiftplanRoute.component}/>
                         </Route>
                         {/* end of protected routes */}
                         <Route path={LogoutsRoute.url} Component={LogoutsRoute.component}/>
