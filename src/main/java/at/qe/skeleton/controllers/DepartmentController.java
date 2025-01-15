@@ -11,7 +11,9 @@ import at.qe.skeleton.services.DepartmentService;
 import at.qe.skeleton.services.UserxService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -46,5 +48,12 @@ public class DepartmentController {
         Userx currUser = userxService.getAuthenticatedUser();
         Department department = departmentService.getDepartmentById(currUser.getDepartment().getId()).orElse(null);
         return department == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(departmentMapper.mapTo(department));
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<DepartmentDTO> saveDepartment(@RequestBody DepartmentDTO departmentDTO) {
+        Department createdDepartment = departmentService.saveDepartment(departmentMapper.mapFrom(departmentDTO));
+        return ResponseEntity.ok(departmentMapper.mapTo(createdDepartment));
     }
 }
