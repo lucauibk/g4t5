@@ -2,13 +2,20 @@ package at.qe.skeleton.tests;
 
 import at.qe.skeleton.controllers.ShiftController;
 import at.qe.skeleton.dtos.ShiftDTO;
+import at.qe.skeleton.dtos.ShiftPlanDTO;
+import at.qe.skeleton.dtos.UserxDTO;
 import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
 import at.qe.skeleton.mappers.ShiftMapper;
+import at.qe.skeleton.mappers.ShiftPlanMapper;
+import at.qe.skeleton.mappers.UserxMapper;
 import at.qe.skeleton.model.Shift;
+import at.qe.skeleton.model.ShiftPlan;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.model.UserxRole;
 import at.qe.skeleton.services.ShiftService;
 import at.qe.skeleton.services.UserxService;
+import jakarta.servlet.Filter;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +27,8 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -31,22 +40,23 @@ import java.util.Set;
 @AutoConfigureMockMvc
 public class ShiftControllerTest {
 
-    /*@Autowired
+    @Autowired
     private MockMvc mockMvc;
 
     @MockBean
-    private ShiftMapper shiftPlanMapper;
+    private ShiftMapper shiftMapper;
+
+    @MockBean
+    private UserxMapper userxMapper;
 
     @MockBean
     private ShiftService shiftService;
 
     @MockBean
     private UserxService userService;
-    @Autowired
-    private ShiftMapper shiftMapper;
 
     @Test
-    @WithMockUser(username = "admin", password = "passwd", roles = {"ADMIN"})
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
     void getAllShifts() throws Exception {
         Long userId = 1L;
         String username = "newUser";
@@ -71,15 +81,19 @@ public class ShiftControllerTest {
         user.setEmail(email);
         user.setEnabled(isEnabled);
 
+        shift1.setUsers(List.of(user));
+        shift2.setUsers(List.of(user));
+
         Collection<Shift> shifts = List.of(shift1, shift2);
         Mockito.when(shiftService.getAllShifts()).thenReturn(shifts);
         Mockito.when(userService.loadUser(userId)).thenReturn(Optional.of(user));
 
+        Mockito.when(shiftMapper.mapTo(Mockito.any(Shift.class))).thenReturn(new ShiftDTO(1L, null, null, null));
+
         mockMvc.perform(MockMvcRequestBuilders.get("/api/shift")
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(1L))
-                .andExpect(MockMvcResultMatchers.jsonPath("$[1].id").value(2L))
-                .andExpect(MockMvcResultMatchers.status().isOk());
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(1L));
     }
 
     @Test
@@ -109,6 +123,8 @@ public class ShiftControllerTest {
 
         Mockito.when(shiftService.assignEmployeeToShift(shiftId, userId)).thenReturn(shift);
 
+        Mockito.when(shiftMapper.mapTo(Mockito.any(Shift.class))).thenReturn(new ShiftDTO(1L, null, null, null));
+
         mockMvc.perform(MockMvcRequestBuilders.post("/api/shift/{shiftId}/assign/{userId}", shiftId, userId)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -131,28 +147,6 @@ public class ShiftControllerTest {
 
     @Test
     @WithMockUser(username = "admin", roles = {"ADMIN"})
-    void getAdminShiftPlanSuccess() throws Exception {
-        Long shiftId = 1L;
-        Userx admin = new Userx();
-        admin.setId(1L);
-        admin.setRoles(Set.of(UserxRole.ADMIN));
-
-        Shift shift = new Shift();
-        shift.setId(shiftId);
-
-        ShiftDTO shiftDTO = new ShiftDTO(shiftId, null, null, null);
-
-        Mockito.when(userService.getAuthenticatedUser()).thenReturn(admin);
-        Mockito.when(shiftService.loadShift(admin.getId())).thenReturn(Optional.of(shift));
-        Mockito.when(shiftPlanMapper.mapTo(shift)).thenReturn(shiftDTO);
-
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/shift/admin"))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(shiftId));
-    }
-
-    @Test
-    @WithMockUser(username = "user", roles = {"USER"})
     void getShiftByIdSuccess() throws Exception {
         Long shiftId = 1L;
 
@@ -162,14 +156,12 @@ public class ShiftControllerTest {
         Shift shift = new Shift();
         shift.setId(shiftId);
 
-        ShiftDTO shiftDTO = new ShiftDTO(shiftId, null, null, null);
-
         Mockito.when(userService.getAuthenticatedUser()).thenReturn(user);
         Mockito.when(shiftService.loadShift(shiftId)).thenReturn(Optional.of(shift));
-        Mockito.when(shiftPlanMapper.mapTo(shift)).thenReturn(shiftDTO);
+        Mockito.when(shiftMapper.mapTo(Mockito.any(Shift.class))).thenReturn(new ShiftDTO(1L, null, null, null));
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/shift/user{id}", shiftId))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(shiftId));
-    }*/
+    }
 }

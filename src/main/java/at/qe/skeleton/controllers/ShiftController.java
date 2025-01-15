@@ -9,6 +9,7 @@ import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.services.ShiftService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
@@ -34,7 +35,7 @@ public class ShiftController {
      */
 
     @GetMapping
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Collection<ShiftDTO>> getAllShifts() {
         Collection<Shift> allShifts = shiftService.getAllShifts();
         List<ShiftDTO> allShiftsMapped = allShifts.stream().map(shiftMapper::mapTo).toList();
@@ -42,7 +43,7 @@ public class ShiftController {
     }
 
     @PostMapping("/{shiftId}/assign/{userId}")
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ShiftDTO> assignEmployeeToShift(@PathVariable Long shiftId, @PathVariable Long userId) {
         try {
             ShiftDTO shift = shiftMapper.mapTo(shiftService.assignEmployeeToShift(shiftId, userId));
@@ -53,7 +54,7 @@ public class ShiftController {
     }
 
     @GetMapping("/user{id}")
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ShiftDTO> getShiftByID(@PathVariable Long id) {
         Optional<Shift> s = shiftService.loadShift(id);
         return s.map(shift -> ResponseEntity.ok(shiftMapper.mapTo(shift))).orElseGet(() -> ResponseEntity.badRequest().build());
