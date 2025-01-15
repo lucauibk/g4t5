@@ -1,12 +1,16 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.exceptions.RoleDoesNotExistException;
 import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.exceptions.UsernameDuplicateException;
 import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.Userx;
 
 import java.time.LocalDateTime;
-import java.util.Collection;
+import java.util.*;
+
+import at.qe.skeleton.model.UserxRole;
+import org.apache.catalina.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,8 +19,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import at.qe.skeleton.repositories.UserxRepository;
 
-import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -126,5 +128,32 @@ public class UserxService {
             }
         }
         return true;
+    }
+
+    private List<Userx> findAllByRoles(String stringRole) throws RoleDoesNotExistException {
+        if(stringRole.equals("MANAGER") || stringRole.equals("EMPLOYEE") || stringRole.equals("ADMIN")){
+            Iterator<Userx> iterator = userRepository.findAll().iterator();
+            List<Userx> users = new ArrayList<>();
+            UserxRole role = UserxRole.valueOf(stringRole);
+            while(iterator.hasNext()){
+                Userx user = iterator.next();
+                if(user.getRoles().contains(role)){
+                    users.add(user);
+                }
+            }
+            return users;
+        }else{
+            throw new RoleDoesNotExistException(stringRole);
+        }
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public List<Userx> getManagers() throws RoleDoesNotExistException {
+        return findAllByRoles("MANAGER");
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public List<Userx> getEmployees() throws RoleDoesNotExistException {
+        return findAllByRoles("EMPLOYEE");
     }
 }
