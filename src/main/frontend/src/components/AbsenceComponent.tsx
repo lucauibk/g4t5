@@ -9,7 +9,10 @@ const AbsenceComponent: React.FC = () => {
     const isAdmin = currentUser?.roles.includes(UserxRole.ADMIN);
 
     const [absences, setAbsences] = useState<Absence[]>([]);
-    const [newAbsence, setNewAbsence] = useState<Absence>(Absence.empty());
+    const [newAbsence, setNewAbsence] = useState<Absence>(
+        new Absence({ ...Absence.empty().toJSON(), userId: currentUser?.id || 0  })
+    );
+
     const [error, setError] = useState<string | null>(null);
 
     const formatDateForInput = (date: string): string => {
@@ -33,6 +36,8 @@ const AbsenceComponent: React.FC = () => {
                 const response = await axios.get<AbsenceDTO[]>(endpoint);
                 const absenceList = response.data.map((data) => Absence.fromJSON(data));
                 setAbsences(absenceList);
+                setNewAbsence(new Absence({ ...Absence.empty().toJSON(), userId: currentUser?.id || 0 }));
+
             } catch (error) {
                 setError("Fehler beim Abrufen der Abwesenheiten.");
                 console.error("Error fetching absences:", error);
@@ -48,8 +53,13 @@ const AbsenceComponent: React.FC = () => {
 
     const handleSubmit = async () => {
         try {
-            const endpoint = "/api/users/absent";
-            const response = await axios.post<AbsenceDTO>(endpoint, newAbsence.toJSON());
+            const endpoint = "/api/absences";
+            console.log(newAbsence.toJSON())
+            const response = await axios.post<AbsenceDTO>(endpoint, newAbsence.toJSON(),{
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
 
             const createdAbsence = Absence.fromJSON(response.data);
             setAbsences((prev) => [...prev, createdAbsence]);
