@@ -3,6 +3,7 @@ package at.qe.skeleton.controllers;
 import at.qe.skeleton.dtos.AbsenceDTO;
 import at.qe.skeleton.dtos.ShiftDTO;
 import at.qe.skeleton.dtos.UserxDTO;
+import at.qe.skeleton.exceptions.RoleDoesNotExistException;
 import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
 import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.mappers.AbsenceMapper;
@@ -105,6 +106,28 @@ public class UserxController {
             return ResponseEntity.ok(isValid);
         } catch (UserDoesNotExistException e) {
             return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public List<ResponseEntity<UserxDTO>> getManagers() {
+        try {
+            List<UserxDTO> managers = userService.getManagers().stream().map(userMapper::mapTo).toList();
+            return managers.stream().map(ResponseEntity::ok).toList();
+        } catch (RoleDoesNotExistException e) {
+            return List.of(ResponseEntity.badRequest().build());
+        }
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public List<ResponseEntity<UserxDTO>> getEmployees() {
+        try {
+            List<UserxDTO> employees = userService.getEmployees().stream().map(userMapper::mapTo).toList();
+            return employees.stream().map(ResponseEntity::ok).toList();
+        } catch (RoleDoesNotExistException e) {
+            return List.of(ResponseEntity.badRequest().build());
         }
     }
 }
