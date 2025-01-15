@@ -1,14 +1,11 @@
 import React, { useState } from "react";
-import { Userx } from "../DTO/Userx"; // Importiere das DTO
+import { Userx } from "../DTO/Userx";
+import { DepartmentDTO, Department } from "../DTO/Department";
 
 interface DepartmentFormProps {
     managers: Userx[];
     employees: Userx[];
-    onSubmit: (department: {
-        name: string;
-        managerId: number;
-        employeeIds: number[];
-    }) => void;
+    onSubmit: (department: DepartmentDTO) => void;
 }
 
 const DepartmentForm: React.FC<DepartmentFormProps> = ({
@@ -16,10 +13,11 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
                                                            employees,
                                                            onSubmit,
                                                        }) => {
-    const [form, setForm] = useState({
+    const [form, setForm] = useState<DepartmentDTO>({
         name: "",
-        managerId: 0, // Manager ID als number
-        employeeIds: [] as number[], // Employee IDs als number[]
+        managerId: undefined,
+        employeeIds: [],
+        shiftPlanIds: [],
     });
 
     const handleInputChange = (
@@ -28,7 +26,7 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
         const { name, value } = e.target;
         setForm((prev) => ({
             ...prev,
-            [name]: name === "managerId" ? Number(value) : value, // Manager ID zu number konvertieren
+            [name]: name === "managerId" ? Number(value) : value,
         }));
     };
 
@@ -42,11 +40,13 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
     };
 
     const handleSubmit = () => {
-        onSubmit(form);
+        const newDepartment = new Department(form); // Erstelle eine neue Department-Instanz
+        onSubmit(newDepartment.toJSON());
         setForm({
             name: "",
-            managerId: 0,
+            managerId: undefined,
             employeeIds: [],
+            shiftPlanIds: [],
         });
     };
 

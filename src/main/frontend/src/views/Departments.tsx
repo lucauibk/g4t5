@@ -6,13 +6,7 @@ import NavbarComponent from "../components/NavbarComponent";
 import { Userx, UserxRole } from "../DTO/Userx";
 import "../styles/Departments.css";
 import { FooterComponent } from "../components/FooterComponent";
-
-interface Department {
-    id: number; // Department ID als number
-    name: string;
-    managerId?: number; // Manager ID als number
-    employeeIds: number[]; // Employee IDs als number[]
-}
+import { Department, DepartmentDTO } from "../DTO/Department";
 
 const Departments: React.FC = () => {
     const [departments, setDepartments] = useState<Department[]>([]);
@@ -27,14 +21,19 @@ const Departments: React.FC = () => {
 
                 // Filter users by roles array containing the desired role
                 const managers = allUsers.filter((user) => user.roles.includes(UserxRole.MANAGER));
+                //const managers = await axios.get("api/users/managers")
                 const employees = allUsers.filter((user) => user.roles.includes(UserxRole.EMPLOYEE));
+                //const employees = await axios.get("api/users/employees")
 
                 setManagers(managers);
                 setEmployees(employees);
 
                 // Fetch departments
-                const deptResponse = await axios.get("/departments");
-                setDepartments(deptResponse.data);
+                const deptResponse = await axios.get("api/department/all");
+                const departmentData: DepartmentDTO[] = deptResponse.data;
+
+                // Convert department DTOs to Department instances
+                setDepartments(departmentData.map((dto) => Department.fromJSON(dto)));
             } catch (error) {
                 console.error("Error fetching data:", error);
             }
@@ -42,41 +41,44 @@ const Departments: React.FC = () => {
         fetchData();
     }, []);
 
-    const handleAddDepartment = async (newDepartment: {
-        name: string;
-        managerId: number; // Manager ID als number
-        employeeIds: number[]; // Employee IDs als number[]
-    }) => {
+    const handleAddDepartment = async (newDepartment: DepartmentDTO) => {
         try {
-            const response = await axios.post("/departments", newDepartment); // add route
-            setDepartments([...departments, response.data]);
+            const departmentInstance = new Department(newDepartment);
+            const response = await axios.post("api/department/save", departmentInstance.toJSON());
+
+            // Convert response data to Department instance
+            const addedDepartment = Department.fromJSON(response.data);
+            setDepartments([...departments, addedDepartment]);
         } catch (error) {
             console.error("Error adding department:", error);
         }
     };
 
     return (
-        <div className="departments-page">
-            <NavbarComponent />
-            <div className="departments-container">
-                <h1 className="departments-header">Department Management</h1>
-                <div className="departments-form-section">
-                    <DepartmentForm
-                        managers={managers}
-                        employees={employees}
-                        onSubmit={handleAddDepartment}
-                    />
+        <div>
+            <NavbarComponent/>
+            <div className="departments-page">
+                <div className="departments-container">
+                    <h1 className="departments-header">Department Management</h1>
+                    <div className="departments-form-section">
+                        <DepartmentForm
+                            managers={managers}
+                            employees={employees}
+                            onSubmit={handleAddDepartment}
+                        />
+                    </div>
+                    <div className="departments-list-section">
+                        <DepartmentList
+                            departments={departments}
+                            managers={managers}
+                            employees={employees}
+                        />
+                    </div>
                 </div>
-                <div className="departments-list-section">
-                    <DepartmentList
-                        departments={departments}
-                        managers={managers}
-                        employees={employees}
-                    />
-                </div>
+                <FooterComponent />
             </div>
-            <FooterComponent />
         </div>
+
     );
 };
 
