@@ -1,21 +1,17 @@
 import React from "react";
-
-interface User {
-    id: string;
-    fullName: string;
-}
+import { Userx } from "../DTO/Userx"; // Importiere das DTO
 
 interface Department {
-    id: string;
+    id: number; // Department ID als number
     name: string;
-    managerId?: string;
-    employeeIds: string[];
+    managerId?: number; // Manager ID als number
+    employeeIds: number[]; // Mitarbeiter-IDs als number[]
 }
 
 interface DepartmentListProps {
     departments: Department[];
-    managers: User[];
-    employees: User[];
+    managers: Userx[];
+    employees: Userx[];
 }
 
 const DepartmentList: React.FC<DepartmentListProps> = ({

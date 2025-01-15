@@ -3,37 +3,38 @@ import axios from "axios";
 import DepartmentForm from "../components/DepartmentFormComponent";
 import DepartmentList from "../components/DepartmentListComponent";
 import NavbarComponent from "../components/NavbarComponent";
+import { Userx, UserxRole } from "../DTO/Userx";
 import "../styles/Departments.css";
-import {FooterComponent} from "../components/FooterComponent";
-
-interface User {
-    id: string;
-    fullName: string;
-}
+import { FooterComponent } from "../components/FooterComponent";
 
 interface Department {
-    id: string;
+    id: number; // Department ID als number
     name: string;
-    managerId?: string;
-    employeeIds: string[];
+    managerId?: number; // Manager ID als number
+    employeeIds: number[]; // Employee IDs als number[]
 }
 
 const Departments: React.FC = () => {
     const [departments, setDepartments] = useState<Department[]>([]);
-    const [managers, setManagers] = useState<User[]>([]);
-    const [employees, setEmployees] = useState<User[]>([]);
+    const [managers, setManagers] = useState<Userx[]>([]);
+    const [employees, setEmployees] = useState<Userx[]>([]);
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [deptResponse, managerResponse, employeeResponse] = await Promise.all([
-                    axios.get("/departments"),
-                    axios.get("/users?role=MANAGER"),
-                    axios.get("/users?role=EMPLOYEE"), // add routes
-                ]);
+                const userResponse = await axios.get("api/users"); // Fetch all users at once
+                const allUsers: Userx[] = userResponse.data;
+
+                // Filter users by roles array containing the desired role
+                const managers = allUsers.filter((user) => user.roles.includes(UserxRole.MANAGER));
+                const employees = allUsers.filter((user) => user.roles.includes(UserxRole.EMPLOYEE));
+
+                setManagers(managers);
+                setEmployees(employees);
+
+                // Fetch departments
+                const deptResponse = await axios.get("/departments");
                 setDepartments(deptResponse.data);
-                setManagers(managerResponse.data);
-                setEmployees(employeeResponse.data);
             } catch (error) {
                 console.error("Error fetching data:", error);
             }
@@ -43,8 +44,8 @@ const Departments: React.FC = () => {
 
     const handleAddDepartment = async (newDepartment: {
         name: string;
-        managerId: string;
-        employeeIds: string[];
+        managerId: number; // Manager ID als number
+        employeeIds: number[]; // Employee IDs als number[]
     }) => {
         try {
             const response = await axios.post("/departments", newDepartment); // add route
@@ -74,7 +75,7 @@ const Departments: React.FC = () => {
                     />
                 </div>
             </div>
-            <FooterComponent/>
+            <FooterComponent />
         </div>
     );
 };

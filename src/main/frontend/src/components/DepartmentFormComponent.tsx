@@ -1,17 +1,13 @@
 import React, { useState } from "react";
-
-interface User {
-    id: string;
-    fullName: string;
-}
+import { Userx } from "../DTO/Userx"; // Importiere das DTO
 
 interface DepartmentFormProps {
-    managers: User[];
-    employees: User[];
+    managers: Userx[];
+    employees: Userx[];
     onSubmit: (department: {
         name: string;
-        managerId: string;
-        employeeIds: string[];
+        managerId: number;
+        employeeIds: number[];
     }) => void;
 }
 
@@ -22,16 +18,21 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
                                                        }) => {
     const [form, setForm] = useState({
         name: "",
-        managerId: "",
-        employeeIds: [] as string[],
+        managerId: 0, // Manager ID als number
+        employeeIds: [] as number[], // Employee IDs als number[]
     });
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const handleInputChange = (
+        e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    ) => {
         const { name, value } = e.target;
-        setForm((prev) => ({ ...prev, [name]: value }));
+        setForm((prev) => ({
+            ...prev,
+            [name]: name === "managerId" ? Number(value) : value, // Manager ID zu number konvertieren
+        }));
     };
 
-    const handleEmployeeSelection = (id: string) => {
+    const handleEmployeeSelection = (id: number) => {
         setForm((prev) => {
             const employeeIds = prev.employeeIds.includes(id)
                 ? prev.employeeIds.filter((eid) => eid !== id)
@@ -44,7 +45,7 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
         onSubmit(form);
         setForm({
             name: "",
-            managerId: "",
+            managerId: 0,
             employeeIds: [],
         });
     };
@@ -61,13 +62,13 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
             />
             <select
                 name="managerId"
-                value={form.managerId}
+                value={form.managerId || ""}
                 onChange={handleInputChange}
             >
                 <option value="">Select Manager</option>
                 {managers.map((manager) => (
                     <option key={manager.id} value={manager.id}>
-                        {manager.fullName}
+                        {manager.firstName} {manager.lastName}
                     </option>
                 ))}
             </select>
@@ -78,10 +79,10 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
                         <input
                             type="checkbox"
                             value={employee.id}
-                            checked={form.employeeIds.includes(employee.id)}
-                            onChange={() => handleEmployeeSelection(employee.id)}
+                            checked={form.employeeIds.includes(employee.id as number)}
+                            onChange={() => handleEmployeeSelection(employee.id as number)}
                         />
-                        {employee.fullName}
+                        {employee.firstName} {employee.lastName}
                     </label>
                 ))}
             </div>
