@@ -63,7 +63,7 @@ const AbsenceComponent: React.FC = () => {
 
             const createdAbsence = Absence.fromJSON(response.data);
             setAbsences((prev) => [...prev, createdAbsence]);
-            setNewAbsence(Absence.empty());
+            setNewAbsence(new Absence({ ...Absence.empty().toJSON(), userId: currentUser?.id || 0 }));
         } catch (error) {
             setError("Fehler beim Speichern der Abwesenheit.");
             console.error("Error adding absence:", error);
