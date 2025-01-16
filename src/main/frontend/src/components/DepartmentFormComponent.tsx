@@ -82,7 +82,7 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
                             checked={form.employeeIds.includes(employee.id as number)}
                             onChange={() => handleEmployeeSelection(employee.id as number)}
                         />
-                        {employee.firstName} {employee.lastName}
+                        <span>{employee.firstName} {employee.lastName} </span>
                     </label>
                 ))}
             </div>

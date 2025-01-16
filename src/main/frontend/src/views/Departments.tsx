@@ -16,7 +16,7 @@ const Departments: React.FC = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const userResponse = await axios.get("api/users"); // Fetch all users at once
+                const userResponse = await axios.get("api/users");
                 const allUsers: Userx[] = userResponse.data;
 
                 // Filter users by roles array containing the desired role
@@ -29,7 +29,7 @@ const Departments: React.FC = () => {
                 setEmployees(employees);
 
                 // Fetch departments
-                const deptResponse = await axios.get("api/department/all");
+                const deptResponse = await axios.get("api/department");
                 const departmentData: DepartmentDTO[] = deptResponse.data;
 
                 // Convert department DTOs to Department instances
