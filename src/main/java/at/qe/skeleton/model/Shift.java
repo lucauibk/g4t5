@@ -18,6 +18,7 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private int employeesNeeded = 1;
 
     @ManyToOne(optional = false, cascade = CascadeType.ALL)
