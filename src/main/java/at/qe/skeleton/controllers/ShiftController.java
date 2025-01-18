@@ -59,7 +59,7 @@ public class ShiftController {
         return s.map(shift -> ResponseEntity.ok(shiftMapper.mapTo(shift))).orElseGet(() -> ResponseEntity.badRequest().build());
     }
 
-    @GetMapping("/user{id}")
+    @DeleteMapping("/remove/user{id}")
     //@PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<ShiftDTO> removeEmployeeFromShift(@PathVariable Long shiftId, @PathVariable Long userId) {
         try {
