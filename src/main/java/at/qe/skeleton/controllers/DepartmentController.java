@@ -50,7 +50,7 @@ public class DepartmentController {
         return department == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(departmentMapper.mapTo(department));
     }
 
-    @GetMapping
+    @GetMapping("/save")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<DepartmentDTO> saveDepartment(@RequestBody DepartmentDTO departmentDTO) {
         Department createdDepartment = departmentService.saveDepartment(departmentMapper.mapFrom(departmentDTO));
