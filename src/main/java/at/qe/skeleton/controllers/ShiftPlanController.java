@@ -28,7 +28,7 @@ public class ShiftPlanController {
         return ResponseEntity.ok(createdShiftPlan);
     }
 
-    @PostMapping("/{shiftPlanId}")
+    @PostMapping("/add/{shiftPlanId}")
     @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<Shift> addShift(@PathVariable Long shiftPlanId, @RequestBody Shift shift) {
         try {
@@ -50,7 +50,7 @@ public class ShiftPlanController {
         }
     }
 
-    @PostMapping("/{shiftPlanId}")
+    @GetMapping("/validate/{shiftPlanId}")
     @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<Boolean> validateShiftPlan(@PathVariable Long shiftPlanId) {
         try {
