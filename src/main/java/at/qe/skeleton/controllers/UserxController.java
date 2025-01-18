@@ -91,14 +91,14 @@ public class UserxController {
         return ResponseEntity.ok("User is authenticated: " + userDetails.getUsername());
     }
 
-    @GetMapping("/{startDate}/{endDate}")
+    @GetMapping("/available/{startDate}/{endDate}")
     @PreAuthorize("hasAuthority('MANAGER')")
     public List<ResponseEntity<UserxDTO>> getAvailableEmployees(@PathVariable LocalDateTime startDate, @PathVariable LocalDateTime endDate) {
         List<UserxDTO> users = userService.getAvailableEmployees(startDate, endDate).stream().map(userMapper::mapTo).toList();
         return users.stream().map(ResponseEntity::ok).toList();
     }
 
-    @GetMapping("/{id}/{startDate}/{endDate}")
+    @GetMapping("/available/{id}/{startDate}/{endDate}")
     @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<Boolean> isEmployeeAvailable(@PathVariable Long userId, @PathVariable LocalDateTime startDate, @PathVariable LocalDateTime endDate) {
         try {
@@ -109,7 +109,7 @@ public class UserxController {
         }
     }
 
-    @GetMapping
+    @GetMapping("/managers")
     @PreAuthorize("hasAuthority('ADMIN')")
     public List<ResponseEntity<UserxDTO>> getManagers() {
         try {
@@ -120,7 +120,7 @@ public class UserxController {
         }
     }
 
-    @GetMapping
+    @GetMapping("/employees")
     @PreAuthorize("hasAuthority('ADMIN')")
     public List<ResponseEntity<UserxDTO>> getEmployees() {
         try {
