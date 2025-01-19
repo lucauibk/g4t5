@@ -22,6 +22,7 @@ public class UserxCreateMapper implements DTOMapper<Userx, UserxCreateDTO> {
     public Userx mapFrom(UserxCreateDTO dto) {
         Userx user = new Userx();
         user.setUsername(dto.username());
+        user.setOccupiedList(dto.occupiedList());
         user.setPassword(dto.password());
         user.setFirstName(dto.firstName());
         user.setLastName(dto.lastName());

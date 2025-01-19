@@ -1,6 +1,9 @@
 package at.qe.skeleton.dtos;
 
 import at.qe.skeleton.model.UserxRole;
+
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -17,5 +20,6 @@ public record UserxCreateDTO(
     String email,
     String phone,
     boolean enabled,
-    Set<UserxRole> roles
+    Set<UserxRole> roles,
+    List<LocalDateTime> occupiedList
 ) {}

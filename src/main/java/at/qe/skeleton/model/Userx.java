@@ -67,8 +67,9 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
 
   boolean enabled;
 
-  private Day occupied;
-  
+  @ElementCollection
+  private List<LocalDateTime> occupiedList = new ArrayList<>();
+
   public String getUsername() {
     return username;
   }
@@ -97,12 +98,12 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
     return lastName;
   }
 
-  public Day getOccupied() {
-    return occupied;
+  public void setOccupiedList(List<LocalDateTime> occupiedList) {
+    this.occupiedList = occupiedList;
   }
 
-  public void setOccupied(Day occupied) {
-    this.occupied = occupied;
+  public List<LocalDateTime> getOccupiedList() {
+    return occupiedList;
   }
 
   public void setLastName(String lastName) {
