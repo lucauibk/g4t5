@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Shift } from "../DTO/Shift";
 import { ShiftPlan } from "../DTO/ShiftPlan";
-import { Userx } from "../DTO/Userx";
+import { Userx, UserDTO } from "../DTO/Userx";
 
 interface Props {
     date: string;
@@ -12,19 +12,19 @@ const ShiftsonDay: React.FC<Props> = ({ date }) => {
     const [shiftsByDepartment, setShiftsByDepartment] = useState<
         Record<string, Shift[]>
     >({});
-    const [users, setUsers] = useState<Userx[]>([]); // Liste aller Benutzer
+    const [users, setUsers] = useState<Userx[]>([]);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         async function loadShifts() {
             try {
                 const shiftsResponse = await axios.get<Shift[]>("/api/shift");
-                const shiftsData = shiftsResponse.data.map(Shift.fromJSON);
+                const shiftsData = shiftsResponse.data;
 
                 const shiftPlansResponse = await axios.get<ShiftPlan[]>(
                     "/api/shiftPlans"
                 );
-                const shiftPlansData = shiftPlansResponse.data.map(ShiftPlan.fromJSON);
+                const shiftPlansData = shiftPlansResponse.data;
 
                 const filteredShifts = shiftsData.filter(
                     (shift) =>
@@ -55,7 +55,13 @@ const ShiftsonDay: React.FC<Props> = ({ date }) => {
                 setShiftsByDepartment(groupedShifts);
 
                 const usersResponse = await axios.get<Userx[]>("/api/users");
-                const usersData = usersResponse.data.map((user) => new Userx(user));
+                const usersData = usersResponse.data.map((user) =>
+                    new Userx({
+                        ...user,
+                        password: "", // Standardwert für Passwort
+                        occupied: Array.isArray(user.occupied) ? user.occupied : [],
+                    })
+                );
                 setUsers(usersData);
             } catch (err) {
                 console.error("Error fetching shifts, shift plans, or users:", err);
@@ -72,26 +78,31 @@ const ShiftsonDay: React.FC<Props> = ({ date }) => {
     ) => {
         event.preventDefault();
         const userData = event.dataTransfer.getData("application/json");
-        const user: Userx = JSON.parse(userData);
+        const user: Userx = Userx.fromJSON(JSON.parse(userData));
 
         try {
             await axios.post(`/api/shift/${shiftId}/assign/${user.id}`);
+            await axios.post(`/api/user/occupied/${user.id}`, { date });
 
             setUsers((prevUsers) =>
-                prevUsers.map((u) =>
-                    u.id === user.id
-                        ? new Userx({
-                            ...u,
-                            occupied: [...u.occupied, new Date(date).getDay().toString()],
-                        })
-                        : u
-                )
+                prevUsers
+                    .map((u) =>
+                        u.id === user.id
+                            ? new Userx({
+                                ...u.toJSON(),
+                                password: "", // Standardwert für Passwort
+                                occupied: [
+                                    ...(u.occupied || []),
+                                    new Date(date).toISOString(),
+                                ],
+                            })
+                            : u
+                    )
+                    .filter((u) => u.id !== user.id) // Entferne den Benutzer aus der Liste freier Benutzer
             );
 
             console.log(`User ${user.fullName} assigned to Shift ID ${shiftId}`);
-            alert(
-                `User ${user.fullName} successfully assigned to Shift ID ${shiftId}`
-            );
+            alert(`User ${user.fullName} successfully assigned to Shift ID ${shiftId}`);
         } catch (error) {
             console.error("Error assigning user to shift:", error);
             alert(`Failed to assign ${user.fullName} to Shift ID ${shiftId}`);

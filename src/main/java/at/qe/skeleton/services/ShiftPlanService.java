@@ -28,7 +28,7 @@ public class ShiftPlanService {
         this.userxService = userxService;
     }
 
-    @PreAuthorize("hasAuthority('ADMIN') or hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('MANAGER') or hasRole('MANAGER')")
     public Collection<ShiftPlan> getAllShiftPlans() {
         return shiftPlanRepository.findAll();
     }
