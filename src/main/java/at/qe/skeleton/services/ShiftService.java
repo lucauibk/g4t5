@@ -45,7 +45,7 @@ public class ShiftService {
         return shiftRepository.findById(id);
     }
 
-    @PreAuthorize("hasRole('MANAGER')")
+    @PreAuthorize("hasAuthority('MANAGER')")
     public Collection<Shift> getAllShifts() {
         return shiftRepository.findAll();
     }

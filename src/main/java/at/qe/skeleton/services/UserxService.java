@@ -43,7 +43,7 @@ public class UserxService {
      *
      * @return the userx collection
      */
-    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER')")
+    @PreAuthorize("hasAuthority('MANAGER') or hasAuthority('ADMIN')")
     public Collection<Userx> getAllUsers() {
         return userRepository.findAll();
     }

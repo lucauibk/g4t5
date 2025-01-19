@@ -67,7 +67,7 @@ public class ShiftPlanController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<Collection<ShiftPlanDTO>> getAllShiftPlans() {
         Userx admin = userxService.getAuthenticatedUser();
         if (!admin.getRoles().contains(UserxRole.ADMIN))

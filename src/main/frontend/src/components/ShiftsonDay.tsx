@@ -82,7 +82,7 @@ const ShiftsonDay: React.FC<Props> = ({ date }) => {
                     u.id === user.id
                         ? new Userx({
                             ...u,
-                            occupied: [...u.occupied, new Date(date).getDay()],
+                            occupied: [...u.occupied, new Date(date).getDay().toString()],
                         })
                         : u
                 )

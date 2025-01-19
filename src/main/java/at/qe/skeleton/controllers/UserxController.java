@@ -49,7 +49,7 @@ public class UserxController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('MANAGER')")
     public Collection<UserxDTO> getAllUsers() {
         return userService.getAllUsers().stream().map(userMapper::mapTo).toList();
     }

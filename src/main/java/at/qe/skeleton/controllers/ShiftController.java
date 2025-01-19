@@ -41,7 +41,7 @@ public class ShiftController {
      */
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<Collection<ShiftDTO>> getAllShifts() {
         Collection<Shift> allShifts = shiftService.getAllShifts();
         List<ShiftDTO> allShiftsMapped = allShifts.stream().map(shiftMapper::mapTo).toList();
