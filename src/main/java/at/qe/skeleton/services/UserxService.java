@@ -1,8 +1,16 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.exceptions.RoleDoesNotExistException;
+import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.exceptions.UsernameDuplicateException;
+import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.Userx;
-import java.util.Collection;
+
+import java.time.LocalDateTime;
+import java.util.*;
+
+import at.qe.skeleton.model.UserxRole;
+import org.apache.catalina.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -10,7 +18,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import at.qe.skeleton.repositories.UserxRepository;
-import java.util.Optional;
+
+import java.util.stream.Collectors;
 
 /**
  * Service for accessing and manipulating user data.
@@ -92,5 +101,59 @@ public class UserxService {
     public Userx getAuthenticatedUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         return userRepository.findFirstByUsername(auth.getName()).orElse(null);
+    }
+
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public List<Userx> getAvailableEmployees(LocalDateTime startDateTime, LocalDateTime endDateTime) {
+        List<Userx> allUsers = userRepository.findAll();
+        return allUsers.stream()
+                .filter(user -> isUserAvailableForPeriod(user, startDateTime, endDateTime))
+                .collect(Collectors.toList());
+    }
+
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public boolean isEmployeeAvailable(Long userId, LocalDateTime startDateTime, LocalDateTime endDateTime) throws UserDoesNotExistException {
+        Optional<Userx> userOpt = userRepository.findById(userId);
+        if(userOpt.isPresent()) {
+            return userOpt.map(user -> isUserAvailableForPeriod(user, startDateTime, endDateTime)).orElse(false);
+        }else{
+            throw  new UserDoesNotExistException(userId);
+        }
+    }
+
+    private boolean isUserAvailableForPeriod(Userx user, LocalDateTime startDateTime, LocalDateTime endDateTime) {
+        for (Shift shift : user.getShifts()) {
+            if (shift.getStartDate().isBefore(endDateTime) && shift.getEndDate().isAfter(startDateTime)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private List<Userx> findAllByRoles(String stringRole) throws RoleDoesNotExistException {
+        if(stringRole.equals("MANAGER") || stringRole.equals("EMPLOYEE") || stringRole.equals("ADMIN")){
+            Iterator<Userx> iterator = userRepository.findAll().iterator();
+            List<Userx> users = new ArrayList<>();
+            UserxRole role = UserxRole.valueOf(stringRole);
+            while(iterator.hasNext()){
+                Userx user = iterator.next();
+                if(user.getRoles().contains(role)){
+                    users.add(user);
+                }
+            }
+            return users;
+        }else{
+            throw new RoleDoesNotExistException(stringRole);
+        }
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public List<Userx> getManagers() throws RoleDoesNotExistException {
+        return findAllByRoles("MANAGER");
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public List<Userx> getEmployees() throws RoleDoesNotExistException {
+        return findAllByRoles("EMPLOYEE");
     }
 }

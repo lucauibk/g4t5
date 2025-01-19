@@ -34,7 +34,7 @@ public class ShiftController {
      */
 
     @GetMapping
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    //@PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<Collection<ShiftDTO>> getAllShifts() {
         Collection<Shift> allShifts = shiftService.getAllShifts();
         List<ShiftDTO> allShiftsMapped = allShifts.stream().map(shiftMapper::mapTo).toList();
@@ -42,7 +42,7 @@ public class ShiftController {
     }
 
     @PostMapping("/{shiftId}/assign/{userId}")
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    //@PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<ShiftDTO> assignEmployeeToShift(@PathVariable Long shiftId, @PathVariable Long userId) {
         try {
             ShiftDTO shift = shiftMapper.mapTo(shiftService.assignEmployeeToShift(shiftId, userId));
@@ -53,9 +53,31 @@ public class ShiftController {
     }
 
     @GetMapping("/user{id}")
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    //@PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<ShiftDTO> getShiftByID(@PathVariable Long id) {
         Optional<Shift> s = shiftService.loadShift(id);
         return s.map(shift -> ResponseEntity.ok(shiftMapper.mapTo(shift))).orElseGet(() -> ResponseEntity.badRequest().build());
+    }
+
+    @DeleteMapping("/remove/user{id}")
+    //@PreAuthorize("hasAuthority('MANAGER')")
+    public ResponseEntity<ShiftDTO> removeEmployeeFromShift(@PathVariable Long shiftId, @PathVariable Long userId) {
+        try {
+            ShiftDTO shift = shiftMapper.mapTo(shiftService.removeEmployeeFromShift(shiftId, userId));
+            return ResponseEntity.ok(shift);
+        } catch (ShiftDoesNotExistException | UserDoesNotExistException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping("/{shiftId}/employeesNeeded/{employeesNeeded}")
+    //@PreAuthorize("hasAuthority('MANAGER')")
+    public ResponseEntity<ShiftDTO> setEmployeesNeeded(@PathVariable Long shiftId, @PathVariable int employeesNeeded) {
+        try {
+            ShiftDTO shift = shiftMapper.mapTo(shiftService.setEmployeesNeeded(shiftId, employeesNeeded));
+            return ResponseEntity.ok(shift);
+        } catch (ShiftDoesNotExistException e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 }

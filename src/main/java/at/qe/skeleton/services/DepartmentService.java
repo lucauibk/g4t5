@@ -28,4 +28,9 @@ public class DepartmentService {
     public Optional<Department> getDepartmentById(Long id) {
         return departmentRepository.findById(id);
     }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public Department saveDepartment(Department department) {
+        return departmentRepository.save(department);
+    }
 }
