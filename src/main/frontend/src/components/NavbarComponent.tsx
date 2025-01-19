@@ -7,7 +7,7 @@ import {Menubar} from "primereact/menubar";
 import {AbsenceRoute, DashboardRoute, HomePageRoute, ManageUsersRoute, DepartmentRoute, CreatShiftplanRoute} from "../routes";
 import {useUser} from "../Contexts/AuthenticatedUserContext";
 import {UserxRole} from "../DTO/Userx";
-import colors from '../theme/Colors";
+import colors from "../theme/Colors";
 
 
 /**
@@ -41,7 +41,7 @@ const NavbarComponent: React.FC = () => {
                     items: item.items.filter((subItem) => {
                         if (subItem.label === 'Dashboard' || subItem.label === 'Manage Users' || subItem.label === 'Department' || subItem.label === 'Shiftplan') {
                             // Zeige "Dashboard" nur für Admins an
-                            return currentUser?.roles.includes(UserxRole.MANAGER);
+                            return currentUser?.roles.includes(UserxRole.ADMIN);
                         }
                         return true;
                     }),
