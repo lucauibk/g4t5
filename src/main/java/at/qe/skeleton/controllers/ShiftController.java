@@ -47,6 +47,12 @@ public class ShiftController {
         return ResponseEntity.ok(allShiftsMapped);
     }
 
+    @PostMapping
+    public ResponseEntity<ShiftDTO> createShift(@RequestBody ShiftDTO shiftDTO) {
+        Shift createdShift = shiftService.saveShift(shiftMapper.mapFrom(shiftDTO));
+        return ResponseEntity.ok(shiftMapper.mapTo(createdShift));
+    }
+
     @PostMapping("/{shiftId}/assign/{userId}")
     public ResponseEntity<ShiftDTO> assignEmployeeToShift(@PathVariable Long shiftId, @PathVariable Long userId) {
         try {
