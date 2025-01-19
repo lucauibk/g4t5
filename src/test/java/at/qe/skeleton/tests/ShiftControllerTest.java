@@ -88,7 +88,7 @@ public class ShiftControllerTest {
         Mockito.when(shiftService.getAllShifts()).thenReturn(shifts);
         Mockito.when(userService.loadUser(userId)).thenReturn(Optional.of(user));
 
-        Mockito.when(shiftMapper.mapTo(Mockito.any(Shift.class))).thenReturn(new ShiftDTO(1L, null, null, null));
+        Mockito.when(shiftMapper.mapTo(Mockito.any(Shift.class))).thenReturn(new ShiftDTO(1L, 2L, null, null, null));
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/shift")
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
@@ -123,7 +123,7 @@ public class ShiftControllerTest {
 
         Mockito.when(shiftService.assignEmployeeToShift(shiftId, userId)).thenReturn(shift);
 
-        Mockito.when(shiftMapper.mapTo(Mockito.any(Shift.class))).thenReturn(new ShiftDTO(1L, null, null, null));
+        Mockito.when(shiftMapper.mapTo(Mockito.any(Shift.class))).thenReturn(new ShiftDTO(1L, 2L, null, null, null));
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/shift/{shiftId}/assign/{userId}", shiftId, userId)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
@@ -158,7 +158,7 @@ public class ShiftControllerTest {
 
         Mockito.when(userService.getAuthenticatedUser()).thenReturn(user);
         Mockito.when(shiftService.loadShift(shiftId)).thenReturn(Optional.of(shift));
-        Mockito.when(shiftMapper.mapTo(Mockito.any(Shift.class))).thenReturn(new ShiftDTO(1L, null, null, null));
+        Mockito.when(shiftMapper.mapTo(Mockito.any(Shift.class))).thenReturn(new ShiftDTO(1L, 2L, null, null, null));
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/shift/user{id}", shiftId))
                 .andExpect(MockMvcResultMatchers.status().isOk())
