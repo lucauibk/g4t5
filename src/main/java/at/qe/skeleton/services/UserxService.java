@@ -6,7 +6,9 @@ import at.qe.skeleton.exceptions.UsernameDuplicateException;
 import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.Userx;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import at.qe.skeleton.model.UserxRole;
@@ -125,7 +127,8 @@ public class UserxService {
     public boolean addOccupiedToUser(Long userId, String occupiedDate) throws UserDoesNotExistException {
         Optional<Userx> userOpt = userRepository.findById(userId);
         return userOpt.map(user -> {
-            user.getOccupiedList().add(LocalDateTime.parse(occupiedDate));
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            user.getOccupiedList().add(LocalDate.parse(occupiedDate, formatter));
             userRepository.save(user);
             return true;
         }).orElseThrow(() -> new UserDoesNotExistException(userId));
