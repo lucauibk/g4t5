@@ -21,7 +21,14 @@ type User = {
     lastName: string;
     username: string;
     departmentId: number;
-    occupied?: string; // Optional: Markiert Abwesenheiten wie "Urlaub"
+};
+
+type Absence = {
+    id: number;
+    userId: number;
+    startDateTime: string;
+    endDateTime: string;
+    recurring: boolean;
 };
 
 interface ShiftPlanViewProps {
@@ -32,6 +39,7 @@ interface ShiftPlanViewProps {
 const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({ startDate, departmentId }) => {
     const [shiftPlans, setShiftPlans] = useState<ShiftPlan[]>([]);
     const [allUsers, setAllUsers] = useState<User[]>([]); // Alle Mitarbeiter des Departments
+    const [absences, setAbsences] = useState<Absence[]>([]); // Abwesenheiten
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -46,6 +54,10 @@ const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({ startDate, departmentId 
                 // Alle Mitarbeiter des Departments abrufen
                 const userResponse = await axios.get<User[]>(`/api/department/${departmentId}/users`);
                 setAllUsers(userResponse.data);
+
+                // Abwesenheiten abrufen
+                const absenceResponse = await axios.get<Absence[]>("/api/absences");
+                setAbsences(absenceResponse.data);
             } catch (error) {
                 console.error("Error fetching data:", error);
             } finally {
@@ -107,12 +119,19 @@ const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({ startDate, departmentId 
                                 );
                             });
 
-                            // Prüfen, ob der Mitarbeiter als abwesend markiert ist (z. B. Urlaub)
-                            const isAbsent = user.occupied === dayStart.toLocaleDateString("en-GB", { weekday: "long" });
+                            const absenceForDay = absences.find((absence) => {
+                                const absenceStart = new Date(absence.startDateTime);
+                                const absenceEnd = new Date(absence.endDateTime);
+                                return (
+                                    absence.userId === user.id &&
+                                    absenceStart <= dayStart &&
+                                    absenceEnd >= dayStart
+                                );
+                            });
 
                             return (
                                 <td key={dayIndex} className="border border-gray-300 px-4 py-2">
-                                    {isAbsent ? (
+                                    {absenceForDay ? (
                                         <span className="text-red-500 font-bold">Urlaub</span>
                                     ) : shiftsForDay.length > 0 ? (
                                         shiftsForDay.map((shift) => (

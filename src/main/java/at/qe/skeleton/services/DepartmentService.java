@@ -28,4 +28,10 @@ public class DepartmentService {
     public Optional<Department> getDepartmentById(Long id) {
         return departmentRepository.findById(id);
     }
+
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER')")
+    public Collection<Userx> getUsersByDepartmentId(Long departmentId) {
+        Optional<Department> department = departmentRepository.findById(departmentId);
+        return department.map(Department::getEmployees).orElseThrow(() -> new IllegalArgumentException("Department not found"));
+    }
 }
