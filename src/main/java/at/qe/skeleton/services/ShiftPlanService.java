@@ -28,23 +28,23 @@ public class ShiftPlanService {
         this.userxService = userxService;
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Collection<ShiftPlan> getAllShiftPlans() {
         return shiftPlanRepository.findAll();
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public ShiftPlan getShiftPlanById(Long shiftPlanId) throws ShiftPlanDoesNotExistException {
         return shiftPlanRepository.findById(shiftPlanId)
                 .orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public ShiftPlan createShiftPlan(ShiftPlan shiftPlan) {
         return shiftPlanRepository.save(shiftPlan);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Shift addShift(Long shiftPlanId, Shift shift) throws ShiftPlanDoesNotExistException {
         ShiftPlan shiftPlan = shiftPlanRepository.findById(shiftPlanId).orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));
         shift.setShiftPlan(shiftPlan);
@@ -52,7 +52,7 @@ public class ShiftPlanService {
         return shiftService.saveShift(shift);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public void removeShift(Long shiftPlanId, Long shiftId) throws ShiftDoesNotExistException, ShiftPlanDoesNotExistException {
         ShiftPlan shiftPlan = shiftPlanRepository.findById(shiftPlanId)
                 .orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));
@@ -63,14 +63,14 @@ public class ShiftPlanService {
         shiftPlanRepository.save(shiftPlan);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public boolean validateShiftPlan(Long shiftPlanId) throws ShiftPlanDoesNotExistException {
         ShiftPlan shiftPlan = shiftPlanRepository.findById(shiftPlanId)
                 .orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));
         return shiftPlan.getShifts().stream().noneMatch(shift -> shift.getUsers().size() != shift.getEmployeesNeeded());
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Collection<ShiftPlan> getShiftPlansByDepartment(Long departmentId) {
         return shiftPlanRepository.findByDepartmentId(departmentId);
     }

@@ -40,17 +40,17 @@ public class ShiftService {
         shiftRepository.delete(shift);
     }
 
-    @PreAuthorize("hasRole('MANAGER')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Optional<Shift> loadShift(Long id) {
         return shiftRepository.findById(id);
     }
 
-    @PreAuthorize("hasRole('MANAGER')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Collection<Shift> getAllShifts() {
         return shiftRepository.findAll();
     }
 
-    @PreAuthorize("hasRole('MANAGER')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Shift assignEmployeeToShift(Long shiftId, Long userId) throws ShiftDoesNotExistException, UserDoesNotExistException, UserIsNotAvailableForShiftTimeException {
         Optional<Shift> shiftOpt = loadShift(shiftId);
         Optional<Userx> userOpt = userxService.loadUser(userId);
@@ -76,7 +76,7 @@ public class ShiftService {
         return true;
     }
 
-    @PreAuthorize("hasRole('MANAGER')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Shift removeEmployeeFromShift(Long shiftId, Long userId) throws ShiftDoesNotExistException, UserDoesNotExistException {
         Optional<Shift> shiftOpt = loadShift(shiftId);
         Optional<Userx> userOpt = userxService.loadUser(userId);
@@ -90,7 +90,7 @@ public class ShiftService {
         .orElseThrow(() -> new UserDoesNotExistException(userId));
     }
 
-    @PreAuthorize("hasRole('MANAGER')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Shift setEmployeesNeeded(Long shiftId, int employeesNeeded) throws ShiftDoesNotExistException {
         Optional<Shift> shiftOpt = loadShift(shiftId);
         return shiftOpt.map(shift -> {
