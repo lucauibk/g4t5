@@ -24,7 +24,7 @@ public class DepartmentService {
         return departmentRepository.findAll();
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMIN')")
     public Optional<Department> getDepartmentById(Long id) {
         return departmentRepository.findById(id);
     }

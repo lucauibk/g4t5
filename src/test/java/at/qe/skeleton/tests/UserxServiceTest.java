@@ -34,7 +34,7 @@ public class UserxServiceTest {
     DepartmentService departmentService;
 
     @Test
-    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"ADMIN"})
     public void testDatainitialization() {
         Assertions.assertEquals(4, userService.getAllUsers().size(), "Insufficient amount of users initialized for test data source");
         for (Userx user : userService.getAllUsers()) {
@@ -92,7 +92,7 @@ public class UserxServiceTest {
 
     @DirtiesContext
     @Test
-    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"ADMIN"})
     public void testUpdateUser() {
         Long userId = 2000L;
         Optional<Userx> adminUserOpt = userService.loadUser(1000L);
@@ -120,7 +120,7 @@ public class UserxServiceTest {
 
     @DirtiesContext
     @Test
-    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"ADMIN"})
     public void testCreateUser() {
         Optional<Userx>  adminUserOpt = userService.loadUser(1000L);
         Assertions.assertFalse(adminUserOpt.isEmpty(), "Admin user could not be loaded from test data source");
@@ -166,7 +166,7 @@ public class UserxServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"ADMIN"})
     public void testExceptionForEmptyUsername() {
         Assertions.assertThrows(org.springframework.dao.DataIntegrityViolationException.class, () -> {
             Optional<Userx> adminUser = userService.loadUser(1000L);
