@@ -9,12 +9,14 @@ const AbsenceComponent: React.FC = () => {
     const isAdmin = currentUser?.roles.includes(UserxRole.ADMIN);
 
     const [absences, setAbsences] = useState<Absence[]>([]);
-    const [newAbsence, setNewAbsence] = useState<Absence>(Absence.empty());
+    const [newAbsence, setNewAbsence] = useState<Absence>(
+        new Absence({ ...Absence.empty().toJSON(), userId: currentUser?.id || 0 })
+    );
+
     const [error, setError] = useState<string | null>(null);
 
     const formatDateForInput = (date: string): string => {
         try {
-            // Kürzt ISO-Format auf "yyyy-MM-ddThh:mm gab feheler im web"
             return new Date(date).toISOString().slice(0, 16);
         } catch (e) {
             console.error("Invalid date format:", date);
@@ -33,6 +35,7 @@ const AbsenceComponent: React.FC = () => {
                 const response = await axios.get<AbsenceDTO[]>(endpoint);
                 const absenceList = response.data.map((data) => Absence.fromJSON(data));
                 setAbsences(absenceList);
+                setNewAbsence(new Absence({ ...Absence.empty().toJSON(), userId: currentUser?.id || 0 }));
             } catch (error) {
                 setError("Fehler beim Abrufen der Abwesenheiten.");
                 console.error("Error fetching absences:", error);
@@ -46,19 +49,63 @@ const AbsenceComponent: React.FC = () => {
         setNewAbsence((prev) => new Absence({ ...prev.toJSON(), [field]: value }));
     };
 
+    const checkOverlap = (): boolean => {
+        const newStart = new Date(newAbsence.startDateTime).getTime();
+        const newEnd = new Date(newAbsence.endDateTime).getTime();
+
+
+        return absences.some((absence) => {
+            const existingStart = new Date(absence.startDateTime).getTime();
+            const existingEnd = new Date(absence.endDateTime).getTime();
+
+
+            const overlaps =
+                newStart <= existingEnd &&
+                newEnd >= existingStart;
+
+            if (overlaps) {
+                console.log("Überschneidung gefunden:", {
+                    newStart,
+                    newEnd,
+                    existingStart,
+                    existingEnd,
+                });
+            }
+
+            return overlaps;
+        });
+    };
+
     const handleSubmit = async () => {
+        // Überprüfung auf Überschneidungen
+        if (checkOverlap()) {
+            setError("Eine Abwesenheit in diesem Zeitraum existiert bereits.");
+            return;
+        }
+
         try {
-            const endpoint = "/api/users/absent";
-            const response = await axios.post<AbsenceDTO>(endpoint, newAbsence.toJSON());
+            const endpoint = "/api/absences";
+            const response = await axios.post<AbsenceDTO>(
+                endpoint,
+                newAbsence.toJSON(),
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
 
             const createdAbsence = Absence.fromJSON(response.data);
             setAbsences((prev) => [...prev, createdAbsence]);
-            setNewAbsence(Absence.empty());
+            setNewAbsence(new Absence({ ...Absence.empty().toJSON(), userId: currentUser?.id || 0 }));
+            setError(null);
         } catch (error) {
             setError("Fehler beim Speichern der Abwesenheit.");
             console.error("Error adding absence:", error);
         }
     };
+
+
 
     return (
         <div className="absence-form-container">

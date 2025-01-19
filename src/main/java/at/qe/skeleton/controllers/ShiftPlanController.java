@@ -22,25 +22,25 @@ public class ShiftPlanController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('MANAGER')")
-    public ResponseEntity<ShiftPlan> createShiftPlan(@RequestBody ShiftPlan shiftPlan) {
-        ShiftPlan createdShiftPlan = shiftPlanService.createShiftPlan(shiftPlan);
-        return ResponseEntity.ok(createdShiftPlan);
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ShiftPlanDTO> createShiftPlan(@RequestBody ShiftPlanDTO shiftPlanDTO) {
+        ShiftPlan createdShiftPlan = shiftPlanService.createShiftPlan(shiftPlanMapper.mapFrom(shiftPlanDTO));
+        return ResponseEntity.ok(shiftPlanMapper.mapTo(createdShiftPlan));
     }
 
-    @PostMapping("/add/{shiftPlanId}")
-    @PreAuthorize("hasAuthority('MANAGER')")
-    public ResponseEntity<Shift> addShift(@PathVariable Long shiftPlanId, @RequestBody Shift shift) {
+    @PostMapping("/{shiftPlanId}/addShift")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ShiftDTO> addShift(@PathVariable Long shiftPlanId, @RequestBody ShiftDTO shift) {
         try {
             Shift createdShift = shiftPlanService.addShift(shiftPlanId, shift);
             return ResponseEntity.ok(createdShift);
         } catch (ShiftPlanDoesNotExistException e) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.badRequest().build();
         }
     }
 
-    @DeleteMapping("/{shiftPlanId}/{shiftId}")
-    @PreAuthorize("hasAuthority('MANAGER')")
+    @DeleteMapping("/{shiftPlanId}/remove/{shiftId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> removeShift(@PathVariable Long shiftPlanId, @PathVariable Long shiftId) {
         try {
             shiftPlanService.removeShift(shiftPlanId, shiftId);
@@ -50,8 +50,18 @@ public class ShiftPlanController {
         }
     }
 
-    @GetMapping("/validate/{shiftPlanId}")
-    @PreAuthorize("hasAuthority('MANAGER')")
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Collection<ShiftPlanDTO>> getAllShiftPlans() {
+        Userx admin = userxService.getAuthenticatedUser();
+        if (!admin.getRoles().contains(UserxRole.ADMIN))
+            return ResponseEntity.badRequest().build();
+        var s = shiftPlanService.getAllShiftPlans().stream().map(shiftPlanMapper::mapTo).toList();
+        return ResponseEntity.ok(s);
+    }
+
+    @GetMapping("/{shiftPlanId}/validate")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Boolean> validateShiftPlan(@PathVariable Long shiftPlanId) {
         try {
             boolean isValid = shiftPlanService.validateShiftPlan(shiftPlanId);
