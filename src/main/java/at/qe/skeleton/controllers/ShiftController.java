@@ -71,7 +71,7 @@ public class ShiftController {
         }
     }
 
-    @GetMapping("/{shiftId}/employeesNeeded/{employeesNeeded}")
+    @PostMapping("/{shiftId}/employeesNeeded/{employeesNeeded}")
     @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<ShiftDTO> setEmployeesNeeded(@PathVariable Long shiftId, @PathVariable int employeesNeeded) {
         try {
