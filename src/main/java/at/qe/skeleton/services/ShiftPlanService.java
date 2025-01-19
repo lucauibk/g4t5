@@ -10,7 +10,11 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Collection;
+import java.util.List;
 
 @Component
 @Scope("application")
@@ -69,4 +73,11 @@ public class ShiftPlanService {
                 .orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));
         return shiftPlan.getShifts().stream().noneMatch(shift -> shift.getUsers().isEmpty());
     }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public Collection<ShiftPlan> getShiftPlansByDepartment(Long departmentId) {
+        return shiftPlanRepository.findByDepartmentId(departmentId);
+    }
+
+
 }

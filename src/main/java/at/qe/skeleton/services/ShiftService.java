@@ -12,8 +12,11 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -72,4 +75,11 @@ public class ShiftService {
         }
         return true;
     }
+
+    public List<Userx> getUsersForShift(Long shiftId) throws ShiftDoesNotExistException {
+        Shift shift = shiftRepository.findById(shiftId)
+                .orElseThrow(() -> new ShiftDoesNotExistException(shiftId));
+        return shift.getUsers();
+    }
+
 }

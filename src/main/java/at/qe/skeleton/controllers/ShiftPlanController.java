@@ -14,8 +14,10 @@ import at.qe.skeleton.services.ShiftPlanService;
 import at.qe.skeleton.services.UserxService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.Collection;
 
 @RestController
@@ -86,4 +88,17 @@ public class ShiftPlanController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    @GetMapping("/department/{departmentId}")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER')")
+    public ResponseEntity<Collection<ShiftPlanDTO>> getShiftPlansByDepartment(@PathVariable Long departmentId) {
+        var shiftPlans = shiftPlanService.getShiftPlansByDepartment(departmentId)
+                .stream()
+                .map(shiftPlanMapper::mapTo)
+                .toList();
+        return ResponseEntity.ok(shiftPlans);
+    }
+
+
+
 }
