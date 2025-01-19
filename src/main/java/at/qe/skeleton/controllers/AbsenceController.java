@@ -1,6 +1,7 @@
 package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.AbsenceDTO;
+import at.qe.skeleton.mappers.AbsenceMapper;
 import at.qe.skeleton.model.Absence;
 import at.qe.skeleton.services.AbsenceService;
 import org.springframework.http.HttpStatus;
@@ -15,9 +16,11 @@ import java.util.stream.Collectors;
 public class AbsenceController {
 
     private final AbsenceService absenceService;
+    private final AbsenceMapper absenceMapper;
 
-    public AbsenceController(AbsenceService absenceService) {
+    public AbsenceController(AbsenceService absenceService, AbsenceMapper absenceMapper) {
         this.absenceService = absenceService;
+        this.absenceMapper = absenceMapper;
     }
 
     @GetMapping
@@ -35,16 +38,17 @@ public class AbsenceController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Absence> getAbsenceById(@PathVariable Long id) {
+    public ResponseEntity<AbsenceDTO> getAbsenceById(@PathVariable Long id) {
         return absenceService.getAbsenceById(id)
+                .map(absenceMapper::mapTo)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity<Absence> createAbsence(@RequestBody Absence absence) {
-        Absence savedAbsence = absenceService.saveAbsence(absence);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedAbsence);
+    public ResponseEntity<AbsenceDTO> createAbsence(@RequestBody AbsenceDTO absence) {
+        Absence savedAbsence = absenceService.saveAbsence(absenceMapper.mapFrom(absence));
+        return ResponseEntity.status(HttpStatus.CREATED).body(absenceMapper.mapTo(savedAbsence));
     }
 
     @DeleteMapping("/{id}")
