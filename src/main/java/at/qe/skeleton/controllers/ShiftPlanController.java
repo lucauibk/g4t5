@@ -38,14 +38,12 @@ public class ShiftPlanController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMIN')")
     public ResponseEntity<ShiftPlanDTO> createShiftPlan(@RequestBody ShiftPlanDTO shiftPlanDTO) {
         ShiftPlan createdShiftPlan = shiftPlanService.createShiftPlan(shiftPlanMapper.mapFrom(shiftPlanDTO));
         return ResponseEntity.ok(shiftPlanMapper.mapTo(createdShiftPlan));
     }
 
     @PostMapping("/{shiftPlanId}/addShift")
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMIN')")
     public ResponseEntity<ShiftDTO> addShift(@PathVariable Long shiftPlanId, @RequestBody ShiftDTO shift) {
         try {
             ShiftDTO createdShift = shiftMapper.mapTo(shiftPlanService.addShift(shiftPlanId, shiftMapper.mapFrom(shift)));
@@ -56,7 +54,6 @@ public class ShiftPlanController {
     }
 
     @DeleteMapping("/{shiftPlanId}/remove/{shiftId}")
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMIN')")
     public ResponseEntity<Void> removeShift(@PathVariable Long shiftPlanId, @PathVariable Long shiftId) {
         try {
             shiftPlanService.removeShift(shiftPlanId, shiftId);
@@ -67,17 +64,12 @@ public class ShiftPlanController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMIN')")
     public ResponseEntity<Collection<ShiftPlanDTO>> getAllShiftPlans() {
-        Userx admin = userxService.getAuthenticatedUser();
-        if (!admin.getRoles().contains(UserxRole.ADMIN))
-            return ResponseEntity.badRequest().build();
         var s = shiftPlanService.getAllShiftPlans().stream().map(shiftPlanMapper::mapTo).toList();
         return ResponseEntity.ok(s);
     }
 
     @GetMapping("/{shiftPlanId}/validate")
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMIN')")
     public ResponseEntity<Boolean> validateShiftPlan(@PathVariable Long shiftPlanId) {
         try {
             boolean isValid = shiftPlanService.validateShiftPlan(shiftPlanId);
@@ -88,7 +80,6 @@ public class ShiftPlanController {
     }
 
     @GetMapping("/department/{departmentId}")
-    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER')")
     public ResponseEntity<Collection<ShiftPlanDTO>> getShiftPlansByDepartment(@PathVariable Long departmentId) {
         var shiftPlans = shiftPlanService.getShiftPlansByDepartment(departmentId)
                 .stream()
