@@ -28,23 +28,23 @@ public class ShiftPlanService {
         this.userxService = userxService;
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public Collection<ShiftPlan> getAllShiftPlans() {
         return shiftPlanRepository.findAll();
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ShiftPlan getShiftPlanById(Long shiftPlanId) throws ShiftPlanDoesNotExistException {
         return shiftPlanRepository.findById(shiftPlanId)
                 .orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ShiftPlan createShiftPlan(ShiftPlan shiftPlan) {
         return shiftPlanRepository.save(shiftPlan);
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public Shift addShift(Long shiftPlanId, Shift shift) throws ShiftPlanDoesNotExistException {
         ShiftPlan shiftPlan = shiftPlanRepository.findById(shiftPlanId).orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));
         shift.setShiftPlan(shiftPlan);
@@ -52,7 +52,7 @@ public class ShiftPlanService {
         return shiftService.saveShift(shift);
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public void removeShift(Long shiftPlanId, Long shiftId) throws ShiftDoesNotExistException, ShiftPlanDoesNotExistException {
         ShiftPlan shiftPlan = shiftPlanRepository.findById(shiftPlanId)
                 .orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));
@@ -63,7 +63,7 @@ public class ShiftPlanService {
         shiftPlanRepository.save(shiftPlan);
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public boolean validateShiftPlan(Long shiftPlanId) throws ShiftPlanDoesNotExistException {
         ShiftPlan shiftPlan = shiftPlanRepository.findById(shiftPlanId)
                 .orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));

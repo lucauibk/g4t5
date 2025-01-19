@@ -61,7 +61,7 @@ public class ShiftController {
     }
 
     @DeleteMapping("/remove/user{id}")
-    //@PreAuthorize("hasAuthority('MANAGER')")
+    @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<ShiftDTO> removeEmployeeFromShift(@PathVariable Long shiftId, @PathVariable Long userId) {
         try {
             ShiftDTO shift = shiftMapper.mapTo(shiftService.removeEmployeeFromShift(shiftId, userId));
@@ -72,7 +72,7 @@ public class ShiftController {
     }
 
     @GetMapping("/{shiftId}/employeesNeeded/{employeesNeeded}")
-    //@PreAuthorize("hasAuthority('MANAGER')")
+    @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<ShiftDTO> setEmployeesNeeded(@PathVariable Long shiftId, @PathVariable int employeesNeeded) {
         try {
             ShiftDTO shift = shiftMapper.mapTo(shiftService.setEmployeesNeeded(shiftId, employeesNeeded));

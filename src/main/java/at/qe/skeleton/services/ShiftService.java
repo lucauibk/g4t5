@@ -78,31 +78,21 @@ public class ShiftService {
         Optional<Shift> shiftOpt = loadShift(shiftId);
         Optional<Userx> userOpt = userxService.loadUser(userId);
 
-        if (shiftOpt.isPresent()) {
-            if(userOpt.isPresent()) {
-                Shift shift = shiftOpt.get();
-                Userx user = userOpt.get();
-                shift.getUsers().remove(user);
-                user.getShifts().remove(shift);
-                userxService.saveUser(user);
-                return shiftRepository.save(shift);
-            } else{
-                throw new UserDoesNotExistException(userId);
-            }
-        } else {
-            throw new ShiftDoesNotExistException(shiftId);
-        }
+        return shiftOpt.map(shift -> userOpt.map(user -> {
+            shift.getUsers().remove(user);
+            user.getShifts().remove(shift);
+            userxService.saveUser(user);
+            return shiftRepository.save(shift);
+        })).orElseThrow(() -> new ShiftDoesNotExistException(shiftId))
+        .orElseThrow(() -> new UserDoesNotExistException(userId));
     }
 
     @PreAuthorize("hasRole('MANAGER')")
     public Shift setEmployeesNeeded(Long shiftId, int employeesNeeded) throws ShiftDoesNotExistException {
         Optional<Shift> shiftOpt = loadShift(shiftId);
-        if(shiftOpt.isPresent()){
-            Shift shift = shiftOpt.get();
+        return shiftOpt.map(shift -> {
             shift.setEmployeesNeeded(employeesNeeded);
             return shiftRepository.save(shift);
-        }else{
-            throw new ShiftDoesNotExistException(shiftId);
-        }
+        }).orElseThrow(() -> new ShiftDoesNotExistException(shiftId));
     }
 }

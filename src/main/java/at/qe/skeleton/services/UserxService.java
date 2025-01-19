@@ -43,7 +43,7 @@ public class UserxService {
      *
      * @return the userx collection
      */
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public Collection<Userx> getAllUsers() {
         return userRepository.findAll();
     }
@@ -54,7 +54,7 @@ public class UserxService {
      * @param id the id to search for
      * @return the user with the id
      */
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public Optional<Userx> loadUser(Long id) {
         return userRepository.findById(id);
     }
@@ -68,7 +68,7 @@ public class UserxService {
      * @param user the user to save
      * @return the updated user
      */
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public Userx saveUser(Userx user) {
         if (user.isNew()) {
             if (userRepository.existsByUsername(user.getUsername())) {
@@ -86,7 +86,7 @@ public class UserxService {
      *
      * @param user the user to delete
      */
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteUser(Userx user) {
         // :TODO: write some audit log stating who and when this user was permanently deleted.
         Optional<Userx> userOpt = userRepository.findById(user.getId());
@@ -103,7 +103,7 @@ public class UserxService {
         return userRepository.findFirstByUsername(auth.getName()).orElse(null);
     }
 
-    @PreAuthorize("hasAuthority('MANAGER')")
+    @PreAuthorize("hasRole('MANAGER')")
     public List<Userx> getAvailableEmployees(LocalDateTime startDateTime, LocalDateTime endDateTime) {
         List<Userx> allUsers = userRepository.findAll();
         return allUsers.stream()
@@ -111,13 +111,13 @@ public class UserxService {
                 .collect(Collectors.toList());
     }
 
-    @PreAuthorize("hasAuthority('MANAGER')")
+    @PreAuthorize("hasRole('MANAGER')")
     public boolean isEmployeeAvailable(Long userId, LocalDateTime startDateTime, LocalDateTime endDateTime) throws UserDoesNotExistException {
         Optional<Userx> userOpt = userRepository.findById(userId);
         if(userOpt.isPresent()) {
             return userOpt.map(user -> isUserAvailableForPeriod(user, startDateTime, endDateTime)).orElse(false);
         }else{
-            throw  new UserDoesNotExistException(userId);
+            throw new UserDoesNotExistException(userId);
         }
     }
 
@@ -142,17 +142,17 @@ public class UserxService {
                 }
             }
             return users;
-        }else{
+        } else {
             throw new RoleDoesNotExistException(stringRole);
         }
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<Userx> getManagers() throws RoleDoesNotExistException {
         return findAllByRoles("MANAGER");
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<Userx> getEmployees() throws RoleDoesNotExistException {
         return findAllByRoles("EMPLOYEE");
     }
