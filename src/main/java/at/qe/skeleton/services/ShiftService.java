@@ -37,17 +37,17 @@ public class ShiftService {
         shiftRepository.delete(shift);
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('MANAGER')")
     public Optional<Shift> loadShift(Long id) {
         return shiftRepository.findById(id);
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('MANAGER')")
     public Collection<Shift> getAllShifts() {
         return shiftRepository.findAll();
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('MANAGER')")
     public Shift assignEmployeeToShift(Long shiftId, Long userId) throws ShiftDoesNotExistException, UserDoesNotExistException, UserIsNotAvailableForShiftTimeException {
         Optional<Shift> shiftOpt = loadShift(shiftId);
         Optional<Userx> userOpt = userxService.loadUser(userId);
@@ -71,5 +71,28 @@ public class ShiftService {
             }
         }
         return true;
+    }
+
+    @PreAuthorize("hasRole('MANAGER')")
+    public Shift removeEmployeeFromShift(Long shiftId, Long userId) throws ShiftDoesNotExistException, UserDoesNotExistException {
+        Optional<Shift> shiftOpt = loadShift(shiftId);
+        Optional<Userx> userOpt = userxService.loadUser(userId);
+
+        return shiftOpt.map(shift -> userOpt.map(user -> {
+            shift.getUsers().remove(user);
+            user.getShifts().remove(shift);
+            userxService.saveUser(user);
+            return shiftRepository.save(shift);
+        })).orElseThrow(() -> new ShiftDoesNotExistException(shiftId))
+        .orElseThrow(() -> new UserDoesNotExistException(userId));
+    }
+
+    @PreAuthorize("hasRole('MANAGER')")
+    public Shift setEmployeesNeeded(Long shiftId, int employeesNeeded) throws ShiftDoesNotExistException {
+        Optional<Shift> shiftOpt = loadShift(shiftId);
+        return shiftOpt.map(shift -> {
+            shift.setEmployeesNeeded(employeesNeeded);
+            return shiftRepository.save(shift);
+        }).orElseThrow(() -> new ShiftDoesNotExistException(shiftId));
     }
 }
