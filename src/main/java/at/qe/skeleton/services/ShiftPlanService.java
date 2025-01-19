@@ -67,7 +67,7 @@ public class ShiftPlanService {
     public boolean validateShiftPlan(Long shiftPlanId) throws ShiftPlanDoesNotExistException {
         ShiftPlan shiftPlan = shiftPlanRepository.findById(shiftPlanId)
                 .orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));
-        return shiftPlan.getShifts().stream().noneMatch(shift -> shift.getUsers().isEmpty());
+        return shiftPlan.getShifts().stream().noneMatch(shift -> shift.getUsers().size() != shift.getEmployeesNeeded());
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
