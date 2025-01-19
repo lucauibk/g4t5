@@ -121,6 +121,16 @@ public class UserxService {
         }
     }
 
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER')")
+    public boolean addOccupiedToUser(Long userId, String occupiedDate) throws UserDoesNotExistException {
+        Optional<Userx> userOpt = userRepository.findById(userId);
+        return userOpt.map(user -> {
+            user.getOccupiedList().add(LocalDateTime.parse(occupiedDate));
+            userRepository.save(user);
+            return true;
+        }).orElseThrow(() -> new UserDoesNotExistException(userId));
+    }
+
     private boolean isUserAvailableForPeriod(Userx user, LocalDateTime startDateTime, LocalDateTime endDateTime) {
         for (Shift shift : user.getShifts()) {
             if (shift.getStartDate().isBefore(endDateTime) && shift.getEndDate().isAfter(startDateTime)) {
