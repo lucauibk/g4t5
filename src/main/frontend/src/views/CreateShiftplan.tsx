@@ -49,7 +49,7 @@ const CreateShiftplan: React.FC = () => {
             {/* Modal */}
             {isModalOpen && (
                 <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
-                    <div className="bg-white rounded-lg shadow-lg p-6 max-w-3xl w-full relative">
+                    <div className="bg-white rounded-lg shadow-lg p-6 w-[90vw] h-[90vh] relative flex flex-col">
                         {/* Close Button */}
                         <button
                             onClick={() => setIsModalOpen(false)} // Close the modal
@@ -58,8 +58,13 @@ const CreateShiftplan: React.FC = () => {
                             ✕
                         </button>
 
+                        {/* Title */}
+                        <h2 className="text-xl font-bold mb-4">Shiftplans for Department {departmentId}</h2>
+
                         {/* Previous Shiftplans Component */}
-                        <PreviousShiftplans startDate={startDate} departmentId={departmentId} />
+                        <div className="overflow-auto flex-grow">
+                            <PreviousShiftplans startDate={startDate} departmentId={departmentId} />
+                        </div>
                     </div>
                 </div>
             )}
