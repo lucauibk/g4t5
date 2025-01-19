@@ -32,8 +32,21 @@ public class DepartmentMapper implements DTOMapper<Department, DepartmentDTO> {
         Department department = new Department();
         department.setId(dto.id());
         department.setName(dto.name());
+
         department.setEmployees(dto.employees().stream().map(userxMapper::mapFrom).toList());
         department.setShiftPlans(dto.shiftPlans().stream().map(shiftPlanMapper::mapFrom).toList());
+
+        department.getEmployees().forEach(user -> user.setDepartment(department));
+        department.getShiftPlans().forEach(shiftPlan -> shiftPlan.setDepartment(department));
+
+        department.getShiftPlans().forEach(shiftPlan -> {
+            shiftPlan.getShifts().forEach(shift -> {
+                if (shift.getShiftPlan() == null)
+                    shift.setShiftPlan(shiftPlan);
+                shift.getUsers().forEach(user -> user.setDepartment(department));
+            });
+        });
+
         return department;
     }
 }
