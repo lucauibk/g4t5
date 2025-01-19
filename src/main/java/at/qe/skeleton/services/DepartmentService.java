@@ -19,14 +19,19 @@ public class DepartmentService {
         this.departmentRepository = departmentRepository;
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public Collection<Department> getAllDepartments() {
         return departmentRepository.findAll();
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public Optional<Department> getDepartmentById(Long id) {
         return departmentRepository.findById(id);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public Department saveDepartment(Department department) {
+        return departmentRepository.save(department);
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER')")
