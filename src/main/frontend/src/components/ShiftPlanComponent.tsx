@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from "react";
 import ShiftPlanDisplay from "./ShiftplanDisplay";
-import ShiftsonDay from "./ShiftsonDay";
-import { ShiftPlan, ShiftPlanStatus } from "../DTO/ShiftPlan";
+import { ShiftPlan} from "../DTO/ShiftPlan";
 import { Shift } from "../DTO/Shift";
 import "../styles/ShiftPlan.css";
 import { useUser } from "../Contexts/AuthenticatedUserContext";
 import axios from "axios";
-import { API_BASE_URL } from "../config/config";
 import { Userx } from "../DTO/Userx";
 
 const ShiftPlanComponent: React.FC = () => {
@@ -16,47 +14,6 @@ const ShiftPlanComponent: React.FC = () => {
     const [loading, setLoading] = useState<boolean>(true);
 
     const { currentUser, setCurrentUser } = useUser();
-
-    const mockShiftPlans: ShiftPlan[] = [
-        new ShiftPlan({
-            id: 1,
-            departmentId: 101,
-            status: [ShiftPlanStatus.DRAFT],
-            shifts: [1, 2],
-            weekStartDate: "2025-01-14",
-        }),
-        new ShiftPlan({
-            id: 2,
-            departmentId: 102,
-            status: [ShiftPlanStatus.APPROVED],
-            shifts: [3],
-            weekStartDate: "2025-01-14",
-        }),
-    ];
-
-    const mockShifts: Shift[] = [
-        new Shift({
-            id: 1,
-            shiftPlanId: 1,
-            userIds: [1, 102],
-            startDate: "2025-01-15T08:00:00Z",
-            endDate: "2025-01-15T12:00:00Z",
-        }),
-        new Shift({
-            id: 2,
-            shiftPlanId: 1,
-            userIds: [2,3],
-            startDate: "2025-01-14T12:00:00Z",
-            endDate: "2025-01-14T16:00:00Z",
-        }),
-        new Shift({
-            id: 3,
-            shiftPlanId: 2,
-            userIds: [3,5,1],
-            startDate: "2025-01-14T16:00:00Z",
-            endDate: "2025-01-14T20:00:00Z",
-        }),
-    ];
 
     const fetchCurrentUser = async () => {
         try {
@@ -79,40 +36,23 @@ const ShiftPlanComponent: React.FC = () => {
         }
 
         try {
-            //const { data: allShiftPlans } = await axios.get("api/shiftPlans");
-            //const allShifts: Shift[] = allShiftPlans.flatMap((plan: ShiftPlan) => plan.shifts);
+            const { data: allShiftPlans } = await axios.get("api/shiftPlans");
+            const allShifts: Shift[] = allShiftPlans.flatMap((plan: ShiftPlan) => plan.shifts);
 
-            const userShiftIds = mockShifts
-                .filter((shift: Shift) => shift.userIds.includes(userId))
+            const userShiftIds = allShifts
+                .filter((shift: Shift) => Array.isArray(shift.userIds) && shift.userIds.includes(userId))
                 .map((shift: Shift) => shift.id);
 
-            const filteredPlans = mockShiftPlans.filter((plan: ShiftPlan) =>
+
+            const filteredPlans = allShiftPlans.filter((plan: ShiftPlan) =>
                 plan.shifts.some((shiftId: number) => userShiftIds.includes(shiftId))
             );
 
             setShiftPlans(filteredPlans);
-            //setShifts(allShifts);
+            setShifts(allShifts);
         } catch (err) {
             console.error("Error fetching shift plans:", err);
             setError("Failed to load shift plans. Please try again later.");
-        }
-    };
-
-    const fetchShifts = async (userId: number | undefined) => {
-        if (userId === undefined) {
-            console.error("Error: User ID is undefined.");
-            setError("Failed to load shifts. User ID is missing.");
-            return;
-        }
-
-        try {
-            const userShifts = mockShifts.filter((shift) =>
-                shift.userIds.includes(userId)
-            );
-            setShifts(userShifts);
-        } catch (err) {
-            console.error("Error fetching shifts:", err);
-            setError("Failed to load shifts. Please try again later.");
         }
     };
 
@@ -122,7 +62,7 @@ const ShiftPlanComponent: React.FC = () => {
             setLoading(true);
             const user = await fetchCurrentUser();
             if (user) {
-                await Promise.all([fetchShiftPlans(user.id), fetchShifts(user.id)]);
+                await Promise.all([fetchShiftPlans(user.id)]);
             }
             setLoading(false);
         };
@@ -144,7 +84,6 @@ const ShiftPlanComponent: React.FC = () => {
 
     return (
         <div className="shift-plan-container">
-            <ShiftsonDay date={new Date().toISOString()} />
             <h2 className="title">Your Shift Plans</h2>
             {shiftPlans.map((plan) => (
                 <div key={plan.id} className="shift-plan">
