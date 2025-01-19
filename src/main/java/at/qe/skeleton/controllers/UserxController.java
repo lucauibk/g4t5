@@ -105,6 +105,16 @@ public class UserxController {
         }
     }
 
+    @PostMapping("/occupied/{userId}")
+    public ResponseEntity<Boolean> addOccupiedToUser(@PathVariable Long userId, @RequestBody String occupiedDate) {
+        try {
+            boolean isOccupied = userService.addOccupiedToUser(userId, occupiedDate);
+            return ResponseEntity.ok(isOccupied);
+        } catch (UserDoesNotExistException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
     @GetMapping("/managers")
     public List<ResponseEntity<UserxDTO>> getManagers() {
         try {
