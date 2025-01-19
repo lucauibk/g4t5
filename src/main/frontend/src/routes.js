@@ -1,4 +1,4 @@
- /**
+/**
  * This code is part of the skeleton project provided for students of the course "Software
  * Architecture" offered by Innsbruck University.
  */
@@ -9,6 +9,7 @@ import Login from "./views/Login";
 import Logout from "./views/Logout";
 import Absence from "./views/Absence";
 import AdminDashboard from "./views/AdminDashboard";
+import Department from "./views/Departments";
 import CreateShiftplan from "./views/CreateShiftplan";
 
 /**
@@ -36,14 +37,18 @@ export const AbsenceRoute = {
     url: '/absence',
     component: Absence
 }
-export const CreatShiftplanRoute={
-    url:'createShiftplan',
+
+export const DepartmentRoute = {
+    url: '/department',
+    component: Department
+}
+
+export const CreatShiftplanRoute = {
+    url: '/createShiftplan',
     component: CreateShiftplan
 }
+
 export const DashboardRoute = {
     url: '/dashboard',
     component: AdminDashboard
 }
-
-
-

@@ -1,0 +1,64 @@
+import React from "react";
+import { Userx } from "../DTO/Userx";
+import { Department } from "../DTO/Department";
+
+interface DepartmentListProps {
+    departments: Department[];
+    managers: Userx[];
+    employees: Userx[];
+}
+
+const DepartmentList: React.FC<DepartmentListProps> = ({
+                                                           departments,
+                                                           managers,
+                                                           employees,
+                                                       }) => {
+    return (
+        <div className="department-list">
+            <h2 className="department-list__header">Existing Departments</h2>
+            <table className="department-list__table">
+                <thead className="department-list__thead">
+                <tr className="department-list__row">
+                    <th className="department-list__cell department-list__cell--header">
+                        Name
+                    </th>
+                    <th className="department-list__cell department-list__cell--header">
+                        Manager
+                    </th>
+                    <th className="department-list__cell department-list__cell--header">
+                        Employees
+                    </th>
+                </tr>
+                </thead>
+                <tbody className="department-list__tbody">
+                {departments.map((dept) => (
+                    <tr
+                        key={dept.id}
+                        className="department-list__row department-list__row--body"
+                    >
+                        <td className="department-list__cell department-list__cell--name">
+                            {dept.name}
+                        </td>
+                        <td className="department-list__cell department-list__cell--manager">
+                            {managers.find((m) => m.id === dept.managerId)?.fullName ||
+                                "No Manager"}
+                        </td>
+                        <td className="department-list__cell department-list__cell--employees">
+                            {dept.employeeIds && dept.employeeIds.length > 0
+                                ? dept.employeeIds
+                                    .map((eid) => {
+                                        const employee = employees.find((e) => e.id === eid);
+                                        return employee ? employee.fullName : `Unknown (ID: ${eid})`;
+                                    })
+                                    .join(", ")
+                                : "No employees assigned"}
+                        </td>
+                    </tr>
+                ))}
+                </tbody>
+            </table>
+        </div>
+    );
+};
+
+export default DepartmentList;

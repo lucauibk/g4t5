@@ -2,6 +2,10 @@ package at.qe.skeleton.mappers;
 
 import at.qe.skeleton.dtos.DepartmentDTO;
 import at.qe.skeleton.model.Department;
+import at.qe.skeleton.model.ShiftPlan;
+import at.qe.skeleton.model.Userx;
+import at.qe.skeleton.services.ShiftPlanService;
+import at.qe.skeleton.services.UserxService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -10,11 +14,15 @@ public class DepartmentMapper implements DTOMapper<Department, DepartmentDTO> {
 
     private final ShiftPlanMapper shiftPlanMapper;
     private final UserxMapper userxMapper;
+    private final UserxService userxService;
+    private final ShiftPlanService shiftPlanService;
 
     @Autowired
-    public DepartmentMapper(ShiftPlanMapper shiftPlanMapper, UserxMapper userxMapper) {
+    public DepartmentMapper(ShiftPlanMapper shiftPlanMapper, UserxMapper userxMapper, UserxService userxService, ShiftPlanService shiftPlanService) {
         this.shiftPlanMapper = shiftPlanMapper;
         this.userxMapper = userxMapper;
+        this.userxService = userxService;
+        this.shiftPlanService = shiftPlanService;
     }
 
     @Override
@@ -22,8 +30,8 @@ public class DepartmentMapper implements DTOMapper<Department, DepartmentDTO> {
         return new DepartmentDTO(
                 entity.getId(),
                 entity.getName(),
-                entity.getShiftPlans().stream().map(shiftPlanMapper::mapTo).toList(),
-                entity.getEmployees().stream().map(userxMapper::mapTo).toList()
+                entity.getShiftPlans().stream().map(ShiftPlan::getId).toList(),
+                entity.getEmployees().stream().map(Userx::getId).toList()
         );
     }
 
@@ -33,8 +41,8 @@ public class DepartmentMapper implements DTOMapper<Department, DepartmentDTO> {
         department.setId(dto.id());
         department.setName(dto.name());
 
-        department.setEmployees(dto.employees().stream().map(userxMapper::mapFrom).toList());
-        department.setShiftPlans(dto.shiftPlans().stream().map(shiftPlanMapper::mapFrom).toList());
+        department.setEmployees(dto.employeeIds().stream().map((id) -> userxService.loadUser(id).orElseThrow(null)).toList());
+        department.setShiftPlans(dto.shiftPlanIds().stream().map(shiftPlanService::getShiftPlanById).toList());
 
         department.getEmployees().forEach(user -> user.setDepartment(department));
         department.getShiftPlans().forEach(shiftPlan -> shiftPlan.setDepartment(department));
