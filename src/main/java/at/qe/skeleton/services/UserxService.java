@@ -54,7 +54,7 @@ public class UserxService {
      * @param id the id to search for
      * @return the user with the id
      */
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
     public Optional<Userx> loadUser(Long id) {
         return userRepository.findById(id);
     }
