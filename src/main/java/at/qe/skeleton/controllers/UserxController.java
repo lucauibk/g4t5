@@ -49,13 +49,13 @@ public class UserxController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public Collection<UserxDTO> getAllUsers() {
         return userService.getAllUsers().stream().map(userMapper::mapTo).toList();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<UserxDTO> getUserById(@PathVariable Long id) {
         Optional<Userx> user = userService.loadUser(id);
         return user.map(userMapper::mapTo).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
@@ -92,14 +92,14 @@ public class UserxController {
     }
 
     @GetMapping("/available/{startDate}/{endDate}")
-    @PreAuthorize("hasRole('MANAGER')")
+    @PreAuthorize("hasAuthority('MANAGER')")
     public List<ResponseEntity<UserxDTO>> getAvailableEmployees(@PathVariable LocalDateTime startDate, @PathVariable LocalDateTime endDate) {
         List<UserxDTO> users = userService.getAvailableEmployees(startDate, endDate).stream().map(userMapper::mapTo).toList();
         return users.stream().map(ResponseEntity::ok).toList();
     }
 
     @GetMapping("/available/{id}/{startDate}/{endDate}")
-    @PreAuthorize("hasRole('MANAGER')")
+    @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<Boolean> isEmployeeAvailable(@PathVariable Long userId, @PathVariable LocalDateTime startDate, @PathVariable LocalDateTime endDate) {
         try {
             boolean isValid = userService.isEmployeeAvailable(userId, startDate, endDate);
@@ -110,7 +110,7 @@ public class UserxController {
     }
 
     @GetMapping("/managers")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public List<ResponseEntity<UserxDTO>> getManagers() {
         try {
             List<UserxDTO> managers = userService.getManagers().stream().map(userMapper::mapTo).toList();
@@ -121,7 +121,7 @@ public class UserxController {
     }
 
     @GetMapping("/employees")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public List<ResponseEntity<UserxDTO>> getEmployees() {
         try {
             List<UserxDTO> employees = userService.getEmployees().stream().map(userMapper::mapTo).toList();

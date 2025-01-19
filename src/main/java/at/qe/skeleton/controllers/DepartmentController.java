@@ -51,7 +51,7 @@ public class DepartmentController {
     }
 
     @PostMapping("/save")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasRole('ADMIN')")
     public ResponseEntity<DepartmentDTO> saveDepartment(@RequestBody DepartmentDTO departmentDTO) {
         Department createdDepartment = departmentService.saveDepartment(departmentMapper.mapFrom(departmentDTO));
         return ResponseEntity.ok(departmentMapper.mapTo(createdDepartment));
