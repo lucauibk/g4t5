@@ -43,16 +43,40 @@ const Departments: React.FC = () => {
 
     const handleAddDepartment = async (newDepartment: DepartmentDTO) => {
         try {
+            // Entferne Felder, die nicht gesendet werden sollten
             const departmentInstance = new Department(newDepartment);
-            const response = await axios.post("api/department/save", departmentInstance.toJSON());
+            const payload = departmentInstance.toJSON();
 
-            // Convert response data to Department instance
+            // Entferne das ID-Feld, wenn es undefined ist
+            if (payload.id === undefined) {
+                delete payload.id;
+            }
+
+            console.log("Gesendete Daten an das Backend:", payload);
+
+            const response = await axios.post(
+                "http://localhost:3000/api/department/save",
+                payload,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+
             const addedDepartment = Department.fromJSON(response.data);
-            setDepartments([...departments, addedDepartment]);
+            setDepartments((prevDepartments) => [...prevDepartments, addedDepartment]);
         } catch (error) {
-            console.error("Error adding department:", error);
+            if (axios.isAxiosError(error)) {
+                console.error("Fehlerdetails:", error.response?.data);
+            } else {
+                console.error("Unerwarteter Fehler:", error);
+            }
         }
     };
+
+
+
 
     return (
         <div>
