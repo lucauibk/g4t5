@@ -7,7 +7,7 @@ import {Menubar} from "primereact/menubar";
 import {AbsenceRoute, DashboardRoute, HomePageRoute, ManageUsersRoute, DepartmentRoute, CreatShiftplanRoute} from "../routes";
 import {useUser} from "../Contexts/AuthenticatedUserContext";
 import {UserxRole} from "../DTO/Userx";
-import colors from '../theme/Colors";
+//import { colors  from '../theme/Colors";
 
 
 /**
@@ -55,7 +55,7 @@ const NavbarComponent: React.FC = () => {
 
     return (
         <div className="card">
-            <Menubar className=""  style={{backgroundColor:`${colors.lightBackground}`}} model={getItems()} />
+            <Menubar className=""  style={{backgroundColor:`#161A1D`}} model={getItems()} />
         </div>
     );
 }
