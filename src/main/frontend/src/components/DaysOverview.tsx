@@ -53,7 +53,7 @@ const DaysOverview: React.FC = () => {
         fetchData();
     }, []);
 
-    useEffect(() => {
+    /*useEffect(() => {
         // Berechne freie Mitarbeiter für den ausgewählten Tag
         const targetDate = currentWeekStart; // Datum der aktuellen Woche
         const freeUsers = allUsers.filter((user) => {
@@ -67,7 +67,7 @@ const DaysOverview: React.FC = () => {
             return !isAbsent && !isOccupied; // Weder abwesend noch beschäftigt
         });
         setFreeUsers(freeUsers);
-    }, [currentWeekStart, allUsers, absences]);
+    }, [currentWeekStart, allUsers, absences]);*/
 
     return (
         <div>

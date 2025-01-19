@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.springframework.data.domain.Persistable;
 

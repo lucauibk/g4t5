@@ -19,18 +19,24 @@ public class DepartmentService {
         this.departmentRepository = departmentRepository;
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Collection<Department> getAllDepartments() {
         return departmentRepository.findAll();
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Optional<Department> getDepartmentById(Long id) {
         return departmentRepository.findById(id);
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Department saveDepartment(Department department) {
         return departmentRepository.save(department);
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
+    public Collection<Userx> getUsersByDepartmentId(Long departmentId) {
+        Optional<Department> department = departmentRepository.findById(departmentId);
+        return department.map(Department::getEmployees).orElseThrow(() -> new IllegalArgumentException("Department not found"));
     }
 }

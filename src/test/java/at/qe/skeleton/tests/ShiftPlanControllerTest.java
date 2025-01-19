@@ -1,11 +1,18 @@
 package at.qe.skeleton.tests;
 
 import at.qe.skeleton.controllers.ShiftPlanController;
+import at.qe.skeleton.dtos.ShiftDTO;
+import at.qe.skeleton.dtos.ShiftPlanDTO;
 import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
 import at.qe.skeleton.exceptions.ShiftPlanDoesNotExistException;
+import at.qe.skeleton.mappers.ShiftMapper;
+import at.qe.skeleton.mappers.ShiftPlanMapper;
 import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.ShiftPlan;
+import at.qe.skeleton.model.Userx;
+import at.qe.skeleton.model.UserxRole;
 import at.qe.skeleton.services.ShiftPlanService;
+import at.qe.skeleton.services.UserxService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -20,15 +27,31 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
+import java.util.List;
+import java.util.Set;
+
 @WebMvcTest(ShiftPlanController.class)
 @AutoConfigureMockMvc
 public class ShiftPlanControllerTest {
 
-   /* @Autowired
+    @Autowired
     private MockMvc mockMvc;
 
     @MockBean
+    @Autowired
     private ShiftPlanService shiftPlanService;
+
+    @MockBean
+    @Autowired
+    private UserxService userxService;
+
+    @MockBean
+    @Autowired
+    private ShiftPlanMapper shiftPlanMapper;
+
+    @MockBean
+    @Autowired
+    private ShiftMapper shiftMapper;
 
     @Test
     @WithMockUser(username = "admin", roles = {"ADMIN"})
@@ -36,7 +59,8 @@ public class ShiftPlanControllerTest {
         ShiftPlan shiftPlan = new ShiftPlan();
         shiftPlan.setId(1L);
 
-        Mockito.when(shiftPlanService.createShiftPlan(Mockito.any(ShiftPlan.class))).thenReturn(shiftPlan);
+        Mockito.when(shiftPlanService.createShiftPlan(shiftPlanMapper.mapFrom(Mockito.any(ShiftPlanDTO.class)))).thenReturn(shiftPlan);
+        Mockito.when(shiftPlanMapper.mapTo(Mockito.any(ShiftPlan.class))).thenReturn(new ShiftPlanDTO(shiftPlan.getId(), null, null, null, null));
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/shiftPlans")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -56,7 +80,10 @@ public class ShiftPlanControllerTest {
 
         Mockito.when(shiftPlanService.addShift(Mockito.eq(shiftPlanId), Mockito.any(Shift.class))).thenReturn(shift);
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/api/shiftPlans/{shiftPlanId}", shiftPlanId)
+        Mockito.when(shiftMapper.mapFrom(Mockito.any(ShiftDTO.class))).thenReturn(shift);
+        Mockito.when(shiftMapper.mapTo(Mockito.any(Shift.class))).thenReturn(new ShiftDTO(shift.getId(), null, null, null));
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/shiftPlans/{shiftPlanId}/addShift", shiftPlanId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"startDate\": \"2023-01-01T09:00\", \"endDate\": \"2023-01-01T17:00\"}")
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
@@ -69,14 +96,14 @@ public class ShiftPlanControllerTest {
     void addShiftShiftPlanDoesNotExist() throws Exception {
         Long shiftPlanId = 1L;
 
-        Mockito.when(shiftPlanService.addShift(Mockito.eq(shiftPlanId), Mockito.any(Shift.class)))
+        Mockito.when(shiftMapper.mapTo(shiftPlanService.addShift(Mockito.eq(shiftPlanId), Mockito.any(Shift.class))))
                 .thenThrow(new ShiftPlanDoesNotExistException(shiftPlanId));
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/api/shiftPlans/{shiftPlanId}", shiftPlanId)
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/shiftPlans/{shiftPlanId}/addShift", shiftPlanId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"startDate\": \"2023-01-01T09:00\", \"endDate\": \"2023-01-01T17:00\"}")
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(MockMvcResultMatchers.status().isNotFound());
+                .andExpect(MockMvcResultMatchers.status().isBadRequest());
     }
 
     @Test
@@ -87,7 +114,7 @@ public class ShiftPlanControllerTest {
 
         Mockito.doNothing().when(shiftPlanService).removeShift(shiftPlanId, shiftId);
 
-        mockMvc.perform(MockMvcRequestBuilders.delete("/api/shiftPlans/{shiftPlanId}/{shiftId}", shiftPlanId, shiftId)
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/shiftPlans/{shiftPlanId}/remove/{shiftId}", shiftPlanId, shiftId)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isOk());
     }
@@ -100,7 +127,7 @@ public class ShiftPlanControllerTest {
 
         Mockito.doThrow(new ShiftDoesNotExistException(shiftId)).when(shiftPlanService).removeShift(shiftPlanId, shiftId);
 
-        mockMvc.perform(MockMvcRequestBuilders.delete("/api/shiftPlans/{shiftPlanId}/{shiftId}", shiftPlanId, shiftId)
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/shiftPlans/{shiftPlanId}/remove/{shiftId}", shiftPlanId, shiftId)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isNotFound());
     }
@@ -112,7 +139,7 @@ public class ShiftPlanControllerTest {
 
         Mockito.when(shiftPlanService.validateShiftPlan(shiftPlanId)).thenReturn(true);
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/shiftPlans/{shiftPlanId}", shiftPlanId))
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/shiftPlans/{shiftPlanId}/validate", shiftPlanId))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().string("true"));
     }
@@ -125,7 +152,30 @@ public class ShiftPlanControllerTest {
         Mockito.when(shiftPlanService.validateShiftPlan(shiftPlanId))
                 .thenThrow(new ShiftPlanDoesNotExistException(shiftPlanId));
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/shiftPlans/{shiftPlanId}", shiftPlanId))
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/shiftPlans/{shiftPlanId}/validate", shiftPlanId))
                 .andExpect(MockMvcResultMatchers.status().isNotFound());
-    }*/
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void getAdminShiftPlanSuccess() throws Exception {
+        Long shiftId = 1L;
+        Userx admin = new Userx();
+        admin.setId(1L);
+        admin.setRoles(Set.of(UserxRole.ADMIN));
+
+        ShiftPlan plan = new ShiftPlan();
+        plan.setId(1L);
+
+        Shift shift = new Shift();
+        shift.setId(shiftId);
+        Mockito.when(userxService.getAuthenticatedUser()).thenReturn(admin);
+
+        Mockito.when(shiftPlanService.getAllShiftPlans()).thenReturn(List.of(plan));
+        Mockito.when(shiftPlanMapper.mapTo(Mockito.any(ShiftPlan.class))).thenReturn(new ShiftPlanDTO(plan.getId(), null, null, null, null));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/shiftPlans"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(shiftId));
+    }
 }

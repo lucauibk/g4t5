@@ -9,7 +9,8 @@ import Login from "./views/Login";
 import Logout from "./views/Logout";
 import Absence from "./views/Absence";
 import AdminDashboard from "./views/AdminDashboard";
-import Department from "./views/Departments"
+import Department from "./views/Departments";
+import CreateShiftplan from "./views/CreateShiftplan";
 
 /**
  * Define the routes of the application.
@@ -42,8 +43,12 @@ export const DepartmentRoute = {
     component: Department
 }
 
+export const CreatShiftplanRoute = {
+    url: '/createShiftplan',
+    component: CreateShiftplan
+}
+
 export const DashboardRoute = {
     url: '/dashboard',
     component: AdminDashboard
 }
-

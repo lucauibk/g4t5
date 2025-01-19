@@ -1,6 +1,7 @@
 package at.qe.skeleton.model;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -67,8 +68,9 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
 
   boolean enabled;
 
-  private Day occupied;
-  
+  @ElementCollection
+  private List<LocalDate> occupiedList = new ArrayList<>();
+
   public String getUsername() {
     return username;
   }
@@ -97,12 +99,12 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
     return lastName;
   }
 
-  public Day getOccupied() {
-    return occupied;
+  public void setOccupiedList(List<LocalDate> occupiedList) {
+    this.occupiedList = occupiedList;
   }
 
-  public void setOccupied(Day occupied) {
-    this.occupied = occupied;
+  public List<LocalDate> getOccupiedList() {
+    return occupiedList;
   }
 
   public void setLastName(String lastName) {
