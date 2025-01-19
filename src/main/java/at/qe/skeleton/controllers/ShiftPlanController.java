@@ -6,6 +6,7 @@ import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
 import at.qe.skeleton.exceptions.ShiftPlanDoesNotExistException;
 import at.qe.skeleton.mappers.ShiftMapper;
 import at.qe.skeleton.mappers.ShiftPlanMapper;
+import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.ShiftPlan;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.model.UserxRole;
@@ -13,6 +14,7 @@ import at.qe.skeleton.services.ShiftPlanService;
 import at.qe.skeleton.services.UserxService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
@@ -37,25 +39,25 @@ public class ShiftPlanController {
     }
 
     @PostMapping
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ShiftPlanDTO> createShiftPlan(@RequestBody ShiftPlanDTO shiftPlanDTO) {
         ShiftPlan createdShiftPlan = shiftPlanService.createShiftPlan(shiftPlanMapper.mapFrom(shiftPlanDTO));
         return ResponseEntity.ok(shiftPlanMapper.mapTo(createdShiftPlan));
     }
 
     @PostMapping("/{shiftPlanId}/addShift")
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ShiftDTO> addShift(@PathVariable Long shiftPlanId, @RequestBody ShiftDTO shift) {
         try {
             ShiftDTO createdShift = shiftMapper.mapTo(shiftPlanService.addShift(shiftPlanId, shiftMapper.mapFrom(shift)));
             return ResponseEntity.ok(createdShift);
         } catch (ShiftPlanDoesNotExistException e) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.badRequest().build();
         }
     }
 
     @DeleteMapping("/{shiftPlanId}/remove/{shiftId}")
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> removeShift(@PathVariable Long shiftPlanId, @PathVariable Long shiftId) {
         try {
             shiftPlanService.removeShift(shiftPlanId, shiftId);
@@ -66,7 +68,7 @@ public class ShiftPlanController {
     }
 
     @GetMapping
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Collection<ShiftPlanDTO>> getAllShiftPlans() {
         Userx admin = userxService.getAuthenticatedUser();
         if (!admin.getRoles().contains(UserxRole.ADMIN))
@@ -76,7 +78,7 @@ public class ShiftPlanController {
     }
 
     @GetMapping("/{shiftPlanId}/validate")
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Boolean> validateShiftPlan(@PathVariable Long shiftPlanId) {
         try {
             boolean isValid = shiftPlanService.validateShiftPlan(shiftPlanId);
@@ -86,4 +88,3 @@ public class ShiftPlanController {
         }
     }
 }
-
