@@ -57,14 +57,14 @@ public class ShiftController {
         }
     }
 
-    @GetMapping("/user{id}")
-    public ResponseEntity<ShiftDTO> getShiftByID(@PathVariable Long id) {
-        Optional<Shift> s = shiftService.loadShift(id);
+    @GetMapping("/{shiftId}")
+    public ResponseEntity<ShiftDTO> getShiftByID(@PathVariable Long shiftId) {
+        Optional<Shift> s = shiftService.loadShift(shiftId);
         return s.map(shift -> ResponseEntity.ok(shiftMapper.mapTo(shift))).orElseGet(() -> ResponseEntity.badRequest().build());
     }
 
-    @DeleteMapping("/remove/user{id}")
-    public ResponseEntity<ShiftDTO> removeEmployeeFromShift(@PathVariable Long shiftId, @PathVariable Long userId) {
+    @DeleteMapping("/remove/{userId}/from/{shiftId}")
+    public ResponseEntity<ShiftDTO> removeEmployeeFromShift(@PathVariable Long userId, @PathVariable Long shiftId) {
         try {
             ShiftDTO shift = shiftMapper.mapTo(shiftService.removeEmployeeFromShift(shiftId, userId));
             return ResponseEntity.ok(shift);
