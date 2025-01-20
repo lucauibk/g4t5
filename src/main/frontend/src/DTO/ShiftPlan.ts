@@ -2,7 +2,7 @@
  * Enum for ShiftPlanStatus
  */
 export enum ShiftPlanStatus {
-    DRAFT = 'DRAFT',
+    IN_DRAFT = 'IN_DRAFT',
     APPROVED = 'APPROVED',
     FINALIZED = 'FINALIZED'
 
