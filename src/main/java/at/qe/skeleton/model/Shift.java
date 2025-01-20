@@ -30,10 +30,7 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     @JsonIgnore
     private List<Userx> users = new ArrayList<>();
 
-    @CreationTimestamp
     private LocalDateTime startDate;
-
-    @CreationTimestamp
     private LocalDateTime endDate;
 
     @Override
