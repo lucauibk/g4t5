@@ -138,12 +138,12 @@ const CreateShiftPlan: React.FC = () => {
             <NavbarComponent/>
         <div className="grid grid-cols-3 gap-4 p-8 min-h-screen bg-gray-100">
             {/* Left Section: Previous Shift Plan */}
-            <div className="col-span-1 bg-white shadow-md rounded-lg p-4">
+            <div className="col-span-2 bg-white shadow-md rounded-lg p-4">
                 <h2 className="text-lg font-bold text-gray-800 mb-4">Vorherige Schichtpläne</h2>
 
                 {/* Controls to change week and department */}
                 <div className="mb-4">
-                    <label className="block text-gray-700 font-medium mb-2" htmlFor="startDate">
+                    <label className="block  text-gray-700 font-medium mb-2" htmlFor="startDate">
                         Startdatum der Woche
                     </label>
                     <input
@@ -155,8 +155,8 @@ const CreateShiftPlan: React.FC = () => {
                     />
                 </div>
 
-                <div className="mb-4">
-                    <label className="block text-gray-700 font-medium mb-2" htmlFor="departmentId">
+                <div className="mb-4 ">
+                    <label className="block  text-gray-700 font-medium mb-2" htmlFor="departmentId">
                         Abteilung
                     </label>
                     <select
@@ -177,7 +177,7 @@ const CreateShiftPlan: React.FC = () => {
             </div>
 
             {/* Right Section: Create and Add Shift */}
-            <div className="col-span-2 bg-white shadow-md rounded-lg p-4">
+            <div className="col-span-1 bg-white shadow-md rounded-lg p-4">
                 <h2 className="text-lg font-bold text-gray-800 mb-4">Schicht und Schichtplan erstellen</h2>
 
                 {/* Create Shift Plan */}

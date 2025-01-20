@@ -1,6 +1,7 @@
-import React from "react";
-import { Userx } from "../DTO/Userx";
+import React, { useState, useEffect } from "react";
+import { Userx, UserxRole } from "../DTO/Userx";
 import { Department } from "../DTO/Department";
+import axios from "axios";
 
 interface DepartmentListProps {
     departments: Department[];
@@ -13,21 +14,44 @@ const DepartmentList: React.FC<DepartmentListProps> = ({
                                                            managers,
                                                            employees,
                                                        }) => {
+    const [managerNames, setManagerNames] = useState<Record<number, string>>({});
+
+    useEffect(() => {
+        const fetchManagers = async () => {
+            const names: Record<number, string> = {};
+            for (const dept of departments) {
+                const managerName = await findManager(managers, dept.id);
+                names[dept.id!] = managerName;
+            }
+            setManagerNames(names);
+        };
+
+        fetchManagers();
+    }, [departments, managers]);
+
+    async function findManager(managers: Userx[], departmentId: number | undefined): Promise<string> {
+        for (const m of managers) {
+            const response = await axios.get(`/api/department/${m.id}`);
+            if (
+                response.data === departmentId && // Prüfen, ob die Antwort zur Abteilung passt
+                Array.isArray(m.roles) && // Sicherstellen, dass roles ein Array ist
+                m.roles.includes(UserxRole.MANAGER) // Prüfen, ob die Rolle MANAGER vorhanden ist
+            ) {
+                return m.lastName; // Manager gefunden
+            }
+        }
+        return "No Manager"; // Kein passender Manager gefunden
+    }
+
     return (
         <div className="department-list">
             <h2 className="department-list__header">Existing Departments</h2>
             <table className="department-list__table">
                 <thead className="department-list__thead">
                 <tr className="department-list__row">
-                    <th className="department-list__cell department-list__cell--header">
-                        Name
-                    </th>
-                    <th className="department-list__cell department-list__cell--header">
-                        Manager
-                    </th>
-                    <th className="department-list__cell department-list__cell--header">
-                        Employees
-                    </th>
+                    <th className="department-list__cell department-list__cell--header">Name</th>
+                    <th className="department-list__cell department-list__cell--header">Manager</th>
+                    <th className="department-list__cell department-list__cell--header">Employees</th>
                 </tr>
                 </thead>
                 <tbody className="department-list__tbody">
@@ -40,15 +64,14 @@ const DepartmentList: React.FC<DepartmentListProps> = ({
                             {dept.name}
                         </td>
                         <td className="department-list__cell department-list__cell--manager">
-                            {managers.find((m) => m.id === dept.managerId)?.fullName ||
-                                "No Manager"}
+                            {managerNames[dept.id!] || "Loading..."}
                         </td>
                         <td className="department-list__cell department-list__cell--employees">
                             {dept.employeeIds && dept.employeeIds.length > 0
                                 ? dept.employeeIds
                                     .map((eid) => {
                                         const employee = employees.find((e) => e.id === eid);
-                                        return employee ? employee.fullName : `Unknown (ID: ${eid})`;
+                                        return employee ? employee.lastName : `Unknown (ID: ${eid})`;
                                     })
                                     .join(", ")
                                 : "No employees assigned"}
