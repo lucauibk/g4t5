@@ -5,6 +5,7 @@ import java.util.List;
 
 public record ShiftDTO(
         Long id,
+        Long shiftPlanId,
         List<UserxDTO> users,
         LocalDateTime startDate,
         LocalDateTime endDate

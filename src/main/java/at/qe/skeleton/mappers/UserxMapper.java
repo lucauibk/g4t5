@@ -40,7 +40,7 @@ public class UserxMapper implements DTOMapper<Userx, UserxDTO>{
                 user.getPhone(), 
                 user.isEnabled(), 
                 user.getRoles(),
-                user.getOccupied()
+                user.getOccupiedList()
         );
         
         return dto;
@@ -58,8 +58,13 @@ public class UserxMapper implements DTOMapper<Userx, UserxDTO>{
             user = new Userx();
         }
         user.setId(userxDto.id());
-        user.setOccupied(userxDto.occupied());
+        user.setOccupiedList(userxDto.occupiedList());
+        user.setUsername(userxDto.username());
         user.setFirstName(userxDto.firstName());
+        user.setCreateDate(userxDto.createDate());
+        user.setUpdateDate(userxDto.updateDate());
+        user.setUpdateUser(userxDto.updatedBy() != null ? userxService.loadUser(userxDto.updatedBy()).orElse(null) : null);
+        user.setCreateUser(userxDto.createdBy() != null ? userxService.loadUser(userxDto.createdBy()).orElse(null) : null);
         user.setLastName(userxDto.lastName());
         user.setEmail(userxDto.email());
         user.setPhone(userxDto.phone());

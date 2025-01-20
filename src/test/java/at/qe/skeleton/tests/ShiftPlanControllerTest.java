@@ -28,7 +28,6 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 @WebMvcTest(ShiftPlanController.class)
@@ -82,7 +81,7 @@ public class ShiftPlanControllerTest {
         Mockito.when(shiftPlanService.addShift(Mockito.eq(shiftPlanId), Mockito.any(Shift.class))).thenReturn(shift);
 
         Mockito.when(shiftMapper.mapFrom(Mockito.any(ShiftDTO.class))).thenReturn(shift);
-        Mockito.when(shiftMapper.mapTo(Mockito.any(Shift.class))).thenReturn(new ShiftDTO(shift.getId(), null, null, null));
+        Mockito.when(shiftMapper.mapTo(Mockito.any(Shift.class))).thenReturn(new ShiftDTO(shift.getId(), 1L, null, null, null));
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/shiftPlans/{shiftPlanId}/addShift", shiftPlanId)
                         .contentType(MediaType.APPLICATION_JSON)

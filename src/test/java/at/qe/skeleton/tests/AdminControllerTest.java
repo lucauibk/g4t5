@@ -120,7 +120,7 @@ public class AdminControllerTest {
         String email = "new@example.com";
         boolean isEnabled = true;
         
-        UserxCreateDTO newUser = new UserxCreateDTO(username, password, firstName, lastName, email, "", true, null);
+        UserxCreateDTO newUser = new UserxCreateDTO(username, password, firstName, lastName, email, "", true, null, null);
         Userx user = new Userx();
         user.setId(id);
         user.setUsername(username);
