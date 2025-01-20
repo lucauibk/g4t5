@@ -23,18 +23,16 @@ const ShiftsonDay: React.FC<Props> = ({ date, onDropSuccess }) => {
             const shiftPlansResponse = await axios.get<ShiftPlan[]>("/api/shiftPlans");
             const shiftPlansData = shiftPlansResponse.data;
 
-            // Nur das ausgewählte Datum
+
             const targetDateOnly = new Date(date).toISOString().split("T")[0];
 
-            // Shifts auf dieses Datum filtern
-            // Falls shift.startDate ein vollständiges Datum ist (z.B. "2025-01-19T08:00:00"),
-            // nehmen wir die .split("T")[0], um nur YYYY-MM-DD zu vergleichen.
+
             const filteredShifts = shiftsData.filter((shift) => {
                 const shiftDate = new Date(shift.startDate).toISOString().split("T")[0];
                 return shiftDate === targetDateOnly;
             });
 
-            // Departments zuordnen (z.B. plan.id => "Department 3")
+
             const departmentMap = shiftPlansData.reduce<Record<number, string>>(
                 (acc, plan) => {
                     acc[plan.id!] = `Department ${plan.departmentId}`;
@@ -43,7 +41,7 @@ const ShiftsonDay: React.FC<Props> = ({ date, onDropSuccess }) => {
                 {}
             );
 
-            // Shifts nach Department gruppieren
+
             const groupedShifts: Record<string, Shift[]> = filteredShifts.reduce<Record<string, Shift[]>>(
                 (acc, shift) => {
                     const departmentName =
@@ -54,7 +52,7 @@ const ShiftsonDay: React.FC<Props> = ({ date, onDropSuccess }) => {
                     acc[departmentName].push(shift);
                     return acc;
                 },
-                {} // ← Startwert ist ein leeres Objekt, aber dank Generics weiß TS, dass es Record<string, Shift[]> ist
+                {}
             );
 
             setShiftsByDepartment(groupedShifts);
@@ -64,12 +62,12 @@ const ShiftsonDay: React.FC<Props> = ({ date, onDropSuccess }) => {
         }
     }, [date]);
 
-    // Beim ersten Rendern oder wenn sich das Datum ändert, Shifts laden
+
     useEffect(() => {
         loadShifts();
     }, [loadShifts]);
 
-    // Drop-Event
+
     const handleDrop = async (
         event: React.DragEvent<HTMLDivElement>,
         shiftId: number
@@ -91,11 +89,10 @@ const ShiftsonDay: React.FC<Props> = ({ date, onDropSuccess }) => {
                 },
             });
 
-            // 3) Lokal die Shifts neu laden (damit wir sehen, wer jetzt belegt ist)
+
             await loadShifts();
 
-            // 4) Den Parent (DateStatusDoughnutGraph) benachrichtigen,
-            //    damit der Graph & freie User neu geladen werden
+
             if (onDropSuccess) {
                 onDropSuccess();
             }
@@ -108,7 +105,7 @@ const ShiftsonDay: React.FC<Props> = ({ date, onDropSuccess }) => {
         }
     };
 
-    // DragOver erlauben
+
     const allowDrop = (event: React.DragEvent<HTMLDivElement>) => {
         event.preventDefault();
     };
