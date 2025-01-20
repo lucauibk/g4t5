@@ -95,7 +95,7 @@ public class UserxController {
         return users.stream().map(ResponseEntity::ok).toList();
     }
 
-    @GetMapping("/available/{id}/{startDate}/{endDate}")
+    @GetMapping("/available/{userId}/{startDate}/{endDate}")
     public ResponseEntity<Boolean> isEmployeeAvailable(@PathVariable Long userId, @PathVariable LocalDateTime startDate, @PathVariable LocalDateTime endDate) {
         try {
             boolean isValid = userService.isEmployeeAvailable(userId, startDate, endDate);

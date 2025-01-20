@@ -160,7 +160,7 @@ public class ShiftControllerTest {
         Mockito.when(shiftService.loadShift(shiftId)).thenReturn(Optional.of(shift));
         Mockito.when(shiftMapper.mapTo(Mockito.any(Shift.class))).thenReturn(new ShiftDTO(1L, 2L, null, null, null));
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/shift/user{id}", shiftId))
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/shift/{shiftId}", shiftId))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(shiftId));
     }
