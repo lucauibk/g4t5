@@ -43,6 +43,12 @@ public class DepartmentController {
         return ResponseEntity.ok(allDepartmentsMapped);
     }
 
+    @GetMapping("/{userId}")
+    public ResponseEntity<Long> getDepartmentIdByUserId(@PathVariable Long userId) {
+        Userx user = userxService.loadUser(userId).orElse(null);
+        return user == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(user.getDepartment().getId());
+    }
+
     @GetMapping("/current")
     public ResponseEntity<DepartmentDTO> getDepartmentByCurrentUser() {
         Userx currUser = userxService.getAuthenticatedUser();
