@@ -56,7 +56,7 @@ public class DepartmentController {
     }
 
     @GetMapping("/manager/{managerId}")
-    public ResponseEntity<List<Long>> getDepartmentIdsByManagerId(@PathVariable Long managerId) {
+    public ResponseEntity<List<DepartmentDTO>> getDepartmentIdsByManagerId(@PathVariable Long managerId) {
         if (managerId == null)
             return ResponseEntity.badRequest().build();
         Userx user = userxService.loadUser(managerId).orElse(null);
@@ -64,7 +64,7 @@ public class DepartmentController {
             return ResponseEntity.notFound().build();
         Collection<Department> deps = departmentService.getAllDepartments();
         Collection<Department> allDepartmentsManagedByManager = deps.stream().filter((dep) -> Objects.equals(dep.getManagerId(), user.getId())).toList();
-        return ResponseEntity.ok(allDepartmentsManagedByManager.stream().map(Department::getId).toList());
+        return ResponseEntity.ok(allDepartmentsManagedByManager.stream().map(departmentMapper::mapTo).toList());
     }
 
     @GetMapping("/current")
