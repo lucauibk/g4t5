@@ -33,6 +33,10 @@ public class ShiftPlanService {
         return shiftPlanRepository.findAll();
     }
 
+    public boolean hasShiftPlan(Long id) {
+        return shiftPlanRepository.existsById(id);
+    }
+
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public ShiftPlan getShiftPlanById(Long shiftPlanId) throws ShiftPlanDoesNotExistException {
         return shiftPlanRepository.findById(shiftPlanId)

@@ -72,7 +72,7 @@ public class UserxServiceTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"ADMIN"})
     public void testDeleteUser() {
-        /*Long deleteUserId = 2000L;
+        Long deleteUserId = 2000L;
         Optional<Userx> adminUser = userService.loadUser(1000L);
         Assertions.assertFalse(adminUser.isEmpty(), "Admin user could not be loaded from test data source");
         Optional<Userx> toBeDeletedUserOpt = userService.loadUser(deleteUserId);
@@ -87,7 +87,7 @@ public class UserxServiceTest {
 
         for (Userx remainingUser : userService.getAllUsers()) {
             Assertions.assertNotEquals(toBeDeletedUser.getUsername(), remainingUser.getUsername(), "Deleted User with id \"" + deleteUserId + "\" could still be loaded from test data source via UserService.getAllUsers");
-        }*/
+        }
     }
 
     @DirtiesContext
