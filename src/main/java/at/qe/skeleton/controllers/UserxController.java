@@ -115,6 +115,16 @@ public class UserxController {
         }
     }
 
+    @DeleteMapping("/occupied/{userId}")
+    public ResponseEntity<Boolean> removeOccupiedByUserId(@PathVariable Long userId, @RequestBody String occupiedDate) {
+        try {
+            boolean isOccupied = userService.removeOccupiedByUserId(userId, occupiedDate);
+            return ResponseEntity.ok(isOccupied);
+        } catch (UserDoesNotExistException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
     @GetMapping("/managers")
     public ResponseEntity<List<UserxDTO>> getManagers() {
         try {

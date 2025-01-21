@@ -134,6 +134,16 @@ public class UserxService {
         }).orElseThrow(() -> new UserDoesNotExistException(userId));
     }
 
+    public boolean removeOccupiedByUserId(Long userId, String occupiedDate) throws UserDoesNotExistException {
+        Optional<Userx> userOpt = userRepository.findById(userId);
+        return userOpt.map(user -> {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            user.getOccupiedList().remove(LocalDate.parse(occupiedDate, formatter));
+            userRepository.save(user);
+            return true;
+        }).orElseThrow(() -> new UserDoesNotExistException(userId));
+    }
+
     private boolean isUserAvailableForPeriod(Userx user, LocalDateTime startDateTime, LocalDateTime endDateTime) {
         for (Shift shift : user.getShifts()) {
             if (shift.getStartDate().isBefore(endDateTime) && shift.getEndDate().isAfter(startDateTime)) {
