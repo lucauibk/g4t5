@@ -43,7 +43,7 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @ManyToOne(optional = false)
   private Department department;
 
-  @OneToMany(cascade = CascadeType.ALL)
+  @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
   @JsonManagedReference
   private List<Absence> absences = new ArrayList<>();
 

@@ -1,5 +1,6 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.exceptions.DepartmentNotFoundException;
 import at.qe.skeleton.model.Department;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.DepartmentRepository;
@@ -35,8 +36,8 @@ public class DepartmentService {
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
-    public Collection<Userx> getUsersByDepartmentId(Long departmentId) {
+    public Collection<Userx> getUsersByDepartmentId(Long departmentId) throws DepartmentNotFoundException {
         Optional<Department> department = departmentRepository.findById(departmentId);
-        return department.map(Department::getEmployees).orElseThrow(() -> new IllegalArgumentException("Department not found"));
+        return department.map(Department::getEmployees).orElseThrow(() -> new DepartmentNotFoundException(departmentId));
     }
 }

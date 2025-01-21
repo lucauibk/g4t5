@@ -10,6 +10,7 @@ import at.qe.skeleton.mappers.UserxMapper;
 import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.services.ShiftService;
+import at.qe.skeleton.services.UserxService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,23 +28,22 @@ public class ShiftController {
     private final ShiftMapper shiftMapper;
     private final UserxMapper userxMapper;
     private final ShiftService shiftService;
+    private final UserxService userxService;
 
     @Autowired
-    public ShiftController(ShiftMapper shiftMapper, ShiftService shiftService, UserxMapper userxMapper) {
+    public ShiftController(ShiftMapper shiftMapper, ShiftService shiftService, UserxMapper userxMapper, UserxService userxService) {
         this.shiftMapper = shiftMapper;
         this.shiftService = shiftService;
         this.userxMapper = userxMapper;
+        this.userxService = userxService;
     }
-
-    /*
-    I do not know why ShiftControllerTest does not work when there is the "PreAuthorize" tag.
-    I already configured the config file (WebSecurityConfig) and authorized the admin for the api.
-     */
 
     @GetMapping
     public ResponseEntity<Collection<ShiftDTO>> getAllShifts() {
         Collection<Shift> allShifts = shiftService.getAllShifts();
         List<ShiftDTO> allShiftsMapped = allShifts.stream().map(shiftMapper::mapTo).toList();
+        if (allShiftsMapped.isEmpty())
+            return ResponseEntity.notFound().build();
         return ResponseEntity.ok(allShiftsMapped);
     }
 
@@ -59,7 +59,7 @@ public class ShiftController {
             ShiftDTO shift = shiftMapper.mapTo(shiftService.assignEmployeeToShift(shiftId, userId));
             return ResponseEntity.ok(shift);
         } catch (ShiftDoesNotExistException | UserDoesNotExistException | UserIsNotAvailableForShiftTimeException e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.notFound().build();
         }
     }
 
@@ -75,7 +75,7 @@ public class ShiftController {
             ShiftDTO shift = shiftMapper.mapTo(shiftService.removeEmployeeFromShift(shiftId, userId));
             return ResponseEntity.ok(shift);
         } catch (ShiftDoesNotExistException | UserDoesNotExistException e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.notFound().build();
         }
     }
 
@@ -85,7 +85,7 @@ public class ShiftController {
             ShiftDTO shift = shiftMapper.mapTo(shiftService.setEmployeesNeeded(shiftId, employeesNeeded));
             return ResponseEntity.ok(shift);
         } catch (ShiftDoesNotExistException e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.notFound().build();
         }
     }
 

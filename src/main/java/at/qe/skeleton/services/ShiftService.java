@@ -40,6 +40,10 @@ public class ShiftService {
         shiftRepository.delete(shift);
     }
 
+    public boolean hasShift(Long id) {
+        return shiftRepository.existsById(id);
+    }
+
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Optional<Shift> loadShift(Long id) {
         return shiftRepository.findById(id);

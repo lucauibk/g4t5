@@ -12,7 +12,6 @@ public class AbsenceService {
 
     private final AbsenceRepository absenceRepository;
 
-    // Konstruktorinjektion (empfohlen)
     public AbsenceService(AbsenceRepository absenceRepository) {
         this.absenceRepository = absenceRepository;
     }
@@ -53,5 +52,9 @@ public class AbsenceService {
      */
     public void deleteAbsence(Long id) {
         absenceRepository.deleteById(id);
+    }
+
+    public boolean hasAbsence(Long id) {
+        return absenceRepository.existsById(id);
     }
 }
