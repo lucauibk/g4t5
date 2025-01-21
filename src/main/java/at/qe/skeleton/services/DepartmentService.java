@@ -20,7 +20,7 @@ public class DepartmentService {
         this.departmentRepository = departmentRepository;
     }
 
-    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
+    @PreAuthorize("hasAuthority('MANAGER') or hasAuthority('ADMIN') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Collection<Department> getAllDepartments() {
         return departmentRepository.findAll();
     }

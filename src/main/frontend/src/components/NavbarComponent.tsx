@@ -65,7 +65,7 @@ const NavbarComponent: React.FC = () => {
 
     return (
         <div className="card">
-            <Menubar className=""  style={{backgroundColor:`#161A1D`}} model={getItems()} />
+            <Menubar className=""  style={{backgroundColor:`#0B090A` }} model={getItems()} />
         </div>
     );
 }

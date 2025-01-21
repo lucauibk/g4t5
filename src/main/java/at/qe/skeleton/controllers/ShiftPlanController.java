@@ -87,4 +87,5 @@ public class ShiftPlanController {
                 .toList();
         return ResponseEntity.ok(shiftPlans);
     }
+    //getshiftplan for users without permission 
 }

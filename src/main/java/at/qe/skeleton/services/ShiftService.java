@@ -54,7 +54,7 @@ public class ShiftService {
         return shiftRepository.findAll();
     }
 
-    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
+    @PreAuthorize("hasAuthority('MANAGER') or hasAuthority('ADMIN') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Shift assignEmployeeToShift(Long shiftId, Long userId) throws ShiftDoesNotExistException, UserDoesNotExistException, UserIsNotAvailableForShiftTimeException {
         Optional<Shift> shiftOpt = loadShift(shiftId);
         Optional<Userx> userOpt = userxService.loadUser(userId);

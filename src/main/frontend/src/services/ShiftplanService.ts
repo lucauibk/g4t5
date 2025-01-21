@@ -19,7 +19,7 @@ export const useShiftPlanData = (departmentId: number, startDate: string) => {
                 setLoading(true);
 
                 const [shiftPlansData, usersData, absencesData] = await Promise.all([
-                    ShiftplanCRUD.getShiftPlans(departmentId),
+                    ShiftplanCRUD.fetchShiftsForDepartment(departmentId),
                     DepartmentCRUD.getDepartmentUsers(departmentId),
                     AbsenceCRUD.getAbsences(),
                 ]);
