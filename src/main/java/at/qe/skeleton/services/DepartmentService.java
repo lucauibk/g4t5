@@ -35,6 +35,14 @@ public class DepartmentService {
         return departmentRepository.save(department);
     }
 
+    public boolean hasDepartment(Long id) {
+        return departmentRepository.existsById(id);
+    }
+
+    public void deleteDepartment(Long id) {
+        departmentRepository.deleteById(id);
+    }
+
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Collection<Userx> getUsersByDepartmentId(Long departmentId) throws DepartmentNotFoundException {
         Optional<Department> department = departmentRepository.findById(departmentId);
