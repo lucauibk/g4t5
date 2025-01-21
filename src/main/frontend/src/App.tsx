@@ -13,11 +13,12 @@ import {
     LoginsRoute,
     LogoutsRoute,
     ManageUsersRoute,
-    CreatShiftplanRoute
+    CreatShiftplanRoute, ManagerCalenderRoute
 } from "./routes";
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
 import {UserxRole} from "./DTO/Userx";
+import ManagerCalender from "./views/ManagerCalender";
 
 const App: React.FC = () => {
     return (
@@ -39,6 +40,7 @@ const App: React.FC = () => {
                             <Route path={DashboardRoute.url} Component={DashboardRoute.component}/>
                             <Route path={DepartmentRoute.url} Component={DepartmentRoute.component}/>
                             <Route path={CreatShiftplanRoute.url} Component={CreatShiftplanRoute.component}/>
+                            <Route path={ManagerCalenderRoute.url} Component={ManagerCalenderRoute.component}/>
                         </Route>
                         {/* end of protected routes */}
                         <Route path={LogoutsRoute.url} Component={LogoutsRoute.component}/>

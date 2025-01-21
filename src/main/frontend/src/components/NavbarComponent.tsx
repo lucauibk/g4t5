@@ -4,9 +4,18 @@
  */
 import React from 'react';
 import {Menubar} from "primereact/menubar";
-import {AbsenceRoute, DashboardRoute, HomePageRoute, ManageUsersRoute, DepartmentRoute, CreatShiftplanRoute} from "../routes";
+import {
+    AbsenceRoute,
+    DashboardRoute,
+    HomePageRoute,
+    ManageUsersRoute,
+    DepartmentRoute,
+    CreatShiftplanRoute,
+    ManagerCalenderRoute
+} from "../routes";
 import {useUser} from "../Contexts/AuthenticatedUserContext";
 import {UserxRole} from "../DTO/Userx";
+import ManagerCalender from "../views/ManagerCalender";
 //import { colors  from '../theme/Colors";
 
 
@@ -26,7 +35,8 @@ const NavbarComponent: React.FC = () => {
             {label: 'Absence', icon: 'pi pi-star', url: AbsenceRoute.url},
             {label: 'Department', icon: 'pi pi-star', url: DepartmentRoute.url},
             {label: 'Dashboard', icon: 'pi pi-star', url: DashboardRoute.url},
-            {label: 'Shiftplan', icon: 'pi pi-star', url: CreatShiftplanRoute.url}
+            {label: 'Shiftplan', icon: 'pi pi-star', url: CreatShiftplanRoute.url},
+            {label: 'ManagerCal', icon: 'pi pi-star', url: ManagerCalenderRoute.url}
         ]
     }, {
         label: "Logout", icon: "pi pi-sign-out", url: "/logout"

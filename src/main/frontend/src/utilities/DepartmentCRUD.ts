@@ -11,4 +11,9 @@ export const fetchDepartments = async (): Promise<{ id: number; name: string }[]
     return response.data;
 };
 
-export default { getDepartmentUsers, fetchDepartments };
+export const fetchDepartmentsForManager = async (id:number) => {
+    const response = await axios.get(`/api/department/manager/${id}`);
+    return response.data;
+}
+
+export default { getDepartmentUsers, fetchDepartments,fetchDepartmentsForManager };
