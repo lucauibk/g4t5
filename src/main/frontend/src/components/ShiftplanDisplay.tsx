@@ -25,7 +25,7 @@ const ShiftPlanDisplay: React.FC<ShiftPlanDisplayProps> = ({ shiftPlan, shifts }
                             <strong>Shift ID:</strong> {shift.id} |
                             <strong> Start:</strong> {new Date(shift.startDate).toLocaleString()} |
                             <strong> End:</strong> {new Date(shift.endDate).toLocaleString()} |
-                            <strong> Employees:</strong> {shift.userIds.join(', ')}
+                            <strong> Employees:</strong> {shift.users.join(', ')}
                         </li>
                     ))}
                 </ul>

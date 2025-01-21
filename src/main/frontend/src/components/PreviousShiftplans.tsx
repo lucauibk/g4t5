@@ -1,35 +1,6 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
-
-type Shift = {
-    id: number;
-    startDate: string;
-    endDate: string;
-    users: User[];
-};
-
-type ShiftPlan = {
-    id: number;
-    weekStartDate: string;
-    shifts: Shift[];
-    status: string[];
-};
-
-type User = {
-    id: number;
-    firstName: string;
-    lastName: string;
-    username: string;
-    departmentId: number;
-};
-
-type Absence = {
-    id: number;
-    userId: number;
-    startDateTime: string;
-    endDateTime: string;
-    recurring: boolean;
-};
+import React from "react";
+import {useShiftPlanData} from "../services/ShiftplanService";
+ // Dein Hook für Datenzugriff
 
 interface ShiftPlanViewProps {
     startDate: string; // Startdatum der Woche
@@ -37,37 +8,9 @@ interface ShiftPlanViewProps {
 }
 
 const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({ startDate, departmentId }) => {
-    const [shiftPlans, setShiftPlans] = useState<ShiftPlan[]>([]);
-    const [allUsers, setAllUsers] = useState<User[]>([]); // Alle Mitarbeiter des Departments
-    const [absences, setAbsences] = useState<Absence[]>([]); // Abwesenheiten
-    const [loading, setLoading] = useState(true);
+    const { shiftPlans, users, absences, loading } = useShiftPlanData(departmentId, startDate);
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                setLoading(true);
-
-                // Schichtpläne abrufen
-                const shiftPlanResponse = await axios.get<ShiftPlan[]>(`/api/shiftPlans/department/${departmentId}`);
-                setShiftPlans(shiftPlanResponse.data);
-
-                // Alle Mitarbeiter des Departments abrufen
-                const userResponse = await axios.get<User[]>(`/api/department/${departmentId}/users`);
-                setAllUsers(userResponse.data);
-
-                // Abwesenheiten abrufen
-                const absenceResponse = await axios.get<Absence[]>("/api/absences");
-                setAbsences(absenceResponse.data);
-            } catch (error) {
-                console.error("Error fetching data:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchData();
-    }, [departmentId]);
-
+    // Funktion zur Anzeige der Wochentage
     const getDayNames = (startDate: string): string[] => {
         const days = [];
         const start = new Date(startDate);
@@ -79,6 +22,7 @@ const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({ startDate, departmentId 
         return days;
     };
 
+    // Funktion zur Darstellung der Tabelle
     const renderGrid = () => {
         const selectedPlan = shiftPlans.find((plan) => plan.weekStartDate === startDate);
 
@@ -94,14 +38,12 @@ const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({ startDate, departmentId 
                 <tr className="bg-gray-100">
                     <th className="border border-gray-300 px-4 py-2">Mitarbeiter</th>
                     {dayNames.map((day, index) => (
-                        <th key={index} className="border border-gray-300 px-4 py-2">
-                            {day}
-                        </th>
+                        <th key={index} className="border border-gray-300 px-4 py-2">{day}</th>
                     ))}
                 </tr>
                 </thead>
                 <tbody>
-                {allUsers.map((user) => (
+                {users.map((user) => (
                     <tr key={user.id}>
                         <td className="border border-gray-300 px-4 py-2">
                             {user.firstName} {user.lastName}
@@ -115,7 +57,7 @@ const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({ startDate, departmentId 
                                 return (
                                     shiftStart.getDate() === dayStart.getDate() &&
                                     shiftStart.getMonth() === dayStart.getMonth() &&
-                                    shift.users.some((u) => u.id === user.id)
+                                    shift.users.some((user) => user.id === user.id)
                                 );
                             });
 
@@ -135,10 +77,7 @@ const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({ startDate, departmentId 
                                         <span className="text-red-500 font-bold">Urlaub</span>
                                     ) : shiftsForDay.length > 0 ? (
                                         shiftsForDay.map((shift) => (
-                                            <div
-                                                key={shift.id}
-                                                className="bg-blue-200 text-blue-900 p-1 rounded mb-1"
-                                            >
+                                            <div key={shift.id} className="bg-blue-200 text-blue-900 p-1 rounded mb-1">
                                                 {new Date(shift.startDate).toLocaleTimeString([], {
                                                     hour: "2-digit",
                                                     minute: "2-digit",

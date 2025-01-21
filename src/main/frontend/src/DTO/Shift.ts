@@ -1,10 +1,13 @@
+import {UserDTO} from "./Userx";
+
+
 /**
- * Interface for the Shift DTO
+ * Interface for Shift DTO from Backend and Frontend
  */
 export interface ShiftDTO {
     id?: number;
     shiftPlanId: number;
-    userIds: number[];
+    users: UserDTO[]; // Vollständige Benutzerobjekte
     startDate: string;
     endDate: string;
 }
@@ -15,31 +18,27 @@ export interface ShiftDTO {
 export class Shift implements ShiftDTO {
     id?: number;
     shiftPlanId: number;
-    userIds: number[] = [];
+    users: UserDTO[];
     startDate: string;
     endDate: string;
 
-    /**
-     * Constructor for the Shift class
-     * @param data :ShiftDTO object
-     */
     constructor(data: ShiftDTO) {
         this.id = data.id;
         this.shiftPlanId = data.shiftPlanId;
-        this.userIds = data.userIds ?? [];
+        this.users = data.users || [];
         this.startDate = data.startDate;
         this.endDate = data.endDate;
     }
 
     /**
      * Serialize the Shift instance to JSON
-     * @returns JSON object for API interaction
+     * @returns ShiftDTO object
      */
     toJSON(): ShiftDTO {
         return {
             id: this.id,
             shiftPlanId: this.shiftPlanId,
-            userIds: this.userIds,
+            users: [...this.users], // Vollständige Benutzerobjekte beibehalten
             startDate: this.startDate,
             endDate: this.endDate,
         };
@@ -53,27 +52,9 @@ export class Shift implements ShiftDTO {
         return new Shift({
             id: undefined,
             shiftPlanId: 0,
-            userIds: [],
+            users: [],
             startDate: new Date().toISOString(),
             endDate: new Date().toISOString(),
-        });
-    }
-
-    /**
-     * Create a Shift instance from a JSON object
-     * @param json :Any valid JSON object
-     * @returns Shift instance
-     */
-    static fromJSON(json: any): Shift {
-        if (!json || typeof json !== 'object') {
-            throw new Error('Invalid JSON for Shift');
-        }
-        return new Shift({
-            id: json.id,
-            shiftPlanId: json.shiftPlanId,
-            userIds: json.userIds ?? [],
-            startDate: json.startDate,
-            endDate: json.endDate,
         });
     }
 }
