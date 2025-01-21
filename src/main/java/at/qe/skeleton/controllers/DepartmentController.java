@@ -60,10 +60,10 @@ public class DepartmentController {
         if (managerId == null)
             return ResponseEntity.badRequest().build();
         Userx user = userxService.loadUser(managerId).orElse(null);
-        if (user == null || user.getRoles().contains(UserxRole.MANAGER))
+        if (user == null || !user.getRoles().contains(UserxRole.MANAGER))
             return ResponseEntity.notFound().build();
         Collection<Department> deps = departmentService.getAllDepartments();
-        Collection<Department> allDepartmentsManagedByManager = deps.stream().filter((dep) -> dep.getEmployees().stream().anyMatch((emp) -> Objects.equals(emp.getId(), managerId))).toList();
+        Collection<Department> allDepartmentsManagedByManager = deps.stream().filter((dep) -> Objects.equals(dep.getManagerId(), user.getId())).toList();
         return ResponseEntity.ok(allDepartmentsManagedByManager.stream().map(Department::getId).toList());
     }
 

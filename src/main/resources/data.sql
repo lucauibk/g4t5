@@ -2,7 +2,7 @@
 -- If not, insert a department for testing
 
 -- Insert a test department into the DEPARTMENT table
-INSERT INTO DEPARTMENT ( NAME) VALUES ('HR'),('IT'),('Buchhaltung'); -- Adjust according to your department setup
+INSERT INTO DEPARTMENT (MANAGER_ID, NAME) VALUES (2, 'HR'),(2, 'IT'),(2, 'Buchhaltung'); -- Adjust according to your department setup
 
 -- Drop the not null constraint (you can use ALTER TABLE depending on your database)
 ALTER TABLE USERX ALTER COLUMN CREATE_USER_ID DROP NOT NULL;
