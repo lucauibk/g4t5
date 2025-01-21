@@ -105,6 +105,18 @@ const AbsenceComponent: React.FC = () => {
         }
     };
 
+    const handleDelete = async (id: number) => {
+        try {
+            const endpoint = `/api/absences/${id}`;
+            await axios.delete(endpoint);
+            setAbsences((prev) => prev.filter((absence) => absence.id !== id));
+            setError(null);
+        } catch(error){
+            setError("Fehler beim Löschen der Abwesenheit.");
+            console.error("Error deleting absence:", error);
+        }
+    }
+
 
 
     return (
@@ -164,6 +176,12 @@ const AbsenceComponent: React.FC = () => {
                                 {isAdmin && absence.userId && (
                                     <span> (Mitarbeiter ID: {absence.userId})</span>
                                 )}
+                                <button
+                                    className="delete-button"
+                                    onClick={() => handleDelete(absence.id as number)}
+                                >
+                                    Löschen
+                                </button>
                             </li>
                         ))
                     ) : (
