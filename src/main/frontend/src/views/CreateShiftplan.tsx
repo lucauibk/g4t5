@@ -53,14 +53,14 @@ const CreateShiftPlan: React.FC = () => {
         <div>
             <NavbarComponent />
             <div className="grid grid-cols-3 gap-4 p-8">
-                <div className="col-span-1 bg-white shadow-md rounded-lg p-4">
+                <div className="col-span-2 bg-white shadow-md rounded-lg p-4">
                     <h2 className="text-lg font-bold">Vorherige Schichtpläne</h2>
                     {selectedDepartment !== null && (
                         <PreviousShiftplans startDate={startDate} departmentId={selectedDepartment} />
                     )}
                 </div>
                 {/* Rechte Seite: Schichtplan erstellen */}
-                <div className="col-span-2 bg-white shadow-md rounded-lg p-4">
+                <div className="col-span-1 bg-white shadow-md rounded-lg p-4">
                     <h2 className="text-lg font-bold">Schichtplan erstellen</h2>
                     <label>Startdatum:</label>
                     <input

@@ -25,7 +25,7 @@ const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({ startDate, departmentId 
     // Funktion zur Darstellung der Tabelle
     const renderGrid = () => {
         const selectedPlan = shiftPlans.find((plan) => plan.weekStartDate === startDate);
-
+        console.log(selectedPlan)
         if (!selectedPlan) {
             return <p className="text-gray-500">Keine Schichtpläne für die gewählte Woche.</p>;
         }
@@ -57,24 +57,31 @@ const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({ startDate, departmentId 
                                 return (
                                     shiftStart.getDate() === dayStart.getDate() &&
                                     shiftStart.getMonth() === dayStart.getMonth() &&
-                                    shift.users.some((user) => user.id === user.id)
+                                    shift.users.some((u) => u.id === user.id)
                                 );
                             });
 
                             const absenceForDay = absences.find((absence) => {
                                 const absenceStart = new Date(absence.startDateTime);
                                 const absenceEnd = new Date(absence.endDateTime);
+                                const absenceStartDate = absenceStart.toISOString().split("T")[0];
+                                const absenceEndDate = absenceEnd.toISOString().split("T")[0];
+                                const currentDay = dayStart.toISOString().split("T")[0];
+
                                 return (
                                     absence.userId === user.id &&
-                                    absenceStart <= dayStart &&
-                                    absenceEnd >= dayStart
+                                    currentDay >= absenceStartDate &&
+                                    currentDay <= absenceEndDate
                                 );
+
                             });
 
                             return (
                                 <td key={dayIndex} className="border border-gray-300 px-4 py-2">
                                     {absenceForDay ? (
-                                        <span className="text-red-500 font-bold">Urlaub</span>
+                                        <div className="bg-red-200 text-red-900 p-1 rounded mb-1">
+                                            <span className="font-bold">Abwesend</span>
+                                        </div>
                                     ) : shiftsForDay.length > 0 ? (
                                         shiftsForDay.map((shift) => (
                                             <div key={shift.id} className="bg-blue-200 text-blue-900 p-1 rounded mb-1">
@@ -97,6 +104,7 @@ const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({ startDate, departmentId 
                         })}
                     </tr>
                 ))}
+
                 </tbody>
             </table>
         );
