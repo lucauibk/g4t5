@@ -57,14 +57,16 @@ public class ShiftPlanService {
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
-    public void removeShift(Long shiftPlanId, Long shiftId) throws ShiftDoesNotExistException, ShiftPlanDoesNotExistException {
+    public ShiftPlan removeShift(Long shiftPlanId, Long shiftId) throws ShiftDoesNotExistException, ShiftPlanDoesNotExistException {
         ShiftPlan shiftPlan = shiftPlanRepository.findById(shiftPlanId)
                 .orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));
         Shift shift = shiftService.loadShift(shiftId)
                 .orElseThrow(() -> new ShiftDoesNotExistException(shiftId));
         shiftPlan.getShifts().remove(shift);
+        shiftPlan =  shiftPlanRepository.save(shiftPlan);
+        shift.setShiftPlan(null);
         shiftService.deleteShift(shift);
-        shiftPlanRepository.save(shiftPlan);
+        return shiftPlan;
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")

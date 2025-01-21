@@ -12,8 +12,10 @@ import at.qe.skeleton.model.ShiftPlan;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.model.UserxRole;
 import at.qe.skeleton.services.ShiftPlanService;
+import at.qe.skeleton.services.ShiftService;
 import at.qe.skeleton.services.UserxService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,11 +25,13 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 @WebMvcTest(ShiftPlanController.class)
@@ -52,6 +56,10 @@ public class ShiftPlanControllerTest {
     @MockBean
     @Autowired
     private ShiftMapper shiftMapper;
+
+    @MockBean
+    @Autowired
+    private ShiftService shiftService;
 
     @Test
     @WithMockUser(username = "admin", roles = {"ADMIN"})
@@ -112,11 +120,18 @@ public class ShiftPlanControllerTest {
         Long shiftPlanId = 1L;
         Long shiftId = 2L;
 
-        Mockito.doNothing().when(shiftPlanService).removeShift(shiftPlanId, shiftId);
+        ShiftPlan mockedShiftPlan = new ShiftPlan();
+        mockedShiftPlan.setId(shiftPlanId);
+
+        Mockito.when(shiftPlanService.getShiftPlanById(shiftPlanId)).thenReturn(mockedShiftPlan);
+        Mockito.when(shiftPlanService.removeShift(shiftPlanId, shiftId)).thenReturn(mockedShiftPlan);
 
         mockMvc.perform(MockMvcRequestBuilders.delete("/api/shiftPlans/{shiftPlanId}/remove/{shiftId}", shiftPlanId, shiftId)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isOk());
+
+        Assertions.assertTrue(shiftPlanService.getShiftPlanById(shiftPlanId).getShifts().stream().noneMatch(shift -> Objects.equals(shift.getId(), shiftId)), "Shift should be removed from the shift plan");
+        Assertions.assertFalse(shiftService.hasShift(shiftId), "Shift should not still exist");
     }
 
     @Test

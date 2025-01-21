@@ -54,10 +54,10 @@ public class ShiftPlanController {
     }
 
     @DeleteMapping("/{shiftPlanId}/remove/{shiftId}")
-    public ResponseEntity<Void> removeShift(@PathVariable Long shiftPlanId, @PathVariable Long shiftId) {
+    public ResponseEntity<ShiftPlanDTO> removeShift(@PathVariable Long shiftPlanId, @PathVariable Long shiftId) {
         try {
-            shiftPlanService.removeShift(shiftPlanId, shiftId);
-            return ResponseEntity.ok().build();
+            var s = shiftPlanService.removeShift(shiftPlanId, shiftId);
+            return ResponseEntity.ok().body(shiftPlanMapper.mapTo(s));
         } catch (ShiftDoesNotExistException | ShiftPlanDoesNotExistException e) {
             return ResponseEntity.notFound().build();
         }

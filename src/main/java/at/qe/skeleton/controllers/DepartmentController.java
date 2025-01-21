@@ -8,6 +8,7 @@ import at.qe.skeleton.mappers.UserxCreateMapper;
 import at.qe.skeleton.mappers.UserxMapper;
 import at.qe.skeleton.model.Department;
 import at.qe.skeleton.model.Userx;
+import at.qe.skeleton.model.UserxRole;
 import at.qe.skeleton.services.DepartmentService;
 import at.qe.skeleton.services.UserxService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/api/department")
@@ -51,6 +53,18 @@ public class DepartmentController {
             return ResponseEntity.badRequest().build();
         Userx user = userxService.loadUser(userId).orElse(null);
         return user == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(user.getDepartment().getId());
+    }
+
+    @GetMapping("/manager/{managerId}")
+    public ResponseEntity<List<Long>> getDepartmentIdsByManagerId(@PathVariable Long managerId) {
+        if (managerId == null)
+            return ResponseEntity.badRequest().build();
+        Userx user = userxService.loadUser(managerId).orElse(null);
+        if (user == null || user.getRoles().contains(UserxRole.MANAGER))
+            return ResponseEntity.notFound().build();
+        Collection<Department> deps = departmentService.getAllDepartments();
+        Collection<Department> allDepartmentsManagedByManager = deps.stream().filter((dep) -> dep.getEmployees().stream().anyMatch((emp) -> Objects.equals(emp.getId(), managerId))).toList();
+        return ResponseEntity.ok(allDepartmentsManagedByManager.stream().map(Department::getId).toList());
     }
 
     @GetMapping("/current")
