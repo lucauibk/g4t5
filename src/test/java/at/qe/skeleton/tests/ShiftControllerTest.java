@@ -142,7 +142,7 @@ public class ShiftControllerTest {
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/shift/{shiftId}/assign/{userId}", shiftId, userId)
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(MockMvcResultMatchers.status().isBadRequest());
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
     }
 
     @Test
@@ -160,7 +160,7 @@ public class ShiftControllerTest {
         Mockito.when(shiftService.loadShift(shiftId)).thenReturn(Optional.of(shift));
         Mockito.when(shiftMapper.mapTo(Mockito.any(Shift.class))).thenReturn(new ShiftDTO(1L, 2L, null, null, null));
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/shift/user{id}", shiftId))
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/shift/{shiftId}", shiftId))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(shiftId));
     }

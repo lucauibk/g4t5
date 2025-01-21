@@ -11,4 +11,5 @@ import java.util.List;
 public interface ShiftPlanRepository extends AbstractRepository<ShiftPlan, Long>{
     List<ShiftPlan> findByDepartmentId(Long departmentId);
 
+    boolean existsById(Long id);
 }

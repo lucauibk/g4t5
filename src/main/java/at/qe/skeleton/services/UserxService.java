@@ -50,6 +50,10 @@ public class UserxService {
         return userRepository.findAll();
     }
 
+    public boolean hasUser(Long id) {
+        return userRepository.existsById(id);
+    }
+
     /**
      * Loads a single user identified by its id.
      *
@@ -92,7 +96,7 @@ public class UserxService {
     public void deleteUser(Userx user) {
         // :TODO: write some audit log stating who and when this user was permanently deleted.
         Optional<Userx> userOpt = userRepository.findById(user.getId());
-        userOpt.ifPresent(userx -> userRepository.delete(userx));
+        userOpt.ifPresent(userRepository::delete);
     }
 
     /**
@@ -116,11 +120,7 @@ public class UserxService {
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER')")
     public boolean isEmployeeAvailable(Long userId, LocalDateTime startDateTime, LocalDateTime endDateTime) throws UserDoesNotExistException {
         Optional<Userx> userOpt = userRepository.findById(userId);
-        if(userOpt.isPresent()) {
-            return userOpt.map(user -> isUserAvailableForPeriod(user, startDateTime, endDateTime)).orElse(false);
-        }else{
-            throw new UserDoesNotExistException(userId);
-        }
+        return userOpt.map(user -> isUserAvailableForPeriod(user, startDateTime, endDateTime)).orElseThrow(() -> new UserDoesNotExistException(userId));
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER')")

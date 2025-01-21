@@ -103,7 +103,7 @@ public class ShiftPlanControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"startDate\": \"2023-01-01T09:00\", \"endDate\": \"2023-01-01T17:00\"}")
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(MockMvcResultMatchers.status().isBadRequest());
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
     }
 
     @Test

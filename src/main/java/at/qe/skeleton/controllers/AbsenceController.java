@@ -4,6 +4,7 @@ import at.qe.skeleton.dtos.AbsenceDTO;
 import at.qe.skeleton.mappers.AbsenceMapper;
 import at.qe.skeleton.model.Absence;
 import at.qe.skeleton.services.AbsenceService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +19,7 @@ public class AbsenceController {
     private final AbsenceService absenceService;
     private final AbsenceMapper absenceMapper;
 
+    @Autowired
     public AbsenceController(AbsenceService absenceService, AbsenceMapper absenceMapper) {
         this.absenceService = absenceService;
         this.absenceMapper = absenceMapper;
@@ -27,13 +29,7 @@ public class AbsenceController {
     public List<AbsenceDTO> getAbsences() {
         List<Absence> absences = absenceService.getAllAbsences();
         return absences.stream()
-                .map(absence -> new AbsenceDTO(
-                        absence.getId(),
-                        absence.getUser() != null ? absence.getUser().getId() : null, // Only include user_id
-                        absence.getStartDateTime(),
-                        absence.getEndDateTime(),
-                        absence.isRecurring()
-                ))
+                .map(absenceMapper::mapTo)
                 .collect(Collectors.toList());
     }
 
@@ -53,6 +49,8 @@ public class AbsenceController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAbsence(@PathVariable Long id) {
+        if (!absenceService.hasAbsence(id))
+            return ResponseEntity.notFound().build();
         absenceService.deleteAbsence(id);
         return ResponseEntity.noContent().build();
     }

@@ -40,12 +40,24 @@ public class DepartmentController {
     public ResponseEntity<Collection<DepartmentDTO>> getAllDepartments() {
         Collection<Department> allDepartments = departmentService.getAllDepartments();
         List<DepartmentDTO> allDepartmentsMapped = allDepartments.stream().map(departmentMapper::mapTo).toList();
+        if (allDepartmentsMapped.isEmpty())
+            return ResponseEntity.notFound().build();
         return ResponseEntity.ok(allDepartmentsMapped);
+    }
+
+    @GetMapping("/{userId}")
+    public ResponseEntity<Long> getDepartmentIdByUserId(@PathVariable Long userId) {
+        if (userId == null)
+            return ResponseEntity.badRequest().build();
+        Userx user = userxService.loadUser(userId).orElse(null);
+        return user == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(user.getDepartment().getId());
     }
 
     @GetMapping("/current")
     public ResponseEntity<DepartmentDTO> getDepartmentByCurrentUser() {
         Userx currUser = userxService.getAuthenticatedUser();
+        if (currUser == null)
+            return ResponseEntity.internalServerError().build();
         Department department = departmentService.getDepartmentById(currUser.getDepartment().getId()).orElse(null);
         return department == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(departmentMapper.mapTo(department));
     }
@@ -58,9 +70,13 @@ public class DepartmentController {
 
     @GetMapping("/{departmentId}/users")
     public ResponseEntity<Collection<UserxDTO>> getUsersByDepartment(@PathVariable Long departmentId) {
-        Collection<UserxDTO> users = departmentService.getUsersByDepartmentId(departmentId).stream()
-                .map(userxMapper::mapTo)
-                .toList();
-        return ResponseEntity.ok(users);
+        try {
+            Collection<UserxDTO> users = departmentService.getUsersByDepartmentId(departmentId).stream()
+                    .map(userxMapper::mapTo)
+                    .toList();
+            return ResponseEntity.ok(users);
+        } catch (DepartmentNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }
