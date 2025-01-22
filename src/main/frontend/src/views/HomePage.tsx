@@ -16,7 +16,6 @@ const Homepage: React.FC = () => {
             <FooterComponent />
 
 
-
         </div>
     );
 };

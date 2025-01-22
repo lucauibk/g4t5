@@ -1,7 +1,11 @@
 package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.AbsenceDTO;
+import at.qe.skeleton.dtos.ShiftDTO;
 import at.qe.skeleton.dtos.UserxDTO;
+import at.qe.skeleton.exceptions.RoleDoesNotExistException;
+import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
+import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.mappers.AbsenceMapper;
 import at.qe.skeleton.mappers.UserxMapper;
 import at.qe.skeleton.model.Absence;
@@ -13,9 +17,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -43,13 +49,11 @@ public class UserxController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('ADMIN')")
     public Collection<UserxDTO> getAllUsers() {
         return userService.getAllUsers().stream().map(userMapper::mapTo).toList();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<UserxDTO> getUserById(@PathVariable Long id) {
         Optional<Userx> user = userService.loadUser(id);
         return user.map(userMapper::mapTo).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
@@ -83,5 +87,61 @@ public class UserxController {
             return ResponseEntity.status(401).body("User not authenticated");
         }
         return ResponseEntity.ok("User is authenticated: " + userDetails.getUsername());
+    }
+
+    @GetMapping("/available/{startDate}/{endDate}")
+    public ResponseEntity<List<UserxDTO>> getAvailableEmployees(@PathVariable LocalDateTime startDate, @PathVariable LocalDateTime endDate) {
+        List<UserxDTO> users = userService.getAvailableEmployees(startDate, endDate).stream().map(userMapper::mapTo).toList();
+        return ResponseEntity.ok(users);
+    }
+
+    @GetMapping("/available/{userId}/{startDate}/{endDate}")
+    public ResponseEntity<Boolean> isEmployeeAvailable(@PathVariable Long userId, @PathVariable LocalDateTime startDate, @PathVariable LocalDateTime endDate) {
+        try {
+            boolean isValid = userService.isEmployeeAvailable(userId, startDate, endDate);
+            return ResponseEntity.ok(isValid);
+        } catch (UserDoesNotExistException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @PostMapping("/occupied/{userId}")
+    public ResponseEntity<Boolean> addOccupiedToUser(@PathVariable Long userId, @RequestBody String occupiedDate) {
+        try {
+            boolean isOccupied = userService.addOccupiedToUser(userId, occupiedDate);
+            return ResponseEntity.ok(isOccupied);
+        } catch (UserDoesNotExistException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @DeleteMapping("/occupied/{userId}")
+    public ResponseEntity<Boolean> removeOccupiedByUserId(@PathVariable Long userId, @RequestBody String occupiedDate) {
+        try {
+            boolean isOccupied = userService.removeOccupiedByUserId(userId, occupiedDate);
+            return ResponseEntity.ok(isOccupied);
+        } catch (UserDoesNotExistException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping("/managers")
+    public ResponseEntity<List<UserxDTO>> getManagers() {
+        try {
+            List<UserxDTO> managers = userService.getManagers().stream().map(userMapper::mapTo).toList();
+            return ResponseEntity.ok(managers);
+        } catch (RoleDoesNotExistException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @GetMapping("/employees")
+    public ResponseEntity<List<UserxDTO>> getEmployees() {
+        try {
+            List<UserxDTO> employees = userService.getEmployees().stream().map(userMapper::mapTo).toList();
+            return ResponseEntity.ok(employees);
+        } catch (RoleDoesNotExistException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

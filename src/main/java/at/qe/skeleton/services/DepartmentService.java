@@ -1,5 +1,6 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.exceptions.DepartmentNotFoundException;
 import at.qe.skeleton.model.Department;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.DepartmentRepository;
@@ -19,13 +20,32 @@ public class DepartmentService {
         this.departmentRepository = departmentRepository;
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Collection<Department> getAllDepartments() {
         return departmentRepository.findAll();
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Optional<Department> getDepartmentById(Long id) {
         return departmentRepository.findById(id);
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
+    public Department saveDepartment(Department department) {
+        return departmentRepository.save(department);
+    }
+
+    public boolean hasDepartment(Long id) {
+        return departmentRepository.existsById(id);
+    }
+
+    public void deleteDepartment(Long id) {
+        departmentRepository.deleteById(id);
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
+    public Collection<Userx> getUsersByDepartmentId(Long departmentId) throws DepartmentNotFoundException {
+        Optional<Department> department = departmentRepository.findById(departmentId);
+        return department.map(Department::getEmployees).orElseThrow(() -> new DepartmentNotFoundException(departmentId));
     }
 }

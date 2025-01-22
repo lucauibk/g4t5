@@ -4,10 +4,11 @@
  */
 import React from 'react';
 import {Menubar} from "primereact/menubar";
-import {AbsenceRoute, DashboardRoute, HomePageRoute, ManageUsersRoute, ShiftPlanRoute} from "../routes";
+import {AbsenceRoute, DashboardRoute, HomePageRoute, ManageUsersRoute, DepartmentRoute,ShiftPlanRoute, CreatShiftplanRoute} from "../routes";
 import {useUser} from "../Contexts/AuthenticatedUserContext";
 import {UserxRole} from "../DTO/Userx";
-import colors from '../theme/Colors';
+//import { colors  from '../theme/Colors";
+
 
 /**
  * Navbar component.
@@ -25,7 +26,9 @@ const NavbarComponent: React.FC = () => {
         items: [
             {label: 'Manage Users', icon: 'pi pi-star', url: ManageUsersRoute.url},
             {label: 'Absence', icon: 'pi pi-star', url: AbsenceRoute.url},
-            {label: 'Dashboard', icon: 'pi pi-star', url: DashboardRoute.url}
+            {label: 'Department', icon: 'pi pi-star', url: DepartmentRoute.url},
+            {label: 'Dashboard', icon: 'pi pi-star', url: DashboardRoute.url},
+            {label: 'Shiftplan', icon: 'pi pi-star', url: CreatShiftplanRoute.url}
         ]
     }, {
         label: "Logout", icon: "pi pi-sign-out", url: "/logout"
@@ -38,9 +41,9 @@ const NavbarComponent: React.FC = () => {
                 return {
                     ...item,
                     items: item.items.filter((subItem) => {
-                        if (subItem.label === 'Dashboard' || subItem.label === 'Manage Users') {
+                        if (subItem.label === 'Dashboard' || subItem.label === 'Manage Users' || subItem.label === 'Department' || subItem.label === 'Shiftplan') {
                             // Zeige "Dashboard" nur für Admins an
-                            return currentUser?.roles.includes(UserxRole.ADMIN);
+                            return currentUser?.roles.includes(UserxRole.MANAGER);
                         }
                         return true;
                     }),
@@ -54,7 +57,7 @@ const NavbarComponent: React.FC = () => {
 
     return (
         <div className="card">
-            <Menubar className=""  style={{backgroundColor:`${colors.lightBackground}`}} model={getItems()} />
+            <Menubar className=""  style={{backgroundColor:`#161A1D`}} model={getItems()} />
         </div>
     );
 }

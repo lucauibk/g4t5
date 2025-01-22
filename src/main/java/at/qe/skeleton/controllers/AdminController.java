@@ -55,6 +55,8 @@ public class AdminController {
     public ResponseEntity<Collection<UserxDTO>> getAllUsers() {
         Collection<Userx> allUsers = userService.getAllUsers();
         List<UserxDTO> allUsersMapped = allUsers.stream().map(userMapper::mapTo).toList();
+        if (allUsersMapped.isEmpty())
+            return ResponseEntity.notFound().build();
         return ResponseEntity.ok(allUsersMapped);
     }
 
@@ -67,7 +69,7 @@ public class AdminController {
             userOpt.get().getAbsences().add(absence);
             return ResponseEntity.status(HttpStatus.CREATED).body(absenceMapper.mapTo(absence));
         }
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(absenceDTO);
     }
 
     @GetMapping("/allAbsents")

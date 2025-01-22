@@ -9,11 +9,12 @@ import {BrowserRouter, Route, Routes} from "react-router-dom";
 import {
     AbsenceRoute,
     DashboardRoute,
+    DepartmentRoute,
     HomePageRoute,
     LoginsRoute,
     LogoutsRoute,
     ManageUsersRoute,
-    ShiftPlanRoute
+    CreatShiftplanRoute
 } from "./routes";
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
@@ -38,6 +39,8 @@ const App: React.FC = () => {
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
                             <Route path={AbsenceRoute.url} Component={AbsenceRoute.component}/>
                             <Route path={DashboardRoute.url} Component={DashboardRoute.component}/>
+                            <Route path={DepartmentRoute.url} Component={DepartmentRoute.component}/>
+                            <Route path={CreatShiftplanRoute.url} Component={CreatShiftplanRoute.component}/>
                         </Route>
                         {/* end of protected routes */}
                         <Route path={LogoutsRoute.url} Component={LogoutsRoute.component}/>

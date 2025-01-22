@@ -18,6 +18,9 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
+    private int employeesNeeded = 1;
+
     @ManyToOne(optional = false, cascade = CascadeType.ALL)
     private ShiftPlan shiftPlan;
 
@@ -72,6 +75,14 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
 
     public void setStartDate(LocalDateTime startDate) {
         this.startDate = startDate;
+    }
+
+    public int getEmployeesNeeded() {
+        return employeesNeeded;
+    }
+
+    public void setEmployeesNeeded(int employeesNeeded) {
+        this.employeesNeeded = employeesNeeded;
     }
 
     @Override

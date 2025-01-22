@@ -1,178 +1,57 @@
-import React, { useEffect, useState } from "react";
-import { Doughnut } from "react-chartjs-2";
-import {
-    Chart as ChartJS,
-    CategoryScale,
-    LinearScale,
-    ArcElement,
-    Title,
-    Tooltip,
-    Legend,
-} from "chart.js";
-import axios from "axios";
-import { Absence } from "../DTO/Absence";
-import { Userx } from "../DTO/Userx";
+import React, { useEffect, useState, useCallback } from "react";
+import DoughnutChart from "./DoughnutChart";
 import ShiftsonDay from "./ShiftsonDay";
+import {calculateUserStatuses} from "../utilities/UserUtils";
+import {fetchAllAvailabilities} from "../utilities/AbsenceCRUD";
+import {UserCrud} from "../utilities/UserCrud";
+import {Userx} from "../DTO/Userx";
 
-// Registriere Chart.js-Komponenten
-ChartJS.register(
-    CategoryScale,
-    LinearScale,
-    ArcElement,
-    Title,
-    Tooltip,
-    Legend
-);
-
-interface Props {
-    date: string;
-}
-
-const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
-    const [userStatuses, setUserStatuses] = useState<{
-        absence: number;
-        occupied: number;
-        free: number;
-    }>({
+const DateStatusDoughnutGraph: React.FC<{ date: string }> = ({ date }) => {
+    const [userStatuses, setUserStatuses] = useState({
         absence: 0,
         occupied: 0,
         free: 0,
     });
-    const [freeUsers, setFreeUsers] = useState<Userx[]>([]); // Liste der freien Mitarbeiter
+    const [freeUsers, setFreeUsers] = useState<Userx[]>([]);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        async function loadData() {
-            try {
-                const targetDate = new Date(date);
+    const reloadData = useCallback(async () => {
+        try {
+            // Abrufen von Abwesenheiten und Benutzerdaten
+            const [absences, users] = await Promise.all([
+                fetchAllAvailabilities(),
+                UserCrud.fetchAllUsers(), // Gibt UserDTO[] zurück
+            ]);
 
-                const absenceResponse = await axios.get<Absence[]>("/api/absences");
-                const absences = absenceResponse.data;
+            // Benutzer von UserDTO zu Userx konvertieren
+            const mappedUsers: Userx[] = users.map((userDTO) => new Userx(userDTO));
 
-                const userIds = Array.from(
-                    new Set(absences.map((item) => item.userId))
-                );
+            // Benutzerstatus berechnen
+            const { statusCounts, freeUsers } = calculateUserStatuses(mappedUsers, absences, date);
 
-                const userFetches = userIds.map(async (userId: number) => {
-                    try {
-                        const userResponse = await axios.get<Userx>(`/api/admin/${userId}`);
-                        return new Userx({
-                            ...userResponse.data,
-                            occupied: userResponse.data.occupied ?? [],
-                        });
-                    } catch (error) {
-                        console.error(
-                            `Error fetching user data for userId ${userId}:`,
-                            error
-                        );
-                        return null; // Graceful handling
-                    }
-                });
-
-                const users = (await Promise.all(userFetches)).filter(
-                    (user) => user !== null
-                ) as Userx[];
-
-                const freeUsersList: Userx[] = [];
-                const statusCounts = users.reduce<{
-                    absence: number;
-                    occupied: number;
-                    free: number;
-                }>(
-                    (acc, user) => {
-                        const hasAbsence = absences.some(
-                            (absence) =>
-                                absence.userId === user.id &&
-                                new Date(absence.startDateTime).toDateString() ===
-                                targetDate.toDateString()
-                        );
-                        const isOccupied = user.occupied.includes(targetDate.getDay());
-
-                        if (hasAbsence) {
-                            acc.absence += 1;
-                        } else if (isOccupied) {
-                            acc.occupied += 1;
-                        } else {
-                            acc.free += 1;
-                            freeUsersList.push(user);
-                        }
-
-                        return acc;
-                    },
-                    { absence: 0, occupied: 0, free: 0 }
-                );
-
-                setUserStatuses(statusCounts);
-                setFreeUsers(freeUsersList); // Set free users
-            } catch (err) {
-                console.error("Error loading data:", err);
-                setError("Failed to load data");
-            }
+            // Zustand aktualisieren
+            setUserStatuses(statusCounts);
+            setFreeUsers(freeUsers);
+        } catch (err) {
+            console.error("Fehler beim Laden der Daten:", err);
+            setError("Fehler beim Laden der Daten");
         }
-
-        loadData();
     }, [date]);
 
-    const handleDragStart = (
-        event: React.DragEvent<HTMLButtonElement>,
-        user: Userx
-    ) => {
-        event.dataTransfer.setData("application/json", JSON.stringify(user));
-        console.log(`Dragging user: ${user.fullName}`);
-    };
+
+    useEffect(() => {
+        reloadData();
+    }, [reloadData]);
 
     if (error) {
-        return <div>Error: {error}</div>;
+        return <div>Fehler: {error}</div>;
     }
-
-    if (
-        userStatuses.absence === 0 &&
-        userStatuses.occupied === 0 &&
-        userStatuses.free === 0
-    ) {
-        return <div>No data available</div>;
-    }
-
-    const chartData = {
-        labels: ["Absence", "Occupied", "Free"],
-        datasets: [
-            {
-                label: "User Status",
-                data: [userStatuses.absence, userStatuses.occupied, userStatuses.free], // Counts for absence, occupied, and free
-                backgroundColor: [
-                    "rgba(255, 159, 64, 0.6)", // Absence
-                    "rgba(255, 99, 132, 0.6)", // Occupied
-                    "rgba(75, 192, 192, 0.6)", // Free
-                ],
-                borderColor: [
-                    "rgba(255, 159, 64, 1)", // Absence
-                    "rgba(255, 99, 132, 1)", // Occupied
-                    "rgba(75, 192, 192, 1)", // Free
-                ],
-                borderWidth: 1,
-            },
-        ],
-    };
-
-    const chartOptions = {
-        responsive: true,
-        plugins: {
-            legend: {
-                position: "top" as const,
-            },
-            title: {
-                display: true,
-                text: `User Status on ${new Date(date).toDateString()}`,
-            },
-        },
-    };
 
     return (
         <div>
-            <Doughnut data={chartData} options={chartOptions} />
-
+            <DoughnutChart data={userStatuses} date={date} />
             <div className="mt-8">
-                <h3 className="text-lg font-semibold mb-4">Free Employees</h3>
+                <h3 className="text-lg font-semibold mb-4">Freie Mitarbeiter</h3>
                 {freeUsers.length > 0 ? (
                     <div className="flex flex-wrap gap-2">
                         {freeUsers.map((user) => (
@@ -180,20 +59,19 @@ const DateStatusDoughnutGraph: React.FC<Props> = ({ date }) => {
                                 key={user.id}
                                 className="px-4 py-2 bg-green-500 text-white rounded-lg shadow hover:bg-green-600"
                                 draggable
-                                onDragStart={(event) => handleDragStart(event, user)}
+                                onDragStart={(event) =>
+                                    event.dataTransfer.setData("application/json", JSON.stringify(user))
+                                }
                             >
                                 {user.fullName}
                             </button>
                         ))}
                     </div>
                 ) : (
-                    <p className="text-gray-600">No free employees available.</p>
+                    <p className="text-gray-600">Keine freien Mitarbeiter verfügbar.</p>
                 )}
             </div>
-
-            <div>
-                <ShiftsonDay date={date} />
-            </div>
+            <ShiftsonDay date={date} onDropSuccess={reloadData} />
         </div>
     );
 };

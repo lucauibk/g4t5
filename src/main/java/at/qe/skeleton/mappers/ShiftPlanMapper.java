@@ -37,10 +37,16 @@ public class ShiftPlanMapper implements DTOMapper<ShiftPlan, ShiftPlanDTO> {
     public ShiftPlan mapFrom(ShiftPlanDTO dto) {
         var s = new ShiftPlan();
         s.setId(dto.id());
-        s.setShifts(dto.shifts().stream().map(shiftMapper::mapFrom).toList());
         s.setDepartment(departmentService.getDepartmentById(dto.departmentId()).orElse(null));
         s.setStatus(dto.status());
         s.setWeekStartDate(dto.weekStartDate());
+
+        s.setShifts(dto.shifts().stream().map(shiftMapper::mapFrom).toList());
+
+        s.getShifts().forEach(shift -> {
+            if (shift.getShiftPlan() == null)
+                shift.setShiftPlan(s);
+        });
         return s;
     }
 }
