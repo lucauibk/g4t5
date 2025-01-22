@@ -11,6 +11,7 @@ import CalendarSidebar from "../components/CalenderSidebar";
 import CalendarWeek from "../components/CalenderWeek";
 import Modal from "../components/Modal";
 import "../styles/customCalender.css"
+import AddShiftModal from "../components/AddShiftModal";
 
 // Child Components
 
@@ -27,6 +28,8 @@ const CalendarWeekView: React.FC = () => {
     const startOfCurrentWeek = startOfWeek(currentWeek, { weekStartsOn: 1 });
     const endOfCurrentWeek = endOfWeek(currentWeek, { weekStartsOn: 1 });
     const weekDays = eachDayOfInterval({ start: startOfCurrentWeek, end: endOfCurrentWeek });
+    const [isAddShiftModalOpen, setIsAddShiftModalOpen] = useState(false);
+
 
     /**
      * Fetch all departments for the manager
@@ -111,6 +114,15 @@ const CalendarWeekView: React.FC = () => {
     const handleShiftClick = (shift: any) => {
         setSelectedShift(shift);
     };
+    const handleAddShift = async (newShift: any) => {
+        try {
+            const response = await axios.post(`/api/shiftPlans/${newShift.shiftPlanId}]addShift`, newShift);
+            setShifts((prevShifts) => [...prevShifts, response.data]); // Aktualisiere die Schichten
+            setIsAddShiftModalOpen(false); // Schließe das Modal
+        } catch (error) {
+            console.error("Failed to add shift:", error);
+        }
+    };
 
     const handleRemoveUser = async (userId: number, shiftId: number, date: string) => {
         try {
@@ -162,7 +174,15 @@ const CalendarWeekView: React.FC = () => {
 
     return (
         <div className="bg-customBlack-light min-h-screen">
-            <NavbarComponent />
+            <NavbarComponent/>
+            <div className="flex justify-between items-center mb-4">
+                <button
+                    onClick={() => setIsAddShiftModalOpen(true)}
+                    className="bg-green-600 text-white px-4 py-2 rounded-md shadow-md"
+                >
+                    Schicht Hinzufügen
+                </button>
+            </div>
 
             <div className="flex bg-customBlack-light text-customWhite-light p-4">
                 {/* --- SIDEBAR --- */}
@@ -203,6 +223,16 @@ const CalendarWeekView: React.FC = () => {
                 onRemoveUser={handleRemoveUser}
                 onRemoveShift={handleRemoveShift}
             />
+
+
+            {/* Modal zum Hinzufügen einer Schicht */}
+            {isAddShiftModalOpen && (
+                <AddShiftModal
+                    onClose={() => setIsAddShiftModalOpen(false)}
+                    onSave={handleAddShift}
+                    departments={departments}
+                />
+            )}
         </div>
     );
 };
