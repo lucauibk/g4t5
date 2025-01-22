@@ -31,7 +31,6 @@ const App: React.FC = () => {
                         {/* Protected Routes (authentication required) */}
                         <Route element={<PrivateRoute requiredRoles={[UserxRole.ADMIN]}/>}>
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
-                            <Route path={ManageUsersRoute.url} Component={ManageUsersRoute.component}/>
                         </Route>
                         <Route element={<PrivateRoute/>}>
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
@@ -39,6 +38,8 @@ const App: React.FC = () => {
                             <Route path={DashboardRoute.url} Component={DashboardRoute.component}/>
                             <Route path={DepartmentRoute.url} Component={DepartmentRoute.component}/>
                             <Route path={CreatShiftplanRoute.url} Component={CreatShiftplanRoute.component}/>
+                            <Route path={ManageUsersRoute.url} Component={ManageUsersRoute.component}/>
+
                         </Route>
                         {/* end of protected routes */}
                         <Route path={LogoutsRoute.url} Component={LogoutsRoute.component}/>
