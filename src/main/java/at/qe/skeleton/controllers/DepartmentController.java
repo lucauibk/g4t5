@@ -93,4 +93,14 @@ public class DepartmentController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    @DeleteMapping("/{departmentId}")
+    public ResponseEntity<Void> deleteDepartment(@PathVariable Long departmentId) {
+        try {
+            departmentService.deleteDepartment(departmentId);
+            return ResponseEntity.noContent().build();
+        } catch (DepartmentNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
 }
