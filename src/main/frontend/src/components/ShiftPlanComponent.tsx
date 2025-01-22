@@ -50,7 +50,7 @@ const ShiftPlanComponent: React.FC = () => {
         };
 
         fetchData();
-    }, []);
+    }, [fetchCurrentUser]);
 
     if (loading) {
         return <div className="loading">Loading shift data...</div>;
