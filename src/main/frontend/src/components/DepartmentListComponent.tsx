@@ -6,12 +6,14 @@ interface DepartmentListProps {
     departments: Department[];
     managers: Userx[];
     employees: Userx[];
+    onDelete: (departmentId: number) => void;
 }
 
 const DepartmentList: React.FC<DepartmentListProps> = ({
                                                            departments,
                                                            managers,
                                                            employees,
+                                                           onDelete,
                                                        }) => {
     return (
         <div className="department-list">
@@ -27,6 +29,9 @@ const DepartmentList: React.FC<DepartmentListProps> = ({
                     </th>
                     <th className="department-list__cell department-list__cell--header">
                         Employees
+                    </th>
+                    <th className="department-list__cell department-list__cell--header">
+                        Actions
                     </th>
                 </tr>
                 </thead>
@@ -48,10 +53,20 @@ const DepartmentList: React.FC<DepartmentListProps> = ({
                                 ? dept.employeeIds
                                     .map((eid) => {
                                         const employee = employees.find((e) => e.id === eid);
-                                        return employee ? employee.fullName : `Unknown (ID: ${eid})`;
+                                        return employee
+                                            ? `${employee.firstName} ${employee.lastName || ""}`.trim()
+                                            : `Unknown (ID: ${eid})`;
                                     })
                                     .join(", ")
                                 : "No employees assigned"}
+                        </td>
+                        <td className="department-list__cell department-list__cell--actions">
+                            <button
+                                className="department-list__delete-btn"
+                                onClick={() => onDelete(dept.id as number)}
+                            >
+                                Delete
+                            </button>
                         </td>
                     </tr>
                 ))}
