@@ -5,6 +5,7 @@ import at.qe.skeleton.model.Department;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.DepartmentRepository;
 import at.qe.skeleton.repositories.UserxRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.context.annotation.Scope;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
@@ -52,6 +53,7 @@ public class DepartmentService {
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
+    @Transactional
     public void deleteDepartment(Long id) throws DepartmentNotFoundException {
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() -> new DepartmentNotFoundException(id));
