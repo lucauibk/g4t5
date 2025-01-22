@@ -20,10 +20,10 @@ public class Department implements Persistable<Long>, Serializable, Comparable<D
     @Column(unique = true, nullable = false, length = 100)
     private String name;
 
-    @OneToMany(mappedBy = "department", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "department", cascade = CascadeType.ALL)
     private List<ShiftPlan> shiftPlans = new ArrayList<>();
 
-    @OneToMany(mappedBy = "department", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "department", cascade = CascadeType.ALL)
     private List<Userx> employees = new ArrayList<>();
 
     @Override
