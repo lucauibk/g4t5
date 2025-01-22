@@ -14,7 +14,8 @@ import {
     LoginsRoute,
     LogoutsRoute,
     ManageUsersRoute,
-    CreatShiftplanRoute
+    CreatShiftplanRoute,
+    ShiftPlanRoute
 } from "./routes";
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
