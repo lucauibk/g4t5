@@ -9,6 +9,8 @@ import at.qe.skeleton.services.UserxService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+
 @Service
 public class DepartmentMapper implements DTOMapper<Department, DepartmentDTO> {
 
@@ -41,8 +43,18 @@ public class DepartmentMapper implements DTOMapper<Department, DepartmentDTO> {
         department.setId(dto.id());
         department.setName(dto.name());
 
-        department.setEmployees(dto.employeeIds().stream().map((id) -> userxService.loadUser(id).orElseThrow(null)).toList());
-        department.setShiftPlans(dto.shiftPlanIds().stream().map(shiftPlanService::getShiftPlanById).toList());
+        department.setEmployees(
+                (dto.employeeIds() != null ? dto.employeeIds() : new ArrayList<>())
+                        .stream()
+                        .map(id -> userxService.loadUser((Long) id).orElseThrow(null))
+                        .toList()
+        );
+        department.setShiftPlans(
+                (dto.shiftPlanIds() != null ? dto.shiftPlanIds() : new ArrayList<>())
+                        .stream()
+                        .map(id -> shiftPlanService.getShiftPlanById((Long) id))
+                        .toList()
+        );
 
         department.getEmployees().forEach(user -> user.setDepartment(department));
         department.getShiftPlans().forEach(shiftPlan -> shiftPlan.setDepartment(department));

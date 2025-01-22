@@ -40,7 +40,7 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @UpdateTimestamp
   private LocalDateTime updateDate;
 
-  @ManyToOne(optional = false)
+  @ManyToOne(optional = true)
   private Department department;
 
   @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)

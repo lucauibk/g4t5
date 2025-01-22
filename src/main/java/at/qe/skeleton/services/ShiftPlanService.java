@@ -80,4 +80,9 @@ public class ShiftPlanService {
     public Collection<ShiftPlan> getShiftPlansByDepartment(Long departmentId) {
         return shiftPlanRepository.findByDepartmentId(departmentId);
     }
+
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
+    public ShiftPlan saveShiftPlan(ShiftPlan shiftPlan) {
+        return shiftPlanRepository.save(shiftPlan);
+    }
 }
