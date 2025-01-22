@@ -85,6 +85,7 @@ const AbsenceComponent: React.FC = () => {
                                     onClick={() => handleDelete(absence.id as number)}
                                 >
                                     Löschen
+                                    <i className="pi pi-trash" style={{marginLeft:"8px"}}></i>
                                 </button>
                             </li>
                         ))

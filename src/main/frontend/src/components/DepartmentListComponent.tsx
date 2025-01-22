@@ -47,6 +47,7 @@ const DepartmentListComponent: React.FC<DepartmentListProps> = ({ departments, m
                                 onClick={() => onDelete(dept.id as number)}
                             >
                                 Delete
+                                <i className="pi pi-trash" style={{marginLeft:"8px"}}></i>
                             </button>
                         </td>
                     </tr>
