@@ -4,10 +4,12 @@ import at.qe.skeleton.exceptions.DepartmentNotFoundException;
 import at.qe.skeleton.model.Department;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.DepartmentRepository;
+import at.qe.skeleton.repositories.UserxRepository;
 import org.springframework.context.annotation.Scope;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Optional;
 
@@ -15,9 +17,13 @@ import java.util.Optional;
 @Scope("application")
 public class DepartmentService {
     private final DepartmentRepository departmentRepository;
+    private final UserxService userxService;
+    private final ShiftPlanService shiftPlanService;
 
-    public DepartmentService(DepartmentRepository departmentRepository) {
+    public DepartmentService(DepartmentRepository departmentRepository, UserxService userxService, ShiftPlanService shiftPlanService) {
         this.departmentRepository = departmentRepository;
+        this.userxService = userxService;
+        this.shiftPlanService = shiftPlanService;
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
@@ -45,12 +51,20 @@ public class DepartmentService {
         return department.map(Department::getEmployees).orElseThrow(() -> new DepartmentNotFoundException(departmentId));
     }
 
-    @PreAuthorize("hasAuthority('ADMIN') or hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public void deleteDepartment(Long id) throws DepartmentNotFoundException {
         Department department = departmentRepository.findById(id)
                 .orElseThrow(() -> new DepartmentNotFoundException(id));
-        department.getEmployees().forEach(user -> user.setDepartment(null));
-        department.getShiftPlans().forEach(shiftPlan -> shiftPlan.setDepartment(null));
+        department.getEmployees().forEach(user -> {
+            user.setDepartment(null);
+            userxService.saveUser(user);
+        });
+        department.getShiftPlans().forEach(shiftPlan -> {
+            shiftPlan.setDepartment(null);
+            shiftPlanService.saveShiftPlan(shiftPlan);
+        });
+        department.setEmployees(new ArrayList<>());
+        department.setShiftPlans(new ArrayList<>());
         departmentRepository.deleteById(id);
     }
 }
