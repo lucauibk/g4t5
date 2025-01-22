@@ -21,7 +21,7 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     @Column(nullable = false)
     private int employeesNeeded = 1;
 
-    @ManyToOne(optional = false, cascade = CascadeType.ALL)
+    @ManyToOne(optional = false, cascade = CascadeType.MERGE)
     private ShiftPlan shiftPlan;
 
     @ManyToMany(cascade = CascadeType.ALL)
