@@ -39,13 +39,18 @@ public class DepartmentService {
         return departmentRepository.existsById(id);
     }
 
-    public void deleteDepartment(Long id) {
-        departmentRepository.deleteById(id);
-    }
-
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Collection<Userx> getUsersByDepartmentId(Long departmentId) throws DepartmentNotFoundException {
         Optional<Department> department = departmentRepository.findById(departmentId);
         return department.map(Department::getEmployees).orElseThrow(() -> new DepartmentNotFoundException(departmentId));
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN') or hasRole('ADMIN')")
+    public void deleteDepartment(Long id) throws DepartmentNotFoundException {
+        Department department = departmentRepository.findById(id)
+                .orElseThrow(() -> new DepartmentNotFoundException(id));
+        department.getEmployees().forEach(user -> user.setDepartment(null));
+        department.getShiftPlans().forEach(shiftPlan -> shiftPlan.setDepartment(null));
+        departmentRepository.deleteById(id);
     }
 }
