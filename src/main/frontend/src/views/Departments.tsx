@@ -83,6 +83,7 @@ const Departments: React.FC = () => {
 
         try {
             await axios.delete(`api/department/${departmentId}`);
+            console.log("Department deleted:", departmentId);
             setDepartments((prev) =>
                 prev.filter((department) => department.id !== departmentId)
             );
