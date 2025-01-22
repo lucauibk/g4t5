@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import DepartmentForm from "../components/DepartmentFormComponent";
 import DepartmentList from "../components/DepartmentListComponent";
+import DepartmentService from "../services/DepartmentService";
 import NavbarComponent from "../components/NavbarComponent";
-import { Userx, UserxRole } from "../DTO/Userx";
-import "../styles/Departments.css";
-import { FooterComponent } from "../components/FooterComponent";
+import {FooterComponent} from "../components/FooterComponent";
+import {Userx, UserxRole} from "../DTO/Userx";
 import { Department, DepartmentDTO } from "../DTO/Department";
+import axios from "axios";
+import "../styles/Departments.css"
 
 const Departments: React.FC = () => {
     const [departments, setDepartments] = useState<Department[]>([]);
@@ -15,79 +16,29 @@ const Departments: React.FC = () => {
 
     useEffect(() => {
         const fetchData = async () => {
-            try {
-                const userResponse = await axios.get("api/users");
-                const allUsers: Userx[] = userResponse.data;
+            const [userResponse, deptResponse] = await Promise.all([
+                axios.get("/api/users"),
+                axios.get("/api/department"),
+            ]);
+            const allUsers: Userx[] = userResponse.data;
+            const departmentData: DepartmentDTO[] = deptResponse.data;
 
-                const managers = allUsers.filter((user) =>
-                    user.roles.includes(UserxRole.MANAGER)
-                );
-                const employees = allUsers.filter((user) =>
-                    user.roles.includes(UserxRole.EMPLOYEE)
-                );
-
-                setManagers(managers);
-                setEmployees(employees);
-
-                const deptResponse = await axios.get("api/department");
-                const departmentData: DepartmentDTO[] = deptResponse.data;
-
-                setDepartments(
-                    departmentData.map((dto) => Department.fromJSON(dto))
-                );
-            } catch (error) {
-                console.error("Error fetching data:", error);
-            }
+            setManagers(allUsers.filter((user) => user.roles.includes(UserxRole.MANAGER)));
+            setEmployees(allUsers.filter((user) => user.roles.includes(UserxRole.EMPLOYEE)));
+            setDepartments(departmentData.map((dto) => Department.fromJSON(dto)));
         };
         fetchData();
     }, []);
 
     const handleAddDepartment = async (newDepartment: DepartmentDTO) => {
-        try {
-            // Entferne Felder, die nicht gesendet werden sollten
-            const departmentInstance = new Department(newDepartment);
-            const payload = departmentInstance.toJSON();
-
-            // Entferne das ID-Feld, wenn es undefined ist
-            if (payload.id === undefined) {
-                delete payload.id;
-            }
-
-            console.log("Gesendete Daten an das Backend:", payload);
-
-            const response = await axios.post(
-                "http://localhost:3000/api/department/save",
-                payload,
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                }
-            );
-
-            const addedDepartment = Department.fromJSON(response.data);
-            setDepartments((prevDepartments) => [...prevDepartments, addedDepartment]);
-        } catch (error) {
-            if (axios.isAxiosError(error)) {
-                console.error("Fehlerdetails:", error.response?.data);
-            } else {
-                console.error("Unerwarteter Fehler:", error);
-            }
-        }
+        const addedDepartment = await DepartmentService.addDepartment(newDepartment);
+        setDepartments((prev) => [...prev, addedDepartment]);
     };
-    const handleDeleteDepartment = async (departmentId: number) => {
-        const confirmDelete = window.confirm(
-            "Are you sure you want to delete this department?"
-        );
-        if (!confirmDelete) return;
 
-        try {
-            await axios.delete(`api/department/${departmentId}`);
-            setDepartments((prev) =>
-                prev.filter((department) => department.id !== departmentId)
-            );
-        } catch (error) {
-            console.error("Error deleting department:", error);
+    const handleDeleteDepartment = async (departmentId: number) => {
+        if (window.confirm("Are you sure?")) {
+            await DepartmentService.deleteDepartment(departmentId);
+            setDepartments((prev) => prev.filter((dept) => dept.id !== departmentId));
         }
     };
 
@@ -95,26 +46,11 @@ const Departments: React.FC = () => {
         <div>
             <NavbarComponent />
             <div className="departments-page">
-                <div className="departments-container">
-                    <h1 className="departments-header">Department Management</h1>
-                    <div className="departments-form-section">
-                        <DepartmentForm
-                            managers={managers}
-                            employees={employees}
-                            onSubmit={handleAddDepartment}
-                        />
-                    </div>
-                    <div className="departments-list-section">
-                        <DepartmentList
-                            departments={departments}
-                            managers={managers}
-                            employees={employees}
-                            onDelete={handleDeleteDepartment}
-                        />
-                    </div>
-                </div>
-                <FooterComponent />
+                <h1>Department Management</h1>
+                <DepartmentForm managers={managers} employees={employees} onSubmit={handleAddDepartment} />
+                <DepartmentList departments={departments} managers={managers} employees={employees} onDelete={handleDeleteDepartment} />
             </div>
+            <FooterComponent />
         </div>
     );
 };
