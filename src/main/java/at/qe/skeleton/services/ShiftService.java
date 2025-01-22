@@ -108,4 +108,10 @@ public class ShiftService {
                 .orElseThrow(() -> new ShiftDoesNotExistException(shiftId));
         return shift.getUsers();
     }
+
+    public List<Shift> getShiftsForUser(Long userId) throws UserDoesNotExistException {
+        Userx user = userxService.loadUser(userId)
+                .orElseThrow(() -> new UserDoesNotExistException(userId));
+        return user.getShifts();
+    }
 }
