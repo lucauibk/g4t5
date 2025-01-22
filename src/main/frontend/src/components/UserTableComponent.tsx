@@ -90,94 +90,159 @@ const UserTable = () => {
 
         fetchUsers();
         fetchDepartments();
-    }, []);
+    }, []); // empty dependency array means this effect will only run once on mount
 
     /**
      * Validate the user object.
+     * @param user
      */
     const validateUser = (user: UserDTO | null): boolean => {
         if (!user) return false;
         return user.firstName !== '' && user.lastName !== '' && user.username !== '' && user.password !== '';
-    };
+    }
 
-    /**
-     * Handle user creation or update based on dialog state.
+     /**
+     * Handle the submit event for the user dialog.
      */
     const handleSubmit = async () => {
         if (!validateUser(selectedUser)) {
             console.error('Please fill out all required fields.');
             return;
         }
-        isNewUser ? await createUser() : await updateUser();
+
+        if (isNewUser) {
+            await createUser();
+        } else {
+            await updateUser();
+        }
         hideDialog();
     };
 
+/**
+     * Create a new user and update the state.
+     */
     const createUser = async () => {
         if (!selectedUser) return;
+
         try {
             const newUser: Userx = await UserCrud.createUser(selectedUser);
             setUsers([...users, newUser]);
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error saving user:', error);
+            // Add toast message for error
         }
-    };
+    }
 
+    /**
+     * Update an existing user and update the state.
+     */
     const updateUser = async () => {
         if (!selectedUser) return;
+
         try {
             const updatedUser: Userx = await UserCrud.updateUser(selectedUser);
-            setUsers(users.map(user => user.id === updatedUser.id ? updatedUser : user));
-        } catch (error) {
+            setUsers(users.map((user: Userx) => user.id === updatedUser.id ? updatedUser : user));
+            hideDialog();
+        } catch (error: any) {
             console.error('Error updating user:', error);
         }
-    };
+    }
 
+
+    /**
+     * Delete a user and update the state.
+     */    
     const deleteUser = async () => {
         if (!selectedUser) return;
+
         try {
             await UserCrud.deleteUser(selectedUser);
-            setUsers(users.filter(user => user.id !== selectedUser.id));
+            setUsers(users.filter((user: Userx) => user.id !== selectedUser.id));
+            hideDialog();
         } catch (error) {
             console.error('Error deleting user:', error);
+            // TODO: Add toast message for error
         }
         setDeleteDialogVisible(false);
-    };
+    }
 
+    /**
+     * Open the delete dialog for a user.
+     * @param user
+     */
     const openDeleteDialog = (user: Userx) => {
         setSelectedUser(user);
         setDeleteDialogVisible(true);
-    };
+    }
 
+    /**
+     * Open the edit dialog for a user.
+     * @param user
+     */
     const openEditDialog = (user: Userx) => {
         setSelectedUser(user);
         setIsNewUser(false);
-        setDialogVisible(true);
+        showDialog()
     };
-
+        
+    /**
+     * Open the dialog for creating a new user.
+     */    
     const openNewUserDialog = () => {
         setSelectedUser(Userx.empty());
+        showDialog()
         setIsNewUser(true);
+    }
+
+    /**
+     * Show the dialog.
+     */
+    const showDialog = () => {
         setDialogVisible(true);
+    }
+
+    /**
+     * Hide the dialog.
+     */
+    const hideDialog = () => {
+        setDialogVisible(false);
     };
 
-    const hideDialog = () => setDialogVisible(false);
-
+    /**
+     * Handle input changes for the user dialog.
+     * @param event
+     */
     const handleInputChange = (event: React.ChangeEvent<HTMLInputElement> | InputMaskChangeEvent) => {
         if (!selectedUser) return;
-        const { name, value } = event.target;
-        setSelectedUser({ ...selectedUser, [name]: value });
-    };
 
+        const {name, value} = event.target;
+
+        setSelectedUser({...selectedUser, [name]: value});
+    }
+
+    /**
+     * Handle user enabled change for the user dialog.
+     * @param event
+     */
     const handleUserEnabledChange = (event: CheckboxChangeEvent) => {
         if (!selectedUser) return;
-        const { name, checked } = event.target;
-        setSelectedUser({ ...selectedUser, [name]: checked });
-    };
 
+        const {name, checked} = event.target;
+
+        setSelectedUser({...selectedUser, [name]: checked});
+    }
+
+    /**
+     * Handle roles change for the user dialog.
+     * @param event
+     */
     const handleRolesChange = (event: { value: string[] }) => {
         if (!selectedUser) return;
-        setSelectedUser({ ...selectedUser, roles: createUserxRoleArrayFromStrings(event.value) });
-    };
+
+        const roles = createUserxRoleArrayFromStrings(event.value);
+
+        setSelectedUser({...selectedUser, roles: roles});
+    }
 
     return (
         <Card title="User List" className="m-4">
