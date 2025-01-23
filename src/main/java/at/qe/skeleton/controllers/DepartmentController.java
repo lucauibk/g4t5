@@ -82,8 +82,9 @@ public class DepartmentController {
         return department == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(departmentMapper.mapTo(department));
     }
 
-    @GetMapping("/{departmentId}/weekStartDate")
-    public ResponseEntity<Collection<ShiftDTO>> getShiftsByDepartmentIdAndWeekStartDate(@PathVariable Long departmentId, @RequestBody String weekStartDate) {
+    @GetMapping("/{departmentId}/{weekStartDate}")
+    public ResponseEntity<Collection<ShiftDTO>> getShiftsByDepartmentIdAndWeekStartDate(@PathVariable Long departmentId, @PathVariable String weekStartDate) {
+        System.out.println("WeekStartdate"+weekStartDate);
         if (departmentId == null || weekStartDate == null)
             return ResponseEntity.badRequest().build();
         Optional<Department> department = departmentService.getDepartmentById(departmentId);
@@ -97,8 +98,8 @@ public class DepartmentController {
         return shifts.isEmpty() ?  ResponseEntity.notFound().build() : ResponseEntity.ok(shifts.stream().map(shiftMapper::mapTo).toList());
     }
 
-    @GetMapping("/shiftPlan/{departmentId}/weekStartDate")
-    public ResponseEntity<Collection<ShiftPlanDTO>> getShiftPlanByDepartmentIdAndWeekStartDate(@PathVariable Long departmentId, @RequestBody String weekStartDate) {
+    @GetMapping("/shiftPlan/{departmentId}/{weekStartDate}")
+    public ResponseEntity<Collection<ShiftPlanDTO>> getShiftPlanByDepartmentIdAndWeekStartDate(@PathVariable Long departmentId, @PathVariable String weekStartDate) {
         if (departmentId == null || weekStartDate == null)
             return ResponseEntity.badRequest().build();
         Optional<Department> department = departmentService.getDepartmentById(departmentId);

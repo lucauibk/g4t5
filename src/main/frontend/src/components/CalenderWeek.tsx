@@ -16,36 +16,94 @@ const CalendarWeek: React.FC<CalendarWeekProps> = ({ weekDays, shifts, onShiftCl
     const renderShiftsForDay = (date: Date) => {
         const dayShifts = shifts.filter((shift) => {
             const shiftStart = new Date(shift.startDate);
-            return shiftStart.toDateString() === date.toDateString();
+            const shiftEnd = new Date(shift.endDate);
+
+            // Prüfen, ob die Schicht teilweise oder komplett in den aktuellen Tag fällt
+            return (
+                shiftStart.toDateString() === date.toDateString() ||
+                shiftEnd.toDateString() === date.toDateString()
+            );
         });
 
         return dayShifts.map((shift) => {
-            const start = new Date(shift.startDate);
-            const end = new Date(shift.endDate);
-            const startHour = start.getHours() + start.getMinutes() / 60;
-            const endHour = end.getHours() + end.getMinutes() / 60;
-            const duration = endHour - startHour;
+            const shiftStart = new Date(shift.startDate);
+            const shiftEnd = new Date(shift.endDate);
 
+            // Berechnung der Start- und Endzeit in Stunden
+            const startHour = shiftStart.getHours() + shiftStart.getMinutes() / 60;
+            const endHour = shiftEnd.getHours() + shiftEnd.getMinutes() / 60;
+
+            // Prüfen, ob die Schicht über Mitternacht geht
+            const isOvernight = shiftStart.toDateString() !== shiftEnd.toDateString();
+
+            if (isOvernight) {
+                // Teil 1: Für den ursprünglichen Tag
+                if (shiftStart.toDateString() === date.toDateString()) {
+                    return (
+                        <div
+                            key={`${shift.id}-part1`}
+                            className="absolute left-1 right-1 m-1 cursor-pointer"
+                            style={{
+                                top: `${startHour * 50}px`,
+                                height: `${(24 - startHour) * 50}px`,
+                            }}
+                            onClick={() => onShiftClick(shift)}
+                        >
+                            <ShiftBlock
+                                title={shift.title || "Shift"}
+                                startTime={shiftStart.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                                endTime="23:59"
+                                color={shift.color}
+                            />
+                        </div>
+                    );
+                }
+
+                // Teil 2: Für den nächsten Tag
+                if (shiftEnd.toDateString() === date.toDateString()) {
+                    return (
+                        <div
+                            key={`${shift.id}-part2`}
+                            className="absolute left-1 right-1 m-1 cursor-pointer"
+                            style={{
+                                top: `0px`,
+                                height: `${endHour * 50}px`,
+                            }}
+                            onClick={() => onShiftClick(shift)}
+                        >
+                            <ShiftBlock
+                                title={shift.title || "Shift"}
+                                startTime="00:00"
+                                endTime={shiftEnd.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                                color={shift.color}
+                            />
+                        </div>
+                    );
+                }
+            }
+
+            // Standardfall: Schicht innerhalb eines Tages
             return (
                 <div
                     key={shift.id}
                     className="absolute left-1 right-1 m-1 cursor-pointer"
                     style={{
                         top: `${startHour * 50}px`,
-                        height: `${duration * 50}px`,
+                        height: `${(endHour - startHour) * 50}px`,
                     }}
                     onClick={() => onShiftClick(shift)}
                 >
                     <ShiftBlock
                         title={shift.title || "Shift"}
-                        startTime={start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                        endTime={end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                        startTime={shiftStart.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                        endTime={shiftEnd.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                         color={shift.color}
                     />
                 </div>
             );
         });
     };
+
 
     return (
         <div className="flex">

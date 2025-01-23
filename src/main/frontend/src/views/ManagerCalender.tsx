@@ -12,6 +12,7 @@ import CalendarWeek from "../components/CalenderWeek";
 import Modal from "../components/Modal";
 import "../styles/customCalender.css"
 import AddShiftModal from "../components/AddShiftModal";
+import {useUser} from "../Contexts/AuthenticatedUserContext";
 
 // Child Components
 
@@ -23,12 +24,16 @@ const CalendarWeekView: React.FC = () => {
     const [shifts, setShifts] = useState<any[]>([]);
     const [currentWeek, setCurrentWeek] = useState(new Date());
     const [selectedShift, setSelectedShift] = useState<any>(null);
-
+    const {currentUser} = useUser();
     // Calculate start/end of the current week
     const startOfCurrentWeek = startOfWeek(currentWeek, { weekStartsOn: 1 });
     const endOfCurrentWeek = endOfWeek(currentWeek, { weekStartsOn: 1 });
     const weekDays = eachDayOfInterval({ start: startOfCurrentWeek, end: endOfCurrentWeek });
     const [isAddShiftModalOpen, setIsAddShiftModalOpen] = useState(false);
+    const [shiftPlans, setShiftPlans] = useState<any[]>([]); // Speichert alle ShiftPläne
+
+
+
 
 
     /**
@@ -36,7 +41,12 @@ const CalendarWeekView: React.FC = () => {
      */
     useEffect(() => {
         const loadDepartments = async () => {
-            const data = await DepartmentCRUD.fetchDepartmentsForManager(managerId);
+            if (!currentUser?.id) {
+                console.error("User ID is undefined");
+                return; // Prevent further execution if `currentUser?.id` is undefined
+            }
+
+            const data = await DepartmentCRUD.fetchDepartmentsForManager(currentUser?.id);
             setDepartments(data);
             setSelectedDepartments(data.map((dep: any) => dep.id)); // Initially select all departments
         };
@@ -47,47 +57,46 @@ const CalendarWeekView: React.FC = () => {
      * Fetch shifts for the selected departments and current week
      */
     useEffect(() => {
-        const loadShifts = async () => {
+        const loadShiftsAndPlans = async () => {
             if (!selectedDepartments.length) {
                 setShifts([]);
+                setShiftPlans([]);
                 return;
             }
 
-            try {
-                const promises = selectedDepartments.map((departmentId) =>
-                    ShitplanCRUD.fetchShiftsForDepartment(departmentId)
-                );
-                const departmentShiftPlans = await Promise.all(promises);
+            const promises = selectedDepartments.map((departmentId) =>
+                ShitplanCRUD.fetchShiftsForDepartment(departmentId)
+            );
 
-                // Filter shift plans that belong to the current week
-                const shiftsForWeek = departmentShiftPlans.flatMap((shiftPlans: any) =>
-                    shiftPlans
-                        .filter((plan: any) => {
-                            return (
-                                new Date(plan.weekStartDate) >= startOfCurrentWeek &&
-                                new Date(plan.weekStartDate) <= endOfCurrentWeek
-                            );
-                        })
-                        .flatMap((plan: any) => plan.shifts)
-                );
+            const departmentShiftPlans = await Promise.all(promises);
 
-                // Map each shift to include department color
-                const shiftsWithColors = shiftsForWeek.map((shift: any) => {
-                    const department = departments.find((dep) => dep.id === shift.departmentId);
-                    return {
-                        ...shift,
-                        color: department?.color || "#ffffff",
-                    };
-                });
+            // Behalte alle ShiftPläne und ihre zugehörigen Schichten
+            setShiftPlans(departmentShiftPlans);
 
-                setShifts(shiftsWithColors);
-            } catch (err) {
-                console.error("Error loading shifts:", err);
-                setShifts([]);
-            }
+            const shiftsForWeek = departmentShiftPlans.flatMap((shiftPlans: any) =>
+                shiftPlans
+                    .filter((plan: any) => {
+                        return (
+                            new Date(plan.weekStartDate) >= startOfCurrentWeek &&
+                            new Date(plan.weekStartDate) <= endOfCurrentWeek
+                        );
+                    })
+                    .flatMap((plan: any) => plan.shifts)
+            );
+
+            // Füge Farben hinzu
+            const shiftsWithColors = shiftsForWeek.map((shift: any) => {
+                const department = departments.find((dep) => dep.id === shift.departmentId);
+                return {
+                    ...shift,
+                    color: department?.color || "#ffffff",
+                };
+            });
+
+            setShifts(shiftsWithColors);
         };
 
-        loadShifts();
+        loadShiftsAndPlans();
     }, [selectedDepartments, currentWeek, departments]);
 
     /**
@@ -116,9 +125,16 @@ const CalendarWeekView: React.FC = () => {
     };
     const handleAddShift = async (newShift: any) => {
         try {
-            const response = await axios.post(`/api/shiftPlans/${newShift.shiftPlanId}]addShift`, newShift);
-            setShifts((prevShifts) => [...prevShifts, response.data]); // Aktualisiere die Schichten
-            setIsAddShiftModalOpen(false); // Schließe das Modal
+            console.log(newShift)
+            const response = await axios.post(`/api/shiftPlans/${newShift.shiftPlanId}/addShift`, newShift,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+            setShifts((prevShifts) => [...prevShifts, response.data]);
+            setIsAddShiftModalOpen(false);
         } catch (error) {
             console.error("Failed to add shift:", error);
         }
@@ -231,6 +247,8 @@ const CalendarWeekView: React.FC = () => {
                     onClose={() => setIsAddShiftModalOpen(false)}
                     onSave={handleAddShift}
                     departments={departments}
+                    shiftPlans={shiftPlans} // Übergib alle ShiftPläne
+                    weekStartDate={startOfCurrentWeek}
                 />
             )}
         </div>
