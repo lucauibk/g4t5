@@ -82,7 +82,7 @@ public class DepartmentController {
         return department == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(departmentMapper.mapTo(department));
     }
 
-    @GetMapping("{departmentId}/weekStartDate")
+    @GetMapping("/{departmentId}/weekStartDate")
     public ResponseEntity<Collection<ShiftDTO>> getShiftsByDepartmentIdAndWeekStartDate(@PathVariable Long departmentId, @RequestBody String weekStartDate) {
         if (departmentId == null || weekStartDate == null)
             return ResponseEntity.badRequest().build();
