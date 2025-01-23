@@ -93,10 +93,19 @@ const getUserbyID = async (userId: number) =>{
         throw error;
     }
 }
+export const markUserOccupied = async (userId: number, date: string): Promise<void> => {
+    await axios.post(`/api/users/occupied/${userId}`, date, {
+        headers: { "Content-Type": "text/plain" },
+    });
+};
+
+
+
 export const UserCrud = {
     createUser,
     updateUser,
     deleteUser,
     fetchAllUsers,
-    getUserbyID
+    getUserbyID,
+    markUserOccupied
 }

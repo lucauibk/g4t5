@@ -36,3 +36,10 @@ export async function fetchAllAvailabilities(): Promise<Absence[]> {
     }
 }
 
+const getAbsences = async (): Promise<Absence[]> => {
+    const response = await axios.get<Absence[]>("/api/absences");
+    return response.data;
+};
+
+export default { getAbsences };
+

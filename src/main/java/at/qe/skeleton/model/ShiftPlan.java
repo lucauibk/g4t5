@@ -18,7 +18,7 @@ public class ShiftPlan implements Persistable<Long>, Serializable, Comparable<Sh
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = true)
     private Department department;
 
     @ElementCollection(targetClass = ShiftPlanStatus.class, fetch = FetchType.EAGER)
@@ -26,7 +26,7 @@ public class ShiftPlan implements Persistable<Long>, Serializable, Comparable<Sh
     @Enumerated(EnumType.STRING)
     private Set<ShiftPlanStatus> status;
 
-    @OneToMany(mappedBy = "shiftPlan", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "shiftPlan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Shift> shifts = new ArrayList<>();
 
     private LocalDate weekStartDate;
