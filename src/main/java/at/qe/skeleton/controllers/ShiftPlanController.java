@@ -4,6 +4,7 @@ import at.qe.skeleton.dtos.ShiftDTO;
 import at.qe.skeleton.dtos.ShiftPlanDTO;
 import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
 import at.qe.skeleton.exceptions.ShiftPlanDoesNotExistException;
+import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.mappers.ShiftMapper;
 import at.qe.skeleton.mappers.ShiftPlanMapper;
 import at.qe.skeleton.model.ShiftPlan;
@@ -58,7 +59,7 @@ public class ShiftPlanController {
         try {
             var s = shiftPlanService.removeShift(shiftPlanId, shiftId);
             return ResponseEntity.ok().body(shiftPlanMapper.mapTo(s));
-        } catch (ShiftDoesNotExistException | ShiftPlanDoesNotExistException e) {
+        } catch (ShiftDoesNotExistException | ShiftPlanDoesNotExistException | UserDoesNotExistException e) {
             return ResponseEntity.notFound().build();
         }
     }

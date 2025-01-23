@@ -1,14 +1,14 @@
 package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.DepartmentDTO;
+import at.qe.skeleton.dtos.ShiftDTO;
 import at.qe.skeleton.dtos.UserxDTO;
 import at.qe.skeleton.exceptions.DepartmentNotFoundException;
 import at.qe.skeleton.mappers.DepartmentMapper;
+import at.qe.skeleton.mappers.ShiftMapper;
 import at.qe.skeleton.mappers.UserxCreateMapper;
 import at.qe.skeleton.mappers.UserxMapper;
-import at.qe.skeleton.model.Department;
-import at.qe.skeleton.model.Userx;
-import at.qe.skeleton.model.UserxRole;
+import at.qe.skeleton.model.*;
 import at.qe.skeleton.services.DepartmentService;
 import at.qe.skeleton.services.UserxService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,9 +16,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/department")
@@ -26,16 +29,19 @@ public class DepartmentController {
 
     private final DepartmentService departmentService;
     private final DepartmentMapper departmentMapper;
-    private final UserxMapper userxMapper;
 
+    private final UserxMapper userxMapper;
     private final UserxService userxService;
 
+    private final ShiftMapper shiftMapper;
+
     @Autowired
-    public DepartmentController(DepartmentMapper departmentMapper, DepartmentService departmentService, UserxService userxService,UserxMapper userxMapper) {
+    public DepartmentController(DepartmentMapper departmentMapper, DepartmentService departmentService, UserxService userxService,UserxMapper userxMapper, ShiftMapper shiftMapper) {
         this.departmentService = departmentService;
         this.departmentMapper = departmentMapper;
         this.userxService = userxService;
         this.userxMapper = userxMapper;
+        this.shiftMapper = shiftMapper;
     }
 
     @GetMapping
@@ -76,6 +82,21 @@ public class DepartmentController {
         return department == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(departmentMapper.mapTo(department));
     }
 
+    @GetMapping("{departmentId}/weekStartDate")
+    public ResponseEntity<Collection<ShiftDTO>> getShiftsByDepartmentIdAndWeekStartDate(@PathVariable Long departmentId, @RequestBody String weekStartDate) {
+        if (departmentId == null || weekStartDate == null)
+            return ResponseEntity.badRequest().build();
+        Optional<Department> department = departmentService.getDepartmentById(departmentId);
+        if (department.isEmpty())
+            return ResponseEntity.notFound().build();
+        Collection<ShiftPlan> shiftPlans = department.get().getShiftPlans();
+        Collection<Shift> shifts = shiftPlans.stream()
+                .filter(shiftPlan -> shiftPlan.getWeekStartDate().equals(LocalDate.parse(weekStartDate, DateTimeFormatter.ofPattern("yyyy-MM-dd"))))
+                .map(ShiftPlan::getShifts)
+                .flatMap(Collection::stream).toList();
+        return shifts.isEmpty() ? ResponseEntity.notFound().build() : ResponseEntity.ok(shifts.stream().map(shiftMapper::mapTo).toList());
+    }
+
     @PostMapping("/save")
     public ResponseEntity<DepartmentDTO> saveDepartment(@RequestBody DepartmentDTO departmentDTO) {
         Department createdDepartment = departmentService.saveDepartment(departmentMapper.mapFrom(departmentDTO));
@@ -89,6 +110,16 @@ public class DepartmentController {
                     .map(userxMapper::mapTo)
                     .toList();
             return ResponseEntity.ok(users);
+        } catch (DepartmentNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @DeleteMapping("/{departmentId}")
+    public ResponseEntity<Void> deleteDepartment(@PathVariable Long departmentId) {
+        try {
+            departmentService.deleteDepartment(departmentId);
+            return ResponseEntity.noContent().build();
         } catch (DepartmentNotFoundException e) {
             return ResponseEntity.notFound().build();
         }

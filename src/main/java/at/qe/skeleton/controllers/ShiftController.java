@@ -101,4 +101,17 @@ public class ShiftController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    @GetMapping("/{userId}/shifts")
+    public ResponseEntity<List<ShiftDTO>> getShiftsForUser(@PathVariable Long userId) {
+        try {
+            List<Shift> shifts = shiftService.getShiftsForUser(userId);
+            List<ShiftDTO> shiftDTOs = shifts.stream()
+                    .map(shiftMapper::mapTo)
+                    .toList();
+            return ResponseEntity.ok(shiftDTOs);
+        } catch (UserDoesNotExistException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
 }

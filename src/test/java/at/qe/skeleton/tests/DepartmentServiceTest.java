@@ -62,7 +62,7 @@ public class DepartmentServiceTest {
 
     @Test
     @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    public void testDeleteDepartment() {
+    public void testDeleteDepartment() throws DepartmentNotFoundException {
         Long departmentId = 2L;
 
         Optional<Department> departmentOpt = departmentService.getDepartmentById(departmentId);

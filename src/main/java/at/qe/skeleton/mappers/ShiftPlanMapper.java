@@ -26,7 +26,7 @@ public class ShiftPlanMapper implements DTOMapper<ShiftPlan, ShiftPlanDTO> {
             return null;
         return new ShiftPlanDTO(
                 entity.getId(),
-                entity.getDepartment().getId(),
+                entity.getDepartment() != null ? entity.getDepartment().getId() : null,
                 entity.getStatus(),
                 entity.getShifts().stream().map(shiftMapper::mapTo).toList(),
                 entity.getWeekStartDate()
