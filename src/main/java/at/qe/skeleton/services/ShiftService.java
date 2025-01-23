@@ -94,7 +94,7 @@ public class ShiftService {
                 return false;
             }
         }
-        return true;
+        return !user.getOccupiedList().contains(shiftStart.toLocalDate());
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
