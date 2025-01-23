@@ -16,6 +16,7 @@ const Departments: React.FC = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
+
                 const userResponse = await axios.get("api/users");
                 const allUsers: Userx[] = userResponse.data;
 
@@ -24,11 +25,12 @@ const Departments: React.FC = () => {
                 //const managers = await axios.get("api/users/managers")
                 const employees = allUsers.filter((user) => user.roles.includes(UserxRole.EMPLOYEE));
                 //const employees = await axios.get("api/users/employees")
-
+                console.log(employees)
                 setManagers(managers);
                 setEmployees(employees);
 
                 // Fetch departments
+
                 const deptResponse = await axios.get("api/department");
                 const departmentData: DepartmentDTO[] = deptResponse.data;
 
