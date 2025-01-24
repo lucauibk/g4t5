@@ -1,8 +1,6 @@
 package at.qe.skeleton.services;
 
-import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
-import at.qe.skeleton.exceptions.ShiftPlanDoesNotExistException;
-import at.qe.skeleton.exceptions.UserDoesNotExistException;
+import at.qe.skeleton.exceptions.*;
 import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.ShiftPlan;
 import at.qe.skeleton.model.ShiftPlanStatus;
@@ -24,7 +22,6 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.BiFunction;
-import java.util.function.Function;
 
 
 @Component
@@ -97,16 +94,21 @@ public class ShiftPlanService {
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
-    public boolean validateShiftPlan(Long shiftPlanId) throws ShiftPlanDoesNotExistException {
+    public boolean validateShiftPlan(Long shiftPlanId) throws ShiftPlanDoesNotExistException, ShiftPlanIsEmptyException, ShiftIsNotValidException, ShiftHasNotEnoughEmployeesException {
         ShiftPlan shiftPlan = shiftPlanRepository.findById(shiftPlanId)
                 .orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));
         Collection<Shift> shifts = shiftPlan.getShifts();
-        boolean result = !shifts.isEmpty() && shifts.stream().allMatch(Shift::validate) && shifts.stream().noneMatch(shift -> shift.getUsers().size() != shift.getEmployeesNeeded());
-        if (result) {
-            shiftPlan.setStatus(new HashSet<>(Set.of(ShiftPlanStatus.PUBLISHED)));
-            saveShiftPlan(shiftPlan);
+        if (shifts.isEmpty())
+            throw new ShiftPlanIsEmptyException(shiftPlanId);
+        if (shifts.stream().allMatch(Shift::validate))
+            throw new ShiftIsNotValidException(shiftPlanId);
+        for (Shift s : shifts) {
+            if (s.getUsers().size() < s.getEmployeesNeeded())
+                throw new ShiftHasNotEnoughEmployeesException(shiftPlanId);
         }
-        return result;
+        shiftPlan.setStatus(new HashSet<>(Set.of(ShiftPlanStatus.PUBLISHED)));
+        saveShiftPlan(shiftPlan);
+        return true;
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
