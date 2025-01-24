@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import {Menubar} from "primereact/menubar";
-import {AbsenceRoute, DashboardRoute, HomePageRoute, ManageUsersRoute, DepartmentRoute, CreatShiftplanRoute} from "../routes";
+import {AbsenceRoute, DashboardRoute, HomePageRoute, ManageUsersRoute, DepartmentRoute,ShiftPlanRoute, CreatShiftplanRoute} from "../routes";
 import {useUser} from "../Contexts/AuthenticatedUserContext";
 import {UserxRole} from "../DTO/Userx";
 //import { colors  from '../theme/Colors";
@@ -19,7 +19,9 @@ const NavbarComponent: React.FC = () => {
 
     const items = [{
         label: 'Staff Management System', icon: '', url: HomePageRoute.url
-    }, {
+    },
+        {label: 'My Shifts', icon:'', url: ShiftPlanRoute.url},
+        {
         label: '', icon: 'pi pi-star',
         items: [
             {label: 'Manage Users', icon: 'pi pi-star', url: ManageUsersRoute.url},

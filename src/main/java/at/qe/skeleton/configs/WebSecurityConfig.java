@@ -79,7 +79,7 @@ public class WebSecurityConfig {
                     .requestMatchers(new AntPathRequestMatcher("/error/**")).permitAll()
                     .requestMatchers(new AntPathRequestMatcher("/api/authentication")).permitAll()
                     .requestMatchers(new AntPathRequestMatcher("/api/admin/**")).hasAnyAuthority("ADMIN", "MANAGER")
-                    .requestMatchers(new AntPathRequestMatcher("/api/shift/**")).hasAnyAuthority("ADMIN", "MANAGER")
+                    .requestMatchers(new AntPathRequestMatcher("/api/shift/**")).permitAll()
                     .requestMatchers(new AntPathRequestMatcher("/api/shiftPlans/**")).hasAnyAuthority("ADMIN", "MANAGER")
                     .requestMatchers(new AntPathRequestMatcher("/api/department/**")).hasAnyAuthority("ADMIN", "MANAGER")
                     .requestMatchers(new AntPathRequestMatcher("/api/**")).authenticated()

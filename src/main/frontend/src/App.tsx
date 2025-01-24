@@ -8,12 +8,14 @@ import React, {Suspense} from "react";
 import {BrowserRouter, Route, Routes} from "react-router-dom";
 import {
     AbsenceRoute,
-    DashboardRoute, DepartmentRoute,
+    DashboardRoute,
+    DepartmentRoute,
     HomePageRoute,
     LoginsRoute,
     LogoutsRoute,
     ManageUsersRoute,
-    CreatShiftplanRoute
+    CreatShiftplanRoute,
+    ShiftPlanRoute
 } from "./routes";
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
@@ -28,6 +30,7 @@ const App: React.FC = () => {
                     <Routes>
                         <Route path={LoginsRoute.url} Component={LoginsRoute.component}/>
                         <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
+                        <Route path={ShiftPlanRoute.url} Component={ShiftPlanRoute.component}/>
                         {/* Protected Routes (authentication required) */}
                         <Route element={<PrivateRoute requiredRoles={[UserxRole.ADMIN]}/>}>
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
