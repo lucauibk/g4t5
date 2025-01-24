@@ -12,7 +12,6 @@ class Absence extends React.Component {
             <div>
                 <NavbarComponent />
                 <AbsenceComponent/>
-                <FooterComponent />
             </div>
         );
     }
