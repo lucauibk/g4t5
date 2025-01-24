@@ -33,6 +33,16 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     private LocalDateTime startDate;
     private LocalDateTime endDate;
 
+    public boolean validate() {
+        if (startDate == null || endDate == null || startDate.isAfter(endDate))
+            return false;
+        for (Userx user : users) {
+            if (user.getOccupiedList().contains(startDate.toLocalDate()) || user.getOccupiedList().contains(endDate.toLocalDate()))
+                return false;
+        }
+        return true;
+    }
+
     @Override
     public int compareTo(Shift o) {
         return this.id.compareTo(o.getId());
