@@ -8,14 +8,12 @@ import React, {Suspense} from "react";
 import {BrowserRouter, Route, Routes} from "react-router-dom";
 import {
     AbsenceRoute,
-    DashboardRoute,
-    DepartmentRoute,
+    DashboardRoute, DepartmentRoute,
     HomePageRoute,
     LoginsRoute,
     LogoutsRoute,
     ManageUsersRoute,
-    CreatShiftplanRoute,
-    ShiftPlanRoute
+    CreatShiftplanRoute, ManagerCalenderRoute, ShiftPlanRoute
 } from "./routes";
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
@@ -34,6 +32,7 @@ const App: React.FC = () => {
                         {/* Protected Routes (authentication required) */}
                         <Route element={<PrivateRoute requiredRoles={[UserxRole.ADMIN]}/>}>
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
+                            <Route path={ManageUsersRoute.url} Component={ManageUsersRoute.component}/>
                         </Route>
                         <Route element={<PrivateRoute/>}>
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
@@ -41,6 +40,7 @@ const App: React.FC = () => {
                             <Route path={DashboardRoute.url} Component={DashboardRoute.component}/>
                             <Route path={DepartmentRoute.url} Component={DepartmentRoute.component}/>
                             <Route path={CreatShiftplanRoute.url} Component={CreatShiftplanRoute.component}/>
+                            <Route path={ManagerCalenderRoute.url} Component={ManagerCalenderRoute.component}/>
                             <Route path={ManageUsersRoute.url} Component={ManageUsersRoute.component}/>
 
                         </Route>

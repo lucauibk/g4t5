@@ -47,7 +47,9 @@ public class ShiftPlanController {
     @PostMapping("/{shiftPlanId}/addShift")
     public ResponseEntity<ShiftDTO> addShift(@PathVariable Long shiftPlanId, @RequestBody ShiftDTO shift) {
         try {
+
             ShiftDTO createdShift = shiftMapper.mapTo(shiftPlanService.addShift(shiftPlanId, shiftMapper.mapFrom(shift)));
+
             return ResponseEntity.ok(createdShift);
         } catch (ShiftPlanDoesNotExistException e) {
             return ResponseEntity.notFound().build();
@@ -88,4 +90,5 @@ public class ShiftPlanController {
                 .toList();
         return ResponseEntity.ok(shiftPlans);
     }
+    //getshiftplan for users without permission 
 }

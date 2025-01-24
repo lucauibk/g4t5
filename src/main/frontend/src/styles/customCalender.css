@@ -1,0 +1,46 @@
+.react-calendar {
+    border: none;
+    border-radius: 12px; /* Abgerundete Ecken */
+    background-color: #1f2937; /* Dunkler Hintergrund */
+    color: #f3f4f6; /* Helle Schriftfarbe */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.react-calendar__navigation {
+    background-color: #111827; /* Header Hintergrund */
+    color: #f3f4f6;
+    border-radius: 12px 12px 0 0; /* Abgerundete obere Ecken */
+}
+
+.react-calendar__navigation button {
+    color: #f3f4f6; /* Schriftfarbe der Buttons */
+}
+
+.react-calendar__tile {
+    border-radius: 8px; /* Abgerundete Tage */
+    background-color: transparent; /* Kein Hintergrund */
+    transition: all 0.3s ease;
+    color: #f3f4f6; /* Helle Schriftfarbe */
+}
+
+.react-calendar__tile--now {
+    background-color: rgba(59, 130, 246, 0.3); /* Markierung für heutigen Tag */
+    color: #f3f4f6;
+    border-radius: 8px;
+}
+
+.react-calendar__tile--active {
+    background-color: #3b82f6; /* Markierung für ausgewählten Tag */
+    color: white;
+    font-weight: bold;
+}
+
+.react-calendar__tile:hover {
+    background-color: rgba(59, 130, 246, 0.2); /* Hover-Effekt */
+    color: #f3f4f6;
+}
+
+.react-calendar__month-view__weekdays {
+    background-color: #111827; /* Hintergrund für Wochentage */
+    color: #9ca3af; /* Grauer Text */
+}

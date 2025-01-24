@@ -12,6 +12,7 @@ import AdminDashboard from "./views/AdminDashboard";
 import Department from "./views/Departments";
 import CreateShiftplan from "./views/CreateShiftplan";
 import ShiftPlan from "./views/ShiftPlan"
+import ManagerCalender from "./views/ManagerCalender";
 
 /**
  * Define the routes of the application.
@@ -56,4 +57,9 @@ export const DashboardRoute = {
 export const ShiftPlanRoute = {
     url: '/shiftplan',
     component: ShiftPlan
+}
+
+export const ManagerCalenderRoute ={
+    url: '/mancalender',
+    component: ManagerCalender
 }
