@@ -2,12 +2,10 @@ package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.DepartmentDTO;
 import at.qe.skeleton.dtos.ShiftDTO;
+import at.qe.skeleton.dtos.ShiftPlanDTO;
 import at.qe.skeleton.dtos.UserxDTO;
 import at.qe.skeleton.exceptions.DepartmentNotFoundException;
-import at.qe.skeleton.mappers.DepartmentMapper;
-import at.qe.skeleton.mappers.ShiftMapper;
-import at.qe.skeleton.mappers.UserxCreateMapper;
-import at.qe.skeleton.mappers.UserxMapper;
+import at.qe.skeleton.mappers.*;
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.services.DepartmentService;
 import at.qe.skeleton.services.UserxService;
@@ -34,14 +32,16 @@ public class DepartmentController {
     private final UserxService userxService;
 
     private final ShiftMapper shiftMapper;
+    private final ShiftPlanMapper shiftPlanMapper;
 
     @Autowired
-    public DepartmentController(DepartmentMapper departmentMapper, DepartmentService departmentService, UserxService userxService,UserxMapper userxMapper, ShiftMapper shiftMapper) {
+    public DepartmentController(DepartmentMapper departmentMapper, DepartmentService departmentService, UserxService userxService, UserxMapper userxMapper, ShiftMapper shiftMapper, ShiftPlanMapper shiftPlanMapper) {
         this.departmentService = departmentService;
         this.departmentMapper = departmentMapper;
         this.userxService = userxService;
         this.userxMapper = userxMapper;
         this.shiftMapper = shiftMapper;
+        this.shiftPlanMapper = shiftPlanMapper;
     }
 
     @GetMapping
@@ -82,7 +82,7 @@ public class DepartmentController {
         return department == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(departmentMapper.mapTo(department));
     }
 
-    @GetMapping("{departmentId}/weekStartDate")
+    @GetMapping("/{departmentId}/weekStartDate")
     public ResponseEntity<Collection<ShiftDTO>> getShiftsByDepartmentIdAndWeekStartDate(@PathVariable Long departmentId, @RequestBody String weekStartDate) {
         if (departmentId == null || weekStartDate == null)
             return ResponseEntity.badRequest().build();
@@ -94,7 +94,23 @@ public class DepartmentController {
                 .filter(shiftPlan -> shiftPlan.getWeekStartDate().equals(LocalDate.parse(weekStartDate, DateTimeFormatter.ofPattern("yyyy-MM-dd"))))
                 .map(ShiftPlan::getShifts)
                 .flatMap(Collection::stream).toList();
-        return shifts.isEmpty() ? ResponseEntity.notFound().build() : ResponseEntity.ok(shifts.stream().map(shiftMapper::mapTo).toList());
+        return shifts.isEmpty() ?  ResponseEntity.notFound().build() : ResponseEntity.ok(shifts.stream().map(shiftMapper::mapTo).toList());
+    }
+
+    @GetMapping("/shiftPlan/{departmentId}/weekStartDate")
+    public ResponseEntity<Collection<ShiftPlanDTO>> getShiftPlanByDepartmentIdAndWeekStartDate(@PathVariable Long departmentId, @RequestBody String weekStartDate) {
+        if (departmentId == null || weekStartDate == null)
+            return ResponseEntity.badRequest().build();
+        Optional<Department> department = departmentService.getDepartmentById(departmentId);
+        if (department.isEmpty())
+            return ResponseEntity.notFound().build();
+        Collection<ShiftPlan> shiftPlans = department.get().getShiftPlans();
+        Collection<ShiftPlan> filtered = shiftPlans.stream()
+                .filter(sp -> sp.getWeekStartDate().equals(LocalDate.parse(weekStartDate, DateTimeFormatter.ofPattern("yyyy-MM-dd"))))
+                .toList();
+        return filtered.isEmpty() ?
+                ResponseEntity.notFound().build() :
+                ResponseEntity.ok(filtered.stream().map(shiftPlanMapper::mapTo).toList());
     }
 
     @PostMapping("/save")

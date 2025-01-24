@@ -33,7 +33,7 @@ const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({ startDate, departmentId 
         const dayNames = getDayNames(startDate);
 
         return (
-            <table className="table-auto border-collapse border border-gray-300 w-full text-sm text-left">
+            <table className="min-w-max table-auto border-collapse border border-gray-300 w-full text-sm text-left">
                 <thead>
                 <tr className="bg-gray-100">
                     <th className="border border-gray-300 px-4 py-2">Mitarbeiter</th>
@@ -113,7 +113,14 @@ const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({ startDate, departmentId 
     return (
         <div className="p-4">
             <h2 className="text-xl font-bold mb-4">Schichtplan für die Woche ab {startDate}</h2>
-            {loading ? <p>Loading...</p> : renderGrid()}
+            {loading ? (
+                <p>Loading...</p>
+            ) : (
+                // Wichtig für Responsiveness: overflow-x-auto
+                <div className="overflow-x-auto">
+                    {renderGrid()}
+                </div>
+            )}
         </div>
     );
 };
