@@ -11,7 +11,8 @@ import {
     ManageUsersRoute,
     DepartmentRoute,
     CreatShiftplanRoute,
-    ManagerCalenderRoute
+    ManagerCalenderRoute,
+    ShiftPlanRoute
 } from "../routes";
 import {useUser} from "../Contexts/AuthenticatedUserContext";
 import {UserxRole} from "../DTO/Userx";
@@ -28,7 +29,9 @@ const NavbarComponent: React.FC = () => {
 
     const items = [{
         label: 'Staff Management System', icon: '', url: HomePageRoute.url
-    }, {
+    },
+        {label: 'My Shifts', icon:'', url: ShiftPlanRoute.url},
+        {
         label: '', icon: 'pi pi-star',
         items: [
             {label: 'Manage Users', icon: 'pi pi-star', url: ManageUsersRoute.url},

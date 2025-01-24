@@ -66,7 +66,6 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     }
 
     public LocalDateTime getStartDate() {
-
         return startDate;
     }
 
@@ -75,7 +74,6 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     }
 
     public void setStartDate(LocalDateTime startDate) {
-
         this.startDate = startDate;
     }
 
