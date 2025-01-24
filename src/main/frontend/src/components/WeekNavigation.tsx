@@ -10,22 +10,26 @@ const WeekNavigation: React.FC<WeekNavigationProps> = ({
                                                            onChangeWeek,
                                                        }) => {
     return (
-        <div className="flex justify-between items-center mb-4">
-            <button
-                onClick={() => onChangeWeek("previous")}
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600"
-            >
-                Previous Week
-            </button>
+        <div className="flex justify-center items-center mb-4">
+            <div className="group mr-10">
+                <button
+                    onClick={() => onChangeWeek("previous")}
+                    className="btn-fancy"
+                >
+                    <span className="btn-fancy-content"> prev </span>
+                </button>
+            </div>
             <h2 className="text-lg font-semibold">
                 Week of {currentWeekStart.toISOString().split("T")[0]}
             </h2>
-            <button
-                onClick={() => onChangeWeek("next")}
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600"
-            >
-                Next Week
-            </button>
+            <div className="group ml-10">
+                <button
+                    onClick={() => onChangeWeek("next")}
+                    className="btn-fancy"
+                >
+                    <span className="btn-fancy-content"> prev </span>
+                </button>
+            </div>
         </div>
     );
 };

@@ -11,11 +11,11 @@ const AdminDashboard: React.FC = () => {
     const departments = getUpdatedDummyDepartments();
 
     return (
-        <div>
+        <div className="bg-customBlack-light">
             <NavbarComponent />
 
-            <div className="h-screen bg-customWhite-middle">
-                <div className="h-[40%] ">
+            <div className="">
+                <div className=" ">
                     <Remember
                         onMount={() => handleShowFooter(true)}
                         onUnmount={() => handleShowFooter(false)}
@@ -23,7 +23,7 @@ const AdminDashboard: React.FC = () => {
                         departments={departments}
                     />
                 </div>
-                <div className="h-screen bg-customWhite-middle">
+                <div className="">
                     <DaysOverview />
                 </div>
             </div>
