@@ -24,7 +24,7 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     @ManyToOne(optional = false, cascade = CascadeType.MERGE)
     private ShiftPlan shiftPlan;
 
-    @ManyToMany(cascade = CascadeType.ALL)
+    @ManyToMany(cascade = CascadeType.MERGE)
     @JoinTable(name = "shift_userx", joinColumns = @JoinColumn(name = "shift_id"), inverseJoinColumns = @JoinColumn(name = "userx_id"))
     @JsonManagedReference
     @JsonIgnore
