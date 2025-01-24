@@ -18,7 +18,7 @@ public class ShiftPlan implements Persistable<Long>, Serializable, Comparable<Sh
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = true)
     private Department department;
 
     @ElementCollection(targetClass = ShiftPlanStatus.class, fetch = FetchType.EAGER)

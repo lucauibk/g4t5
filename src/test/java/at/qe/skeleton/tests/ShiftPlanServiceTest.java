@@ -2,6 +2,7 @@ package at.qe.skeleton.tests;
 
 import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
 import at.qe.skeleton.exceptions.ShiftPlanDoesNotExistException;
+import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.ShiftPlan;
 import at.qe.skeleton.repositories.ShiftPlanRepository;
@@ -109,7 +110,7 @@ public class ShiftPlanServiceTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"ADMIN"})
     @Transactional
-    public void testRemoveShift() throws ShiftPlanDoesNotExistException, ShiftDoesNotExistException {
+    public void testRemoveShift() throws ShiftPlanDoesNotExistException, ShiftDoesNotExistException, UserDoesNotExistException {
         ShiftPlan s = new ShiftPlan();
         Assertions.assertTrue(departmentService.hasDepartment(1L), "Department should exist");
         s.setDepartment(departmentService.getDepartmentById(1L).orElse(null));

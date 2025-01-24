@@ -21,7 +21,7 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     @Column(nullable = false)
     private int employeesNeeded = 1;
 
-    @ManyToOne(optional = false, cascade = CascadeType.ALL)
+    @ManyToOne(optional = false, cascade = CascadeType.MERGE)
     private ShiftPlan shiftPlan;
 
     @ManyToMany(cascade = CascadeType.ALL)
@@ -30,10 +30,7 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     @JsonIgnore
     private List<Userx> users = new ArrayList<>();
 
-    @CreationTimestamp
     private LocalDateTime startDate;
-
-    @CreationTimestamp
     private LocalDateTime endDate;
 
     @Override

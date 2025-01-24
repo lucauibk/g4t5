@@ -128,12 +128,6 @@
     font-weight: bold;
 }
 
-.department-list__row--body:nth-child(even) {
-}
-
-.department-list__row--body:nth-child(odd) {
-}
-
 .department-list__cell--name {
     font-weight: bold;
 }
@@ -141,7 +135,10 @@
 .department-list__cell--manager {
     font-style: italic;
 }
-
-.department-list__cell--employees {
+.department-list__delete-btn {
+    background-color: var(--primary-red);
+    color: white;
+    width: 100%;
 }
+
 
