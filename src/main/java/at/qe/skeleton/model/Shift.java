@@ -30,10 +30,10 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     @JsonIgnore
     private List<Userx> users = new ArrayList<>();
 
-    @CreationTimestamp
+
     private LocalDateTime startDate;
 
-    @CreationTimestamp
+
     private LocalDateTime endDate;
 
     @Override
@@ -66,6 +66,7 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     }
 
     public LocalDateTime getStartDate() {
+
         return startDate;
     }
 
@@ -74,6 +75,7 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     }
 
     public void setStartDate(LocalDateTime startDate) {
+
         this.startDate = startDate;
     }
 

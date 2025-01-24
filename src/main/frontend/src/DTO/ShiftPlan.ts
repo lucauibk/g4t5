@@ -2,8 +2,8 @@
 import { Shift } from './Shift';
 export enum ShiftPlanStatus {
     IN_DRAFT = 'IN_DRAFT',
-    APPROVED = 'APPROVED',
-    FINALIZED = 'FINALIZED'
+    PUBLISHED = 'PUBLISHED',
+    DEACTIVATED = 'DEACTIVATED'
 
 }
 /**

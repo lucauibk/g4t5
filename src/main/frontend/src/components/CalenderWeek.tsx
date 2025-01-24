@@ -106,13 +106,13 @@ const CalendarWeek: React.FC<CalendarWeekProps> = ({ weekDays, shifts, onShiftCl
 
 
     return (
-        <div className="flex">
+        <div className="flex ">
             {/* Hours Column */}
-            <div className="flex flex-col w-16">
+            <div className="flex flex-col w-40 ">
                 {getHours().map((hour) => (
                     <div
                         key={hour}
-                        className="h-12 border-b border-width-1 border-customWhite-light flex items-center justify-end pr-2 text-customWhite-dark"
+                        className="h-12 border-b-2    border-customBlack-dark flex items-center justify-end pr-2 text-customWhite-dark"
                     >
                         {hour}
                     </div>
@@ -120,24 +120,22 @@ const CalendarWeek: React.FC<CalendarWeekProps> = ({ weekDays, shifts, onShiftCl
             </div>
 
             {/* Day Columns */}
-            <div className="flex-1 grid grid-cols-7 gap-2">
+            <div className="flex-1 grid grid-cols-7 ">
                 {weekDays.map((day) => (
                     <div
                         key={day.toISOString()}
-                        className="relative border border-gray-600"
-                        style={{ borderColor: "rgba(255, 255, 255, 0.2)" }}
+                        className="relative border-4 border-customBlack-dark"
+
                     >
-                        <h3 className="text-center bg-customBlack-middle text-sm font-bold p-1 text-customWhite-middle">
+                        <h3 className="text-center   text-xl border border-customBlack-dark font-bold p-1 text-customWhite-middle">
                             {day.toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })}
                         </h3>
                         <div className="relative">
                             {getHours().map((_, index) => (
                                 <div
                                     key={index}
-                                    className="h-12 border-b"
-                                    style={{
-                                        borderColor: "rgba(255, 255, 255, 0.2)",
-                                    }}
+                                    className="h-12 border-b border-customBlack-dark"
+
                                 />
                             ))}
                             {renderShiftsForDay(day)}

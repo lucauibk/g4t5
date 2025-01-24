@@ -3,6 +3,7 @@ import { format, addWeeks, subWeeks, startOfWeek, endOfWeek, eachDayOfInterval }
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 
+import {FaCheckCircle, FaRegCircle, FaTimes, FaTimesCircle} from "react-icons/fa";
 import NavbarComponent from "../components/NavbarComponent";
 import DepartmentCRUD from "../utilities/DepartmentCRUD";
 import ShitplanCRUD from "../utilities/ShitplanCRUD";
@@ -13,6 +14,9 @@ import Modal from "../components/Modal";
 import "../styles/customCalender.css"
 import AddShiftModal from "../components/AddShiftModal";
 import {useUser} from "../Contexts/AuthenticatedUserContext";
+import {RiDraftLine} from "react-icons/ri";
+import {MdPublic} from "react-icons/md";
+import {GiCancel} from "react-icons/gi";
 
 // Child Components
 
@@ -31,6 +35,36 @@ const CalendarWeekView: React.FC = () => {
     const weekDays = eachDayOfInterval({ start: startOfCurrentWeek, end: endOfCurrentWeek });
     const [isAddShiftModalOpen, setIsAddShiftModalOpen] = useState(false);
     const [shiftPlans, setShiftPlans] = useState<any[]>([]); // Speichert alle ShiftPläne
+    const [selectedStatus, setSelectedStatus] = useState<string>("PUBLISHED");
+    const [filteredShiftPlans, setFilteredShiftPlans] = useState<any[]>([]);
+    const [isActive, setIsActive] = useState(false);
+
+
+
+    const handleStatusChange = (newStatus: string) => {
+        console.log(newStatus)
+        setSelectedStatus(newStatus);
+    };
+
+    /**
+     * Filter shifts based on the selected status
+     */
+    useEffect(() => {
+        const filterShiftPlansByStatus = () => {
+            const flattenedShiftPlans = shiftPlans.flat(); // Flatten the array
+            const filteredPlans = flattenedShiftPlans.filter((plan: any) =>
+                Array.isArray(plan.status) && plan.status.includes(selectedStatus)
+            );
+
+            const filteredShifts = filteredPlans.flatMap((plan: any) => plan.shifts || []);
+            setShifts(filteredShifts);
+        };
+
+        filterShiftPlansByStatus();
+    }, [selectedStatus, shiftPlans]);
+
+
+
 
 
 
@@ -70,6 +104,7 @@ const CalendarWeekView: React.FC = () => {
 
             const departmentShiftPlans = await Promise.all(promises);
 
+
             // Behalte alle ShiftPläne und ihre zugehörigen Schichten
             setShiftPlans(departmentShiftPlans);
 
@@ -97,7 +132,7 @@ const CalendarWeekView: React.FC = () => {
         };
 
         loadShiftsAndPlans();
-    }, [selectedDepartments, currentWeek, departments]);
+    }, [selectedDepartments, currentWeek, departments,selectedStatus]);
 
     /**
      * Handlers
@@ -125,7 +160,9 @@ const CalendarWeekView: React.FC = () => {
     };
     const handleAddShift = async (newShift: any) => {
         try {
-            console.log(newShift)
+
+
+            console.log("HE: ",newShift)
             const response = await axios.post(`/api/shiftPlans/${newShift.shiftPlanId}/addShift`, newShift,
                 {
                     headers: {
@@ -191,17 +228,10 @@ const CalendarWeekView: React.FC = () => {
     return (
         <div className="bg-customBlack-light min-h-screen">
             <NavbarComponent/>
-            <div className="flex justify-between items-center mb-4">
-                <button
-                    onClick={() => setIsAddShiftModalOpen(true)}
-                    className="bg-green-600 text-white px-4 py-2 rounded-md shadow-md"
-                >
-                    Schicht Hinzufügen
-                </button>
-            </div>
 
-            <div className="flex bg-customBlack-light text-customWhite-light p-4">
+            <div className="text-customWhite-light p-20 pb-40 ">
                 {/* --- SIDEBAR --- */}
+                <div className="flex justify-center   w-full pb-40 ">
                 <CalendarSidebar
                     currentWeek={currentWeek}
                     handleCalendarChange={handleCalendarChange}
@@ -209,19 +239,85 @@ const CalendarWeekView: React.FC = () => {
                     selectedDepartments={selectedDepartments}
                     toggleDepartment={toggleDepartment}
                 />
+                    <div className="flex justify-between items-center mb-4">
+
+                        <div className="flex-col-1 rounded-lg overflow-hidden justify-center shadow-custom-white p-20 mr-10">
+                        <div className="group">
+                            <button onClick={() => setIsAddShiftModalOpen(true)} className="btn-fancy mb-20">
+                                <span className="btn-fancy-content">Add Shift</span>
+                            </button>
+                        <div>
+                                <button onClick={() => setIsAddShiftModalOpen(true)} className="btn-fancy">
+                                    <span className="btn-fancy-content">Validieren</span>
+                                </button>
+                        </div>
+
+                        </div>
+                        </div>
+
+                        <div className="flex justify-center items-center  mt-4 space-x-10 rounded-lg overflow-hidden justify-center shadow-custom-white p-20 mr-10">
+                            {/* Published */}
+                            <button
+                                className={`text-5xl bg-transparent ${
+                                    selectedStatus === "PUBLISHED"
+                                        ? "text-green-400 drop-shadow-[0_0_10px_rgba(0,255,0,0.7)]"
+                                        : "text-red-400   drop-shadow-[0_0_10px_rgba(255,0,0,0.7)]"
+                                }`}
+                                onClick={() => handleStatusChange("PUBLISHED")}
+                                title="PUBLISHED"
+                            >
+                                <MdPublic/>
+                            </button>
+
+                            {/* In Draft */}
+                            <button
+                                className={`text-5xl ${
+                                    selectedStatus === "IN_DRAFT"
+                                        ? "text-green-400 drop-shadow-[0_0_10px_rgba(0,255,0,0.7)]"
+                                        : "text-red-400   drop-shadow-[0_0_10px_rgba(255,0,0,0.7)]"
+                                }`}
+                                onClick={() => handleStatusChange("IN_DRAFT")}
+                                title="IN_DRAFT"
+                            >
+                                <RiDraftLine/>
+                            </button>
+
+                            {/* Deactivated */}
+                            <button
+                                className={`text-5xl cursor-pointer transition duration-300  ${
+                                    selectedStatus === "DEACTIVATED"
+                                        ? "text-green-400 drop-shadow-[0_0_10px_rgba(0,255,0,0.7)]"
+                                        : "text-red-400   drop-shadow-[0_0_10px_rgba(255,0,0,0.7)]"
+                                }`}
+                                onClick={() => handleStatusChange("DEACTIVATED")}
+                                title="DEACTIVATED"
+                            >
+                                <FaTimes/>
+                            </button>
+                        </div>
+
+
+                    </div>
+                </div>
 
                 {/* --- MAIN CALENDAR CONTENT --- */}
-                <div className="flex-1">
-                    <div className="flex justify-between items-center mb-4">
-                        <button onClick={handlePrevWeek} className="bg-customRed-dark text-white px-4 py-2 rounded-md">
-                            Vorherige Woche
-                        </button>
-                        <h2 className="text-lg font-bold">
+                <div className="flex-1 pl-20">
+                    <div className="flex justify-center items-center mb-10">
+                        <div className="group mr-10">
+                            <button onClick={handlePrevWeek} className="btn-fancy">
+                                <span className="btn-fancy-content"> prev </span>
+                            </button>
+                        </div>
+
+
+                        <h2 className="text-xl font-bold">
                             {format(startOfCurrentWeek, "dd.MM.yyyy")} - {format(endOfCurrentWeek, "dd.MM.yyyy")}
                         </h2>
-                        <button onClick={handleNextWeek} className="bg-customRed-dark text-white px-4 py-2 rounded-md">
-                            Nächste Woche
-                        </button>
+                        <div className="group ml-10">
+                            <button onClick={handleNextWeek} className="btn-fancy">
+                                <span className="btn-fancy-content"> next </span>
+                            </button>
+                        </div>
                     </div>
 
                     <CalendarWeek
