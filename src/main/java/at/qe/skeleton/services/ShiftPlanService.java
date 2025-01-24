@@ -5,6 +5,7 @@ import at.qe.skeleton.exceptions.ShiftPlanDoesNotExistException;
 import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.ShiftPlan;
+import at.qe.skeleton.model.ShiftPlanStatus;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.ShiftPlanRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,9 +14,17 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 
 @Component
@@ -91,7 +100,54 @@ public class ShiftPlanService {
     public boolean validateShiftPlan(Long shiftPlanId) throws ShiftPlanDoesNotExistException {
         ShiftPlan shiftPlan = shiftPlanRepository.findById(shiftPlanId)
                 .orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));
-        return shiftPlan.getShifts().stream().noneMatch(shift -> shift.getUsers().size() != shift.getEmployeesNeeded());
+        Collection<Shift> shifts = shiftPlan.getShifts();
+        boolean result = !shifts.isEmpty() && shifts.stream().allMatch(Shift::validate) && shifts.stream().noneMatch(shift -> shift.getUsers().size() != shift.getEmployeesNeeded());
+        if (result) {
+            shiftPlan.setStatus(new HashSet<>(Set.of(ShiftPlanStatus.PUBLISHED)));
+            saveShiftPlan(shiftPlan);
+        }
+        return result;
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
+    public ShiftPlan copyOldShiftPlan(Long oldShiftPlanId, String newShiftPlanWeekStartDate) throws ShiftPlanDoesNotExistException {
+        ShiftPlan oldShiftPlan = shiftPlanRepository.findById(oldShiftPlanId)
+                .orElseThrow(() -> new ShiftPlanDoesNotExistException(oldShiftPlanId));
+        ShiftPlan newShiftPlan = new ShiftPlan();
+        newShiftPlan.setDepartment(oldShiftPlan.getDepartment());
+        newShiftPlan.setShifts(new ArrayList<>(oldShiftPlan.getShifts()));
+        newShiftPlan.setStatus(new HashSet<>(oldShiftPlan.getStatus()));
+        newShiftPlan.setWeekStartDate(LocalDate.parse(newShiftPlanWeekStartDate, DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+
+        LocalDate newWeekStartDate = newShiftPlan.getWeekStartDate();
+
+        newShiftPlan.setStatus(Set.of(ShiftPlanStatus.IN_DRAFT));
+
+        BiFunction<LocalDateTime, Duration, Duration> getDurationOffset = (LocalDateTime currentStartDate, Duration duration) -> switch (currentStartDate.getDayOfWeek()) {
+            case DayOfWeek.MONDAY -> duration.plusDays(0);
+            case DayOfWeek.TUESDAY -> duration.plusDays(1);
+            case DayOfWeek.WEDNESDAY -> duration.plusDays(2);
+            case DayOfWeek.THURSDAY -> duration.plusDays(3);
+            case DayOfWeek.FRIDAY -> duration.plusDays(4);
+            case DayOfWeek.SATURDAY -> duration.plusDays(5);
+            case DayOfWeek.SUNDAY -> duration.plusDays(6);
+        };
+
+        newShiftPlan.getShifts().forEach(shift -> {
+            LocalDateTime currentStartDate = shift.getStartDate();
+            Duration duration = Duration.between(currentStartDate, newWeekStartDate.atStartOfDay());
+            duration = getDurationOffset.apply(currentStartDate, duration);
+            shift.setStartDate(currentStartDate.plus(duration));
+
+            LocalDateTime currentEndDate = shift.getEndDate();
+            duration = Duration.between(currentEndDate, newWeekStartDate.atStartOfDay());
+            duration = getDurationOffset.apply(currentEndDate, duration);
+            shift.setEndDate(currentEndDate.plus(duration));
+
+            shiftService.saveShift(shift);
+        });
+
+        return createShiftPlan(newShiftPlan);
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")

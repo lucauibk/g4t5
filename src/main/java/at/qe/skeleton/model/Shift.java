@@ -30,11 +30,18 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     @JsonIgnore
     private List<Userx> users = new ArrayList<>();
 
-
     private LocalDateTime startDate;
-
-
     private LocalDateTime endDate;
+
+    public boolean validate() {
+        if (startDate == null || endDate == null || startDate.isAfter(endDate) || users.isEmpty())
+            return false;
+        for (Userx user : users) {
+            if (!user.getOccupiedList().contains(startDate.toLocalDate())) //start date suffices
+                return false;
+        }
+        return true;
+    }
 
     @Override
     public int compareTo(Shift o) {

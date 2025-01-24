@@ -66,6 +66,16 @@ public class ShiftPlanController {
         }
     }
 
+    @GetMapping("/{oldShiftPlanId}/copy/{newShiftPlanWeekStartDate}")
+    public ResponseEntity<ShiftPlanDTO> copyOldShiftPlanAndCreateNew(@PathVariable Long oldShiftPlanId, @PathVariable String newShiftPlanWeekStartDate) {
+        try {
+            ShiftPlan s = shiftPlanService.copyOldShiftPlan(oldShiftPlanId, newShiftPlanWeekStartDate);
+            return ResponseEntity.ok().body(shiftPlanMapper.mapTo(s));
+        } catch (ShiftPlanDoesNotExistException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     @GetMapping
     public ResponseEntity<Collection<ShiftPlanDTO>> getAllShiftPlans() {
         var s = shiftPlanService.getAllShiftPlans().stream().map(shiftPlanMapper::mapTo).toList();
