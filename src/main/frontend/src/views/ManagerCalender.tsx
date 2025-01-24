@@ -1,9 +1,21 @@
 import React, { useEffect, useState } from "react";
-import { format, addWeeks, subWeeks, startOfWeek, endOfWeek, eachDayOfInterval } from "date-fns";
+import {
+    format,
+    addWeeks,
+    subWeeks,
+    startOfWeek,
+    endOfWeek,
+    eachDayOfInterval,
+} from "date-fns";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 
-import {FaCheckCircle, FaRegCircle, FaTimes, FaTimesCircle} from "react-icons/fa";
+import {
+    FaCheckCircle,
+    FaRegCircle,
+    FaTimes,
+    FaTimesCircle,
+} from "react-icons/fa";
 import NavbarComponent from "../components/NavbarComponent";
 import DepartmentCRUD from "../utilities/DepartmentCRUD";
 import ShitplanCRUD from "../utilities/ShitplanCRUD";
@@ -11,15 +23,12 @@ import axios from "axios";
 import CalendarSidebar from "../components/CalenderSidebar";
 import CalendarWeek from "../components/CalenderWeek";
 import Modal from "../components/Modal";
-import "../styles/customCalender.css"
+import "../styles/customCalender.css";
 import AddShiftModal from "../components/AddShiftModal";
-import {useUser} from "../Contexts/AuthenticatedUserContext";
-import {RiDraftLine} from "react-icons/ri";
-import {MdPublic} from "react-icons/md";
-import {GiCancel} from "react-icons/gi";
-
-// Child Components
-
+import { useUser } from "../Contexts/AuthenticatedUserContext";
+import { RiDraftLine } from "react-icons/ri";
+import { MdPublic } from "react-icons/md";
+import ValidationModal from "../components/ValidationModal";
 
 const CalendarWeekView: React.FC = () => {
     const managerId = 2; // Beispiel-Manager-ID
@@ -28,21 +37,24 @@ const CalendarWeekView: React.FC = () => {
     const [shifts, setShifts] = useState<any[]>([]);
     const [currentWeek, setCurrentWeek] = useState(new Date());
     const [selectedShift, setSelectedShift] = useState<any>(null);
-    const {currentUser} = useUser();
+    const { currentUser } = useUser();
     // Calculate start/end of the current week
     const startOfCurrentWeek = startOfWeek(currentWeek, { weekStartsOn: 1 });
     const endOfCurrentWeek = endOfWeek(currentWeek, { weekStartsOn: 1 });
-    const weekDays = eachDayOfInterval({ start: startOfCurrentWeek, end: endOfCurrentWeek });
+    const weekDays = eachDayOfInterval({
+        start: startOfCurrentWeek,
+        end: endOfCurrentWeek,
+    });
     const [isAddShiftModalOpen, setIsAddShiftModalOpen] = useState(false);
     const [shiftPlans, setShiftPlans] = useState<any[]>([]); // Speichert alle ShiftPläne
     const [selectedStatus, setSelectedStatus] = useState<string>("PUBLISHED");
     const [filteredShiftPlans, setFilteredShiftPlans] = useState<any[]>([]);
     const [isActive, setIsActive] = useState(false);
-
-
+    const [isAddValidationModalOpen, setIsAddValidationModalOpen] =
+        useState(false);
 
     const handleStatusChange = (newStatus: string) => {
-        console.log(newStatus)
+        console.log(newStatus);
         setSelectedStatus(newStatus);
     };
 
@@ -52,23 +64,35 @@ const CalendarWeekView: React.FC = () => {
     useEffect(() => {
         const filterShiftPlansByStatus = () => {
             const flattenedShiftPlans = shiftPlans.flat(); // Flatten the array
-            const filteredPlans = flattenedShiftPlans.filter((plan: any) =>
-                Array.isArray(plan.status) && plan.status.includes(selectedStatus)
+            const filteredPlans = flattenedShiftPlans.filter(
+                (plan: any) =>
+                    Array.isArray(plan.status) && plan.status.includes(selectedStatus)
             );
 
-            const filteredShifts = filteredPlans.flatMap((plan: any) => plan.shifts || []);
+            const filteredShifts = filteredPlans.flatMap(
+                (plan: any) => plan.shifts || []
+            );
             setShifts(filteredShifts);
         };
 
         filterShiftPlansByStatus();
     }, [selectedStatus, shiftPlans]);
 
-
-
-
-
-
-
+    const handleValidateShiftPlan = async (shiftPlanId: number) => {
+        try {
+            const response = await axios.get(`/api/shiftPlans/${shiftPlanId}/validate`, {
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            });
+            console.log("Validation successful:", response.data);
+            setIsAddValidationModalOpen(false)
+            alert("ShiftPlan erfolgreich validiert!");
+        } catch (error) {
+            console.error("Fehler bei der Validierung des ShiftPlans:", error);
+            alert("Fehler bei der Validierung des ShiftPlans.");
+        }
+    };
 
     /**
      * Fetch all departments for the manager
@@ -80,7 +104,9 @@ const CalendarWeekView: React.FC = () => {
                 return; // Prevent further execution if `currentUser?.id` is undefined
             }
 
-            const data = await DepartmentCRUD.fetchDepartmentsForManager(currentUser?.id);
+            const data = await DepartmentCRUD.fetchDepartmentsForManager(
+                currentUser?.id
+            );
             setDepartments(data);
             setSelectedDepartments(data.map((dep: any) => dep.id)); // Initially select all departments
         };
@@ -104,7 +130,6 @@ const CalendarWeekView: React.FC = () => {
 
             const departmentShiftPlans = await Promise.all(promises);
 
-
             // Behalte alle ShiftPläne und ihre zugehörigen Schichten
             setShiftPlans(departmentShiftPlans);
 
@@ -121,7 +146,9 @@ const CalendarWeekView: React.FC = () => {
 
             // Füge Farben hinzu
             const shiftsWithColors = shiftsForWeek.map((shift: any) => {
-                const department = departments.find((dep) => dep.id === shift.departmentId);
+                const department = departments.find(
+                    (dep) => dep.id === shift.departmentId
+                );
                 return {
                     ...shift,
                     color: department?.color || "#ffffff",
@@ -132,7 +159,7 @@ const CalendarWeekView: React.FC = () => {
         };
 
         loadShiftsAndPlans();
-    }, [selectedDepartments, currentWeek, departments,selectedStatus]);
+    }, [selectedDepartments, currentWeek, departments, selectedStatus]);
 
     /**
      * Handlers
@@ -151,7 +178,9 @@ const CalendarWeekView: React.FC = () => {
 
     const toggleDepartment = (departmentId: number) => {
         setSelectedDepartments((prev) =>
-            prev.includes(departmentId) ? prev.filter((id) => id !== departmentId) : [...prev, departmentId]
+            prev.includes(departmentId)
+                ? prev.filter((id) => id !== departmentId)
+                : [...prev, departmentId]
         );
     };
 
@@ -160,10 +189,10 @@ const CalendarWeekView: React.FC = () => {
     };
     const handleAddShift = async (newShift: any) => {
         try {
-
-
-            console.log("HE: ",newShift)
-            const response = await axios.post(`/api/shiftPlans/${newShift.shiftPlanId}/addShift`, newShift,
+            console.log("HE: ", newShift);
+            const response = await axios.post(
+                `/api/shiftPlans/${newShift.shiftPlanId}/addShift`,
+                newShift,
                 {
                     headers: {
                         "Content-Type": "application/json",
@@ -177,7 +206,11 @@ const CalendarWeekView: React.FC = () => {
         }
     };
 
-    const handleRemoveUser = async (userId: number, shiftId: number, date: string) => {
+    const handleRemoveUser = async (
+        userId: number,
+        shiftId: number,
+        date: string
+    ) => {
         try {
             // 1. Remove user from shift
             await axios.delete(`/api/shift/remove/${userId}/from/${shiftId}`);
@@ -186,7 +219,10 @@ const CalendarWeekView: React.FC = () => {
             setShifts((prevShifts) =>
                 prevShifts.map((shift) =>
                     shift.id === shiftId
-                        ? { ...shift, users: shift.users.filter((user: any) => user.id !== userId) }
+                        ? {
+                            ...shift,
+                            users: shift.users.filter((user: any) => user.id !== userId),
+                        }
                         : shift
                 )
             );
@@ -202,11 +238,17 @@ const CalendarWeekView: React.FC = () => {
             // 4. Update modal data if open
             setSelectedShift((prevShift: any) =>
                 prevShift?.id === shiftId
-                    ? { ...prevShift, users: prevShift.users.filter((user: any) => user.id !== userId) }
+                    ? {
+                        ...prevShift,
+                        users: prevShift.users.filter((user: any) => user.id !== userId),
+                    }
                     : prevShift
             );
         } catch (error) {
-            console.error(`Failed to remove user ${userId} from shift ${shiftId}:`, error);
+            console.error(
+                `Failed to remove user ${userId} from shift ${shiftId}:`,
+                error
+            );
         }
     };
 
@@ -216,43 +258,54 @@ const CalendarWeekView: React.FC = () => {
             await axios.delete(`/api/shiftPlans/${shiftPlanId}/remove/${shiftId}`);
 
             // 2. Update local state
-            setShifts((prevShifts) => prevShifts.filter((shift) => shift.id !== shiftId));
+            setShifts((prevShifts) =>
+                prevShifts.filter((shift) => shift.id !== shiftId)
+            );
 
             // 3. Close the modal
             setSelectedShift(null);
         } catch (error) {
-            console.error(`Failed to remove shift ${shiftId} from shift plan ${shiftPlanId}:`, error);
+            console.error(
+                `Failed to remove shift ${shiftId} from shift plan ${shiftPlanId}:`,
+                error
+            );
         }
     };
 
     return (
         <div className="bg-customBlack-light min-h-screen">
-            <NavbarComponent/>
+            <NavbarComponent />
 
             <div className="text-customWhite-light p-20 pb-40 ">
                 {/* --- SIDEBAR --- */}
                 <div className="flex justify-center   w-full pb-40 ">
-                <CalendarSidebar
-                    currentWeek={currentWeek}
-                    handleCalendarChange={handleCalendarChange}
-                    departments={departments}
-                    selectedDepartments={selectedDepartments}
-                    toggleDepartment={toggleDepartment}
-                />
+                    <CalendarSidebar
+                        currentWeek={currentWeek}
+                        handleCalendarChange={handleCalendarChange}
+                        departments={departments}
+                        selectedDepartments={selectedDepartments}
+                        toggleDepartment={toggleDepartment}
+                    />
                     <div className="flex justify-between items-center mb-4">
-
                         <div className="flex-col-1 rounded-lg overflow-hidden justify-center shadow-custom-white p-20 mr-10">
-                        <div className="group">
-                            <button onClick={() => setIsAddShiftModalOpen(true)} className="btn-fancy mb-20">
-                                <span className="btn-fancy-content">Add Shift</span>
-                            </button>
-                        <div>
-                                <button onClick={() => setIsAddShiftModalOpen(true)} className="btn-fancy">
-                                    <span className="btn-fancy-content">Validieren</span>
+                            <div className="group">
+                                <button
+                                    onClick={() => setIsAddShiftModalOpen(true)}
+                                    className="btn-fancy mb-20"
+                                >
+                                    <span className="btn-fancy-content">Add Shift</span>
                                 </button>
-                        </div>
-
-                        </div>
+                            </div>
+                            <div className="group">
+                                <div>
+                                    <button
+                                        onClick={() => setIsAddValidationModalOpen(true)}
+                                        className="btn-fancy"
+                                    >
+                                        <span className="btn-fancy-content">Validieren</span>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
 
                         <div className="flex justify-center items-center  mt-4 space-x-10 rounded-lg overflow-hidden justify-center shadow-custom-white p-20 mr-10">
@@ -266,7 +319,7 @@ const CalendarWeekView: React.FC = () => {
                                 onClick={() => handleStatusChange("PUBLISHED")}
                                 title="PUBLISHED"
                             >
-                                <MdPublic/>
+                                <MdPublic />
                             </button>
 
                             {/* In Draft */}
@@ -279,7 +332,7 @@ const CalendarWeekView: React.FC = () => {
                                 onClick={() => handleStatusChange("IN_DRAFT")}
                                 title="IN_DRAFT"
                             >
-                                <RiDraftLine/>
+                                <RiDraftLine />
                             </button>
 
                             {/* Deactivated */}
@@ -292,11 +345,9 @@ const CalendarWeekView: React.FC = () => {
                                 onClick={() => handleStatusChange("DEACTIVATED")}
                                 title="DEACTIVATED"
                             >
-                                <FaTimes/>
+                                <FaTimes />
                             </button>
                         </div>
-
-
                     </div>
                 </div>
 
@@ -309,9 +360,9 @@ const CalendarWeekView: React.FC = () => {
                             </button>
                         </div>
 
-
                         <h2 className="text-xl font-bold">
-                            {format(startOfCurrentWeek, "dd.MM.yyyy")} - {format(endOfCurrentWeek, "dd.MM.yyyy")}
+                            {format(startOfCurrentWeek, "dd.MM.yyyy")} -{" "}
+                            {format(endOfCurrentWeek, "dd.MM.yyyy")}
                         </h2>
                         <div className="group ml-10">
                             <button onClick={handleNextWeek} className="btn-fancy">
@@ -336,7 +387,6 @@ const CalendarWeekView: React.FC = () => {
                 onRemoveShift={handleRemoveShift}
             />
 
-
             {/* Modal zum Hinzufügen einer Schicht */}
             {isAddShiftModalOpen && (
                 <AddShiftModal
@@ -345,6 +395,18 @@ const CalendarWeekView: React.FC = () => {
                     departments={departments}
                     shiftPlans={shiftPlans} // Übergib alle ShiftPläne
                     weekStartDate={startOfCurrentWeek}
+                    selectedStatus={selectedStatus}
+                />
+            )}
+            {/* Modal zum Hinzufügen einer Schicht */}
+            {isAddValidationModalOpen && (
+                <ValidationModal
+                    onClose={() => setIsAddValidationModalOpen(false)}
+                    onSave={handleValidateShiftPlan}
+                    departments={departments}
+                    shiftPlans={shiftPlans} // Übergib alle ShiftPläne
+                    weekStartDate={startOfCurrentWeek}
+                    selectedStatus={selectedStatus}
                 />
             )}
         </div>

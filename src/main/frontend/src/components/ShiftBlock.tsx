@@ -26,7 +26,7 @@ const ShiftBlock: React.FC<ShiftBlockProps> = ({
         >
             <div className="flex flex-col">
                 <p className="font-semibold mb-1 text-customBlack-light">{title}</p>
-                <p className="text-sm text-customBlack-light">
+                <p className="text-sm text-customBlack-dark">
                     {startTime} - {endTime}
                 </p>
             </div>

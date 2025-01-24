@@ -1,4 +1,4 @@
-import {useState} from "react";
+import React, {useEffect, useState} from "react";
 import axios from "axios";
 
 interface AddShiftModalProps {
@@ -7,6 +7,7 @@ interface AddShiftModalProps {
     departments: any[];
     shiftPlans: any[];
     weekStartDate: Date; // Füge das neue Prop hinzu
+    selectedStatus: string;
 }
 
 const AddShiftModal: React.FC<AddShiftModalProps> = ({
@@ -14,7 +15,8 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
                                                          onSave,
                                                          departments,
                                                          shiftPlans,
-                                                         weekStartDate, // Erhalte das aktuelle WeekStartDate als Prop
+                                                         weekStartDate,
+                                                         selectedStatus,// Erhalte das aktuelle WeekStartDate als Prop
                                                      }) => {
     const [title, setTitle] = useState("");
     const [startDate, setStartDate] = useState("");
@@ -22,6 +24,18 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
     const [departmentId, setDepartmentId] = useState<number | null>(null);
     const [shiftPlanId, setShiftPlanId] = useState<number | null>(null);
     const [localShiftPlans, setLocalShiftPlans] = useState<any[]>(shiftPlans);
+    const [noShiftPlanFound, setNoShiftPlanFound] = useState(false);
+    const [statusText,setStatusText] = useState<string>("");
+
+
+    useEffect(() => {
+        if (noShiftPlanFound) {
+            console.log("fgerfger",statusText)
+            const timer = setTimeout(() => setNoShiftPlanFound(false), 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [noShiftPlanFound]);
+
 
     const handleDepartmentChange = async (id: number) => {
         setDepartmentId(id);
@@ -38,24 +52,55 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
                 const formattedWeekStartDate = correctedWeekStartDate.toISOString().split("T")[0];
                 console.log("Fetching ShiftPlanId for Department:", id, "Week:", formattedWeekStartDate);
 
-                const response = await axios.get(`/api/department/shiftPlan/${id}/${formattedWeekStartDate}`,
+                try {
+                    const response = await axios.get(`/api/department/shiftPlan/${id}/${formattedWeekStartDate}`);
+                    const validPlans = response.data.filter((plan: any) =>
+                        Array.isArray(plan.status) && plan.status.includes(selectedStatus)
+                    );
 
-                );
-                const newShiftPlanId = response.data[0].id;
-                console.log(response)
-                console.log("Received ShiftPlanId:", newShiftPlanId);
+                    if (validPlans.length > 0) {
+                        const newShiftPlanId = validPlans[0].id; // Nehme den ersten Plan mit dem gewünschten Status
+                        console.log("Received ShiftPlanId with status:", selectedStatus, newShiftPlanId);
 
-                // Falls die ID noch nicht in localShiftPlans existiert, füge sie hinzu
-                if (!localShiftPlans.find((plan: any) => plan.id === newShiftPlanId)) {
-                    const newShiftPlan = {
-                        id: newShiftPlanId,
-                        departmentId: id,
-                        weekStartDate: formattedWeekStartDate,
-                    };
+                        // Falls die ID noch nicht in localShiftPlans existiert, füge sie hinzu
+                        if (!localShiftPlans.find((plan: any) => plan.id === newShiftPlanId)) {
+                            const newShiftPlan = {
+                                id: newShiftPlanId,
+                                departmentId: id,
+                                weekStartDate: formattedWeekStartDate,
+                                status: selectedStatus,
+                            };
 
-                    setLocalShiftPlans((prev) => [...prev, newShiftPlan]); // Füge den neuen Plan hinzu
-                    setShiftPlanId(newShiftPlanId); // Setze die Plan-ID
+                            setLocalShiftPlans((prev) => [...prev, newShiftPlan]); // Füge den neuen Plan hinzu
+                            setShiftPlanId(newShiftPlanId); // Setze die Plan-ID
+                        }
+                    } else {
+                        console.warn("No shift plan with the selected status found.");
+                        setShiftPlanId(null);
+                        setStatusText("No Shiftplan with this Status found")
+
+                        setNoShiftPlanFound(true);
+
+
+                    }
+                } catch (error) {
+                    if (axios.isAxiosError(error)) {
+                        // Prüfen, ob es ein 404-Fehler ist
+                        if (error.response?.status === 404) {
+                            // Dein Popup anzeigen (z.B. setNoShiftPlanFound(true);)
+                            setStatusText("Shiftplan hasnt been created yet")
+                            setNoShiftPlanFound(true);
+                        } else {
+                            console.error("Anderer Fehler:", error.response?.status, error);
+                        }
+                    } else {
+                        console.error("Unbekannter Fehler:", error);
+                    }
                 }
+
+
+                // Filter die zurückgegebenen ShiftPläne nach dem ausgewählten Status
+
             } catch (error) {
                 console.error("Fehler beim Abrufen der ShiftPlanId:", error);
             }
@@ -66,7 +111,10 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
 
     const handleSave = () => {
         if (!title || !startDate || !endDate || !shiftPlanId) {
-            alert("Bitte alle Felder ausfüllen");
+            setStatusText("Please fill out all fields")
+
+            setNoShiftPlanFound(true);
+
             return;
         }
 
@@ -169,8 +217,38 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
                     </button>
                 </div>
             </div>
-        </div>
-    );
+            {noShiftPlanFound && (
+                <div
+                    className="
+      fixed
+      top-4
+      right-4
+      w-80
+      h-24
+      flex
+      items-center
+      justify-center
+      rounded-lg
+      shadow-md
+      border-l-4
+      border-red-500
+      bg-red-500/20   /* halbtransparente grüne Tönung */
+      backdrop-blur-xl   /* Glass-Effekt */
+      text-white
+
+      px-4
+      py-3
+     animate-slideInRight /* Animiert reinfahren */
+    "
+                >
+                    <p className="text-center ">
+                        {statusText}
+                    </p>
+                </div>
+            )}
+</div>
+)
+    ;
 };
 
 export default AddShiftModal;
