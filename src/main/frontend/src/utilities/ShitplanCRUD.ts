@@ -2,9 +2,16 @@ import axios from "axios";
 import {ShiftPlan} from "../DTO/ShiftPlan";
 
 
-const getShiftPlans = async (departmentId: number): Promise<ShiftPlan[]> => {
-    const response = await axios.get<ShiftPlan[]>(`/api/shiftPlans/department/${departmentId}`);
-    return response.data;
+const fetchShiftsForDepartment = async (departmentId: number) => {
+    try {
+        const response = await axios.get(`/api/shiftPlans/department/${departmentId}`);
+
+        console.log(`Data for Department ${departmentId}:`, response.data); // Debug-Ausgabe
+        return response.data;
+    } catch (error) {
+        console.error("Fehler beim Laden der Schichten:", error);
+        return [];
+    }
 };
 export const createShiftPlan = async (data: {
     departmentId: number;
@@ -30,4 +37,4 @@ export const fetchShiftPlans = async (): Promise<ShiftPlan[]> => {
     return response.data;
 };
 
-export default { getShiftPlans, createShiftPlan, addShiftToPlan };
+export default { fetchShiftsForDepartment, createShiftPlan, addShiftToPlan };

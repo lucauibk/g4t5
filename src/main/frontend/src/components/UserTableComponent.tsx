@@ -20,6 +20,8 @@ import {
     createUserxRoleArrayFromStrings
 } from '../factories/userxFactory';
 import {CheckboxChangeEvent} from "primereact/checkbox";
+import {Dropdown} from "primereact/dropdown";
+import {Department} from "../DTO/Department";
 
 /**
  * Component for managing users.
@@ -27,27 +29,67 @@ import {CheckboxChangeEvent} from "primereact/checkbox";
 const UserTable = () => {
     const [users, setUsers] = useState<Userx[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
+    const [filterText, setFilterText] = useState<string>('');
+    const [selectedDepartment, setSelectedDepartment] = useState<string | null>(null);
     const [selectedUser, setSelectedUser] = useState<UserDTO | null>(null);
     const [isNewUser, setIsNewUser] = useState<boolean>(false);
     const [dialogVisible, setDialogVisible] = useState<boolean>(false);
     const [deleteDialogVisible, setDeleteDialogVisible] = useState<boolean>(false);
+    const [departments, setDepartments] = useState<Department[]>([]);
 
     /**
-     * Fetch all users from the backend on mount once.
+     * Filter users based on search text and selected department.
+     */
+
+    const filteredUsers = users.filter(user => {
+        const matchesFilterText =
+            user.username.toLowerCase().includes(filterText.toLowerCase()) ||
+            user.firstName.toLowerCase().includes(filterText.toLowerCase()) ||
+            user.lastName.toLowerCase().includes(filterText.toLowerCase());
+        if (!selectedDepartment) return matchesFilterText;
+        const department = departments.find(dep => dep.name === selectedDepartment);
+        return department?.employeeIds.includes(user.id as number) && matchesFilterText;
+    });
+
+
+    /**
+     * Handle filter text change.
+     */
+    const handleFilterChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        setFilterText(event.target.value);
+    };
+
+
+    /**
+     * Fetch all users and departments on component mount.
      */
     useEffect(() => {
         const fetchUsers = async () => {
             try {
                 const userxData = await UserCrud.fetchAllUsers();
                 const userxInstances = userxData.map((user: UserDTO) => createUserxFromInterfaces(user));
+                console.log("User department IDs:", users.map(user => user.departmentId));
                 setUsers(userxInstances);
-            } catch (error: any) {
+            } catch (error) {
                 console.error('Error fetching users:', error);
             } finally {
-                setLoading(false); // Set loading to false regardless of success or failure
+                setLoading(false);
             }
         };
+
+        const fetchDepartments = async () => {
+            try {
+                const response = await fetch('/api/department');
+                const data = await response.json();
+                const departmentInstances = data.map((dept: any) => Department.fromJSON(dept));
+                setDepartments([Department.empty(), ...departmentInstances]);
+            } catch (error) {
+                console.error('Error fetching departments:', error);
+            }
+        };
+
         fetchUsers();
+        fetchDepartments();
     }, []); // empty dependency array means this effect will only run once on mount
 
     /**
@@ -59,12 +101,11 @@ const UserTable = () => {
         return user.firstName !== '' && user.lastName !== '' && user.username !== '' && user.password !== '';
     }
 
-    /**
+     /**
      * Handle the submit event for the user dialog.
      */
     const handleSubmit = async () => {
         if (!validateUser(selectedUser)) {
-            // Display an error message or handle the validation error
             console.error('Please fill out all required fields.');
             return;
         }
@@ -77,7 +118,7 @@ const UserTable = () => {
         hideDialog();
     };
 
-    /**
+/**
      * Create a new user and update the state.
      */
     const createUser = async () => {
@@ -110,7 +151,7 @@ const UserTable = () => {
 
     /**
      * Delete a user and update the state.
-     */
+     */    
     const deleteUser = async () => {
         if (!selectedUser) return;
 
@@ -143,10 +184,10 @@ const UserTable = () => {
         setIsNewUser(false);
         showDialog()
     };
-
+        
     /**
      * Open the dialog for creating a new user.
-     */
+     */    
     const openNewUserDialog = () => {
         setSelectedUser(Userx.empty());
         showDialog()
@@ -203,28 +244,77 @@ const UserTable = () => {
         setSelectedUser({...selectedUser, roles: roles});
     }
 
-
-    return (<Card title="User List" className="m-4">
-            {/* Button that opens a new user dialog on click */}
-            <Button label="Add User" icon="pi pi-plus" className="p-button-raised p-button-rounded"
-                    style={{marginBottom: "10px"}} onClick={openNewUserDialog}/>
-            <UserListComponent users={users} loading={loading} onEditUser={openEditDialog}
-                               onDeleteUser={openDeleteDialog}/>
-
-            {/* Dialog for creating or editing a user */}
-            <UserDialog visible={dialogVisible} user={selectedUser} isNewUser={isNewUser}
-                        onHide={hideDialog} onSubmit={handleSubmit}
-                        onInputChange={handleInputChange} onRolesChange={handleRolesChange}
-                        onUserEnabledChange={handleUserEnabledChange}/>
-            {/* Dialog for deleting a user */}
+    return (
+        <Card title="User List" className="m-4">
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "10px" }}>
+                <Button
+                    label="Add User"
+                    icon="pi pi-plus"
+                    className="p-button-raised p-button-rounded"
+                    onClick={openNewUserDialog}
+                />
+                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                    <Dropdown
+                        value={selectedDepartment}
+                        options={[
+                            ...departments.map(dep => ({ label: dep.name, value: dep.name }))
+                        ]}
+                        onChange={(e) => setSelectedDepartment(e.value)}
+                        placeholder="Filter by Department"
+                        style={{
+                            width: "200px",
+                            height: "40px"
+                        }}
+                    />
+                    <input
+                        type="text"
+                        placeholder="Filter users..."
+                        value={filterText}
+                        onChange={handleFilterChange}
+                        style={{
+                            padding: "5px",
+                            borderRadius: "4px",
+                            border: "1px solid #ccc",
+                            width: "200px",
+                            height: "40px",
+                        }}
+                    />
+                    <Button
+                        label="Reset Filters"
+                        icon="pi pi-filter-slash"
+                        className="p-button-raised p-button-rounded"
+                        onClick={() => {
+                            setSelectedDepartment(null);
+                            setFilterText('');
+                        }}
+                        style={{ marginLeft: '10px' }}
+                    />
+                </div>
+            </div>
+            <UserListComponent
+                users={filteredUsers}
+                loading={loading}
+                onEditUser={openEditDialog}
+                onDeleteUser={openDeleteDialog}
+            />
+            <UserDialog
+                visible={dialogVisible}
+                user={selectedUser}
+                isNewUser={isNewUser}
+                onHide={hideDialog}
+                onSubmit={handleSubmit}
+                onInputChange={handleInputChange}
+                onRolesChange={handleRolesChange}
+                onUserEnabledChange={handleUserEnabledChange}
+            />
             <DeleteDialog
                 visible={deleteDialogVisible}
                 onHide={() => setDeleteDialogVisible(false)}
                 onDelete={deleteUser}
-                user={selectedUser}/>
+                user={selectedUser}
+            />
         </Card>
     );
 };
 
 export default UserTable;
-

@@ -11,4 +11,14 @@ export const fetchDepartments = async (): Promise<{ id: number; name: string }[]
     return response.data;
 };
 
-export default { getDepartmentUsers, fetchDepartments };
+const fetchDepartmentsForManager = async (managerId: number) => {
+    try {
+        const response = await axios.get(`/api/department/manager/${managerId}`);
+        return response.data;
+    } catch (error) {
+        console.error("Fehler beim Laden der Departments:", error);
+        return [];
+    }
+};
+
+export default { getDepartmentUsers, fetchDepartments,fetchDepartmentsForManager };

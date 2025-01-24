@@ -25,6 +25,7 @@ public class ShiftMapper implements DTOMapper<Shift, ShiftDTO> {
 
     @Override
     public ShiftDTO mapTo(Shift entity) {
+
         if (entity == null)
             return null;
         return new ShiftDTO(
@@ -38,6 +39,7 @@ public class ShiftMapper implements DTOMapper<Shift, ShiftDTO> {
 
     @Override
     public Shift mapFrom(ShiftDTO dto) {
+
         var s = new Shift();
         s.setId(dto.id());
         if (dto.users() != null)

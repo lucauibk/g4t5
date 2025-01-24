@@ -1,135 +1,443 @@
--- Assuming you have a department already in the DEPARTMENT table
--- If not, insert a department for testing
+-------------------------------------------------------------------------------
+-- 1) Beispiel: 4 Departments erstellen
+-------------------------------------------------------------------------------
+-- Falls du schon Departments hast, passe die Inserts hier an oder überspringe sie
+-- Annahme: DEPARTMENT hat Spalten: ID (PK, Auto-Inkrement), MANAGER_ID, NAME
+--         Wir setzen MANAGER_ID vorerst auf NULL und aktualisieren es später.
+-------------------------------------------------------------------------------
+INSERT INTO DEPARTMENT (MANAGER_ID, NAME)
+VALUES
+    (NULL, 'HR'),
+    (NULL, 'IT'),
+    (NULL, 'Buchhaltung'),
+    (NULL, 'Marketing');
 
--- Insert a test department into the DEPARTMENT table
-INSERT INTO DEPARTMENT (MANAGER_ID, NAME) VALUES (2, 'HR'),(2, 'IT'),(2, 'Buchhaltung'); -- Adjust according to your department setup
 
--- Drop the not null constraint (you can use ALTER TABLE depending on your database)
-ALTER TABLE USERX ALTER COLUMN CREATE_USER_ID DROP NOT NULL;
+-------------------------------------------------------------------------------
+-- 2) Not-Null-Constraint auf CREATE_USER_ID temporär entfernen,
+--    damit wir Insert durchführen können, bevor der Admin existiert
+-------------------------------------------------------------------------------
+ALTER TABLE USERX
+    ALTER COLUMN CREATE_USER_ID DROP NOT NULL;
 
--- Insert users into USERX table, now with a valid DEPARTMENT_ID
-INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, DEPARTMENT_ID)
-VALUES (TRUE, 'Admin', 'Istrator', '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK', 'admin', NULL, '2024-01-01 00:00:00', 1); -- DEPARTMENT_ID set to 1 (HR)
 
-INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, DEPARTMENT_ID)
-VALUES (TRUE, 'Susi', 'Kaufgern', '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK', 'user1', NULL, '2024-01-01 00:00:00', 1); -- DEPARTMENT_ID set to 1 (HR)
+-------------------------------------------------------------------------------
+-- 3) Zehn User anlegen
+--    1 Admin, 3 Manager, 6 normale Mitarbeiter
+--    Jeder bekommt ein Beispiel-Passwort (bereits gehasht)
+--
+--    Spalten in USERX (Annahme):
+--      ID (PK, Auto-Increment), ENABLED, FIRST_NAME, LAST_NAME, PASSWORD,
+--      USERNAME, CREATE_USER_ID, CREATE_DATE, DEPARTMENT_ID, ...
+-------------------------------------------------------------------------------
+-- Passwort-Hash (Beispiel):
+--   $2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK
+--   Das kann natürlich bei dir anders aussehen,
+--   wenn du selbst Passwörter verschlüsselst.
 
-INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, DEPARTMENT_ID)
-VALUES (TRUE, 'Max', 'Mustermann', '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK', 'user2', NULL, '2024-01-01 00:00:00', 1); -- DEPARTMENT_ID set to 1 (HR)
+-- Wir nehmen an, die Reihenfolge der Auto-Inkrement-IDs ist 1..10 entsprechend
+-- der Insert-Reihenfolge. Das hilft uns später für die MANAGER_ID-Zuordnung.
 
-INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, DEPARTMENT_ID)
-VALUES (TRUE, 'Elvis', 'The King', '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK', 'elvis', NULL, '2024-01-01 00:00:00', 1); -- DEPARTMENT_ID set to 1 (HR)
+INSERT INTO USERX
+(ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, DEPARTMENT_ID)
+VALUES
+    -- User #1: Admin
+    (TRUE, 'Peter', 'Admin',
+     '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK',
+     'admin',
+     NULL,                 -- CREATE_USER_ID wird später gesetzt
+     '2024-01-01 00:00:00',
+     1                     -- Department HR
+    ),
 
--- Insert roles into USERX_USERX_ROLE table by looking up the corresponding user ID
-INSERT INTO USERX_USERX_ROLE (USERX_ID, ROLES)
-VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'admin'), 'ADMIN');
+    -- User #2: Manager 1
+    (TRUE, 'Anna', 'Bauer',
+     '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK',
+     'manager1',
+     NULL,
+     '2024-01-01 00:00:00',
+     1                     -- Department HR
+    ),
 
-INSERT INTO USERX_USERX_ROLE (USERX_ID, ROLES)
-VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'admin'), 'EMPLOYEE');
+    -- User #3: Manager 2
+    (TRUE, 'Dieter', 'Schmitz',
+     '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK',
+     'manager2',
+     NULL,
+     '2024-01-01 00:00:00',
+     2                     -- Department IT
+    ),
 
-INSERT INTO USERX_USERX_ROLE (USERX_ID, ROLES)
-VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'user1'), 'MANAGER');
+    -- User #4: Manager 3
+    (TRUE, 'Julia', 'Meier',
+     '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK',
+     'manager3',
+     NULL,
+     '2024-01-01 00:00:00',
+     3                     -- Department Buchhaltung
+    ),
 
-INSERT INTO USERX_USERX_ROLE (USERX_ID, ROLES)
-VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'user1'), 'EMPLOYEE');
+    -- User #5: normaler Mitarbeiter
+    (TRUE, 'Max', 'Mustermann',
+     '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK',
+     'user1',
+     NULL,
+     '2024-01-01 00:00:00',
+     3                     -- Department Buchhaltung
+    ),
 
-INSERT INTO USERX_USERX_ROLE (USERX_ID, ROLES)
-VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'user2'), 'EMPLOYEE');
+    -- User #6
+    (TRUE, 'Lisa', 'Schneider',
+     '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK',
+     'user2',
+     NULL,
+     '2024-01-01 00:00:00',
+     4                     -- Department Marketing
+    ),
 
-INSERT INTO USERX_USERX_ROLE (USERX_ID, ROLES)
-VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'elvis'), 'ADMIN');
+    -- User #7
+    (TRUE, 'Thomas', 'Müller',
+     '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK',
+     'user3',
+     NULL,
+     '2024-01-01 00:00:00',
+     4                     -- Department Marketing
+    ),
 
-INSERT INTO USERX_USERX_ROLE (USERX_ID, ROLES)
-VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'elvis'), 'EMPLOYEE');
+    -- User #8
+    (TRUE, 'Sarah', 'Becker',
+     '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK',
+     'user4',
+     NULL,
+     '2024-01-01 00:00:00',
+     2                     -- Department IT
+    ),
 
--- Update CREATE_USER_ID fields after the initial insert
-UPDATE USERX SET CREATE_USER_ID = (SELECT ID FROM USERX WHERE USERNAME = 'admin') WHERE USERNAME = 'admin';
-UPDATE USERX SET CREATE_USER_ID = (SELECT ID FROM USERX WHERE USERNAME = 'admin') WHERE USERNAME = 'user1';
-UPDATE USERX SET CREATE_USER_ID = (SELECT ID FROM USERX WHERE USERNAME = 'admin') WHERE USERNAME = 'user2';
-UPDATE USERX SET CREATE_USER_ID = (SELECT ID FROM USERX WHERE USERNAME = 'elvis') WHERE USERNAME = 'elvis';
+    -- User #9
+    (TRUE, 'Daniel', 'Fischer',
+     '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK',
+     'user5',
+     NULL,
+     '2024-01-01 00:00:00',
+     1                     -- Department HR
+    ),
 
--- Add the not null constraint back
-ALTER TABLE USERX ALTER COLUMN CREATE_USER_ID SET NOT NULL;
+    -- User #10
+    (TRUE, 'Laura', 'Hoffmann',
+     '$2y$10$7HykY6f173pTzFKgEhxbrOYi7mnZD7Qrze.K1nEi3SULPqoWQWtcK',
+     'user6',
+     NULL,
+     '2024-01-01 00:00:00',
+     3                     -- Department Buchhaltung
+    )
+;
 
+
+-------------------------------------------------------------------------------
+-- 4) Rollen zuweisen
+--    Tabelle: USERX_USERX_ROLE (USERX_ID, ROLES)
+--    Wir gehen davon aus, dass:
+--      ID=1: admin     -> ADMIN + EMPLOYEE
+--      ID=2: manager1  -> MANAGER + EMPLOYEE
+--      ID=3: manager2  -> MANAGER + EMPLOYEE
+--      ID=4: manager3  -> MANAGER + EMPLOYEE
+--      ID=5..10: userX -> EMPLOYEE
+-------------------------------------------------------------------------------
+INSERT INTO USERX_USERX_ROLE (USERX_ID, ROLES) VALUES
+                                                   -- Admin
+                                                   (1, 'ADMIN'),
+                                                   (1, 'EMPLOYEE'),
+
+                                                   -- Manager 1
+                                                   (2, 'MANAGER'),
+                                                   (2, 'EMPLOYEE'),
+
+                                                   -- Manager 2
+                                                   (3, 'MANAGER'),
+                                                   (3, 'EMPLOYEE'),
+
+                                                   -- Manager 3
+                                                   (4, 'MANAGER'),
+                                                   (4, 'EMPLOYEE'),
+
+                                                   -- Restliche Mitarbeiter
+                                                   (5, 'EMPLOYEE'),
+                                                   (6, 'EMPLOYEE'),
+                                                   (7, 'EMPLOYEE'),
+                                                   (8, 'EMPLOYEE'),
+                                                   (9, 'EMPLOYEE'),
+                                                   (10, 'EMPLOYEE')
+;
+
+
+-------------------------------------------------------------------------------
+-- 5) CREATE_USER_ID nachträglich updaten
+--    Wir setzen CREATE_USER_ID auf den admin-User (#1),
+--    außer bei admin selbst (da kann man sich entscheiden).
+-------------------------------------------------------------------------------
+UPDATE USERX
+SET CREATE_USER_ID = 1
+WHERE ID = 1;  -- Admin "gehört" sich quasi selbst
+
+UPDATE USERX
+SET CREATE_USER_ID = 1
+WHERE ID IN (2,3,4,5,6,7,8,9,10);
+
+
+-------------------------------------------------------------------------------
+-- 6) Not-Null-Constraint auf CREATE_USER_ID wieder setzen
+-------------------------------------------------------------------------------
+ALTER TABLE USERX
+    ALTER COLUMN CREATE_USER_ID SET NOT NULL;
+
+
+-------------------------------------------------------------------------------
+-- 7) Die Departments haben jetzt Manager_ID = NULL.
+--    Wir können sie nachträglich updaten, wenn wir wollen,
+--    z.B.:
+--       HR          -> Manager1 (ID = 2)
+--       IT          -> Manager2 (ID = 3)
+--       Buchhaltung -> Manager3 (ID = 4)
+--       Marketing   -> Manager1 oder keiner -> Hier nur Beispiel
+-------------------------------------------------------------------------------
+UPDATE DEPARTMENT SET MANAGER_ID = 2 WHERE NAME = 'HR';
+UPDATE DEPARTMENT SET MANAGER_ID = 3 WHERE NAME = 'IT';
+UPDATE DEPARTMENT SET MANAGER_ID = 4 WHERE NAME = 'Buchhaltung';
+UPDATE DEPARTMENT SET MANAGER_ID = 2 WHERE NAME = 'Marketing';  -- Beispiel
+
+
+-------------------------------------------------------------------------------
+-- 8) Absences für alle 10 Nutzer, 3x pro Nutzer
+--    Zeitraum: Zwischen 30.12.2024 und 10.01.2025
+--    z.B.:
+--      1) 30.12.2024 08:00 - 30.12.2024 12:00
+--      2) 02.01.2025 08:00 - 02.01.2025 12:00
+--      3) 05.01.2025 08:00 - 05.01.2025 12:00
+--
+--    Tabelle: Absence (ID PK?, user_id, start_date_time, end_date_time, recurring?)
+-------------------------------------------------------------------------------
 INSERT INTO Absence (user_id, start_date_time, end_date_time, recurring)
 VALUES
-    -- Benutzer 1
-    (1, '2025-01-01 08:00:00', '2025-01-01 16:00:00', FALSE),
-    (1, '2025-01-03 09:00:00', '2025-01-03 15:00:00', TRUE),
-    (1, '2025-01-05 10:00:00', '2025-01-05 14:00:00', FALSE),
-    (1, '2025-01-07 11:00:00', '2025-01-07 17:00:00', TRUE),
-    (1, '2025-01-10 08:00:00', '2025-01-10 12:00:00', FALSE),
+    -- Für User 1..10 je 3 Abwesenheiten:
+    (1, '2024-12-30 08:00:00', '2024-12-30 12:00:00', FALSE),
+    (1, '2025-01-02 08:00:00', '2025-01-02 12:00:00', FALSE),
+    (1, '2025-01-05 08:00:00', '2025-01-05 12:00:00', FALSE),
 
-    -- Benutzer 2
-    (2, '2025-01-02 07:00:00', '2025-01-02 13:00:00', TRUE),
-    (2, '2025-01-04 08:30:00', '2025-01-04 12:30:00', FALSE),
-    (2, '2025-01-06 09:00:00', '2025-01-06 15:00:00', TRUE),
-    (2, '2025-01-08 10:00:00', '2025-01-08 14:00:00', FALSE),
-    (2, '2025-01-11 08:00:00', '2025-01-11 18:00:00', TRUE),
+    (2, '2024-12-30 08:00:00', '2024-12-30 12:00:00', FALSE),
+    (2, '2025-01-02 08:00:00', '2025-01-02 12:00:00', FALSE),
+    (2, '2025-01-05 08:00:00', '2025-01-05 12:00:00', FALSE),
 
-    -- Benutzer 3
-    (3, '2025-01-03 09:00:00', '2025-01-03 17:00:00', FALSE),
-    (3, '2025-01-06 10:00:00', '2025-01-06 14:00:00', TRUE),
-    (3, '2025-01-09 07:30:00', '2025-01-09 15:30:00', FALSE),
-    (3, '2025-01-12 08:00:00', '2025-01-12 16:00:00', TRUE),
-    (3, '2025-01-15 09:30:00', '2025-01-15 12:30:00', FALSE),
+    (3, '2024-12-30 08:00:00', '2024-12-30 12:00:00', FALSE),
+    (3, '2025-01-02 08:00:00', '2025-01-02 12:00:00', FALSE),
+    (3, '2025-01-05 08:00:00', '2025-01-05 12:00:00', FALSE),
 
-    -- Benutzer 4
-    (4, '2025-01-05 08:00:00', '2025-01-05 16:00:00', TRUE),
-    (4, '2025-01-07 09:30:00', '2025-01-07 13:30:00', FALSE),
-    (4, '2025-01-09 07:00:00', '2025-01-09 15:00:00', TRUE),
-    (4, '2025-01-13 08:00:00', '2025-01-13 12:00:00', FALSE),
-    (4, '2025-01-15 10:00:00', '2025-01-15 14:00:00', TRUE),
+    (4, '2024-12-30 08:00:00', '2024-12-30 12:00:00', FALSE),
+    (4, '2025-01-02 08:00:00', '2025-01-02 12:00:00', FALSE),
+    (4, '2025-01-05 08:00:00', '2025-01-05 12:00:00', FALSE),
 
+    (5, '2024-12-30 08:00:00', '2024-12-30 12:00:00', FALSE),
+    (5, '2025-01-02 08:00:00', '2025-01-02 12:00:00', FALSE),
+    (5, '2025-01-05 08:00:00', '2025-01-05 12:00:00', FALSE),
 
-    (3, '2025-01-01 09:00:00', '2025-01-01 17:00:00', FALSE),
-    (1, '2025-01-03 07:30:00', '2025-01-03 13:30:00', TRUE);
+    (6, '2024-12-30 08:00:00', '2024-12-30 12:00:00', FALSE),
+    (6, '2025-01-02 08:00:00', '2025-01-02 12:00:00', FALSE),
+    (6, '2025-01-05 08:00:00', '2025-01-05 12:00:00', FALSE),
 
+    (7, '2024-12-30 08:00:00', '2024-12-30 12:00:00', FALSE),
+    (7, '2025-01-02 08:00:00', '2025-01-02 12:00:00', FALSE),
+    (7, '2025-01-05 08:00:00', '2025-01-05 12:00:00', FALSE),
 
--- ShiftPläne erstellen (1. und 2. Januarwoche 2025 für jedes Department)
-INSERT INTO Shift_Plan (department_id, week_start_date) VALUES
-                                                            (1, '2025-01-01'),
-                                                            (1, '2025-01-08'),
-                                                            (2, '2025-01-01'),
-                                                            (2, '2025-01-08'),
-                                                            (3, '2025-01-01'),
-                                                            (3, '2025-01-08');
+    (8, '2024-12-30 08:00:00', '2024-12-30 12:00:00', FALSE),
+    (8, '2025-01-02 08:00:00', '2025-01-02 12:00:00', FALSE),
+    (8, '2025-01-05 08:00:00', '2025-01-05 12:00:00', FALSE),
 
-INSERT INTO Shift_Plan_Shift_Plan_Status (shift_plan_id, status) values (1 ,'IN_DRAFT'),
-                                                                        (2 ,'PUBLISHED'),
-                                                                        (3, 'PUBLISHED'),
-                                                                        (4,  'IN_DRAFT'),
-                                                                        (5,  'PUBLISHED'),
-                                                                        (6,  'PUBLISHED');
+    (9, '2024-12-30 08:00:00', '2024-12-30 12:00:00', FALSE),
+    (9, '2025-01-02 08:00:00', '2025-01-02 12:00:00', FALSE),
+    (9, '2025-01-05 08:00:00', '2025-01-05 12:00:00', FALSE),
+
+    (10, '2024-12-30 08:00:00', '2024-12-30 12:00:00', FALSE),
+    (10, '2025-01-02 08:00:00', '2025-01-02 12:00:00', FALSE),
+    (10, '2025-01-05 08:00:00', '2025-01-05 12:00:00', FALSE)
+;
 
 
-INSERT INTO Shift (shift_plan_id, start_date, end_date, employees_needed) VALUES
--- Shifts für ShiftPlan 1 (Human Resources, 1. Januarwoche)
-(1, '2025-01-01 08:00:00', '2025-01-01 16:00:00', 1),
-(1, '2025-01-02 08:00:00', '2025-01-02 16:00:00', 2),
-(1, '2025-01-03 08:00:00', '2025-01-03 16:00:00', 3),
+-------------------------------------------------------------------------------
+-- 9) Shift-Pläne erzeugen
+--    Für jede der 4 Abteilungen jeweils 2 Shift-Pläne in KW 30.12.2024 - 05.01.2025:
+--       a) IN_DRAFT (keine Shifts)
+--       b) PUBLISHED (7 Tage, pro Tag 3 Schichten zu unterschiedlichen Zeiten)
+--
+--    Angenommen:
+--      - SHIFT_PLAN hat: ID, DEPARTMENT_ID, WEEK_START_DATE (o.ä.)
+--      - SHIFT_PLAN_STATUS in extra Tabelle (z.B. SHIFT_PLAN_SHIFT_PLAN_STATUS)?
+--        oder Du hast evtl. ein Feld SHIFT_PLAN.STATUS direkt.
+--
+--    Wir zeigen hier ein mögliches Vorgehen:
+-------------------------------------------------------------------------------
+-- a) SHIFT_PLAN anlegen
+INSERT INTO SHIFT_PLAN (DEPARTMENT_ID, WEEK_START_DATE) VALUES
+                                                            -- HR
+                                                            (1, '2024-12-30'),  -- ID -> z.B. 1
+                                                            (1, '2024-12-30'),  -- ID -> z.B. 2
 
--- Shifts für ShiftPlan 2 (Human Resources, 2. Januarwoche)
-(2, '2025-01-08 08:00:00', '2025-01-08 16:00:00', 3),
-(2, '2025-01-09 08:00:00', '2025-01-09 16:00:00', 3),
-(2, '2025-01-10 08:00:00', '2025-01-10 16:00:00', 3),
+                                                            -- IT
+                                                            (2, '2024-12-30'),  -- ID -> z.B. 3
+                                                            (2, '2024-12-30'),  -- ID -> z.B. 4
 
--- Shifts für ShiftPlan 3 (Engineering, 1. Januarwoche)
-(3, '2025-01-01 09:00:00', '2025-01-01 17:00:00', 3),
-(3, '2025-01-02 09:00:00', '2025-01-02 17:00:00', 3),
-(3, '2025-01-03 09:00:00', '2025-01-03 17:00:00', 3),
+                                                            -- Buchhaltung
+                                                            (3, '2024-12-30'),  -- ID -> z.B. 5
+                                                            (3, '2024-12-30'),  -- ID -> z.B. 6
 
--- Shifts für ShiftPlan 4 (Engineering, 2. Januarwoche)
-(4, '2025-01-08 09:00:00', '2025-01-08 17:00:00', 3),
-(4, '2025-01-09 09:00:00', '2025-01-09 17:00:00', 3),
-(4, '2025-01-10 09:00:00', '2025-01-10 17:00:00', 3),
+                                                            -- Marketing
+                                                            (4, '2024-12-30'),  -- ID -> z.B. 7
+                                                            (4, '2024-12-30');  -- ID -> z.B. 8
 
--- Shifts für ShiftPlan 5 (Sales, 1. Januarwoche)
-(5, '2025-01-01 10:00:00', '2025-01-01 18:00:00', 3),
-(5, '2025-01-02 10:00:00', '2025-01-02 18:00:00', 3),
-(5, '2025-01-03 10:00:00', '2025-01-03 18:00:00', 3),
 
--- Shifts für ShiftPlan 6 (Sales, 2. Januarwoche)
-(6, '2025-01-08 10:00:00', '2025-01-08 18:00:00', 3),
-(6, '2025-01-09 10:00:00', '2025-01-09 18:00:00', 3),
-(6, '2025-01-10 10:00:00', '2025-01-10 18:00:00', 3)
+-- b) SHIFT_PLAN_STATUS setzen (IN_DRAFT und PUBLISHED)
+--    Hier gehen wir davon aus, dass die IDs der SHIFT_PLANs
+--    in genau der Reihenfolge 1..8 vergeben wurden.
+INSERT INTO SHIFT_PLAN_SHIFT_PLAN_STATUS (SHIFT_PLAN_ID, STATUS) VALUES
+                                                                     (1, 'IN_DRAFT'),
+                                                                     (2, 'PUBLISHED'),
+                                                                     (3, 'IN_DRAFT'),
+                                                                     (4, 'PUBLISHED'),
+                                                                     (5, 'IN_DRAFT'),
+                                                                     (6, 'PUBLISHED'),
+                                                                     (7, 'IN_DRAFT'),
+                                                                     (8, 'PUBLISHED');
+
+
+-------------------------------------------------------------------------------
+-- 10) Schichten für die 4 PUBLISHED-Shiftpläne:
+--     Wir definieren 7 Tage (Mo 30.12.2024 bis So 05.01.2025),
+--     pro Tag 3 Schichten:
+--       1) 06:00 - 14:00
+--       2) 14:00 - 22:00
+--       3) 22:00 - 06:00 (am Folgetag)
+-------------------------------------------------------------------------------
+-- Hilfstabelle mit Datum + Schichtzeiten anlegen (oder direkt ausprogrammieren):
+-- Hier schreiben wir es direkt "von Hand" für Verständnis.
+--
+-- SHIFT (ID PK?, SHIFT_PLAN_ID, START_DATE, END_DATE, EMPLOYEES_NEEDED? ...)
+-------------------------------------------------------------------------------
+INSERT INTO SHIFT (SHIFT_PLAN_ID, START_DATE, END_DATE, EMPLOYEES_NEEDED)
+VALUES
+    ----------------------------------------------------------------
+    -- SHIFT_PLAN_ID = 2 (HR, PUBLISHED)
+    ----------------------------------------------------------------
+    -- Tag 1: 30.12.2024
+    (2, '2024-12-30 06:00:00', '2024-12-30 14:00:00', 3),
+    (2, '2024-12-30 14:00:00', '2024-12-30 22:00:00', 3),
+    (2, '2024-12-30 22:00:00', '2024-12-31 06:00:00', 3),
+    -- Tag 2: 31.12.2024
+    (2, '2024-12-31 06:00:00', '2024-12-31 14:00:00', 3),
+    (2, '2024-12-31 14:00:00', '2024-12-31 22:00:00', 3),
+    (2, '2024-12-31 22:00:00', '2025-01-01 06:00:00', 3),
+    -- Tag 3: 01.01.2025
+    (2, '2025-01-01 06:00:00', '2025-01-01 14:00:00', 3),
+    (2, '2025-01-01 14:00:00', '2025-01-01 22:00:00', 3),
+    (2, '2025-01-01 22:00:00', '2025-01-02 06:00:00', 3),
+    -- Tag 4: 02.01.2025
+    (2, '2025-01-02 06:00:00', '2025-01-02 14:00:00', 3),
+    (2, '2025-01-02 14:00:00', '2025-01-02 22:00:00', 3),
+    (2, '2025-01-02 22:00:00', '2025-01-03 06:00:00', 3),
+    -- Tag 5: 03.01.2025
+    (2, '2025-01-03 06:00:00', '2025-01-03 14:00:00', 3),
+    (2, '2025-01-03 14:00:00', '2025-01-03 22:00:00', 3),
+    (2, '2025-01-03 22:00:00', '2025-01-04 06:00:00', 3),
+    -- Tag 6: 04.01.2025
+    (2, '2025-01-04 06:00:00', '2025-01-04 14:00:00', 3),
+    (2, '2025-01-04 14:00:00', '2025-01-04 22:00:00', 3),
+    (2, '2025-01-04 22:00:00', '2025-01-05 06:00:00', 3),
+    -- Tag 7: 05.01.2025
+    (2, '2025-01-05 06:00:00', '2025-01-05 14:00:00', 3),
+    (2, '2025-01-05 14:00:00', '2025-01-05 22:00:00', 3),
+    (2, '2025-01-05 22:00:00', '2025-01-06 06:00:00', 3),
+
+    ----------------------------------------------------------------
+    -- SHIFT_PLAN_ID = 4 (IT, PUBLISHED)
+    ----------------------------------------------------------------
+    -- Gleiche Schichten, nur SHIFT_PLAN_ID = 4
+    (4, '2024-12-30 06:00:00', '2024-12-30 14:00:00', 3),
+    (4, '2024-12-30 14:00:00', '2024-12-30 22:00:00', 3),
+    (4, '2024-12-30 22:00:00', '2024-12-31 06:00:00', 3),
+    (4, '2024-12-31 06:00:00', '2024-12-31 14:00:00', 3),
+    (4, '2024-12-31 14:00:00', '2024-12-31 22:00:00', 3),
+    (4, '2024-12-31 22:00:00', '2025-01-01 06:00:00', 3),
+    (4, '2025-01-01 06:00:00', '2025-01-01 14:00:00', 3),
+    (4, '2025-01-01 14:00:00', '2025-01-01 22:00:00', 3),
+    (4, '2025-01-01 22:00:00', '2025-01-02 06:00:00', 3),
+    (4, '2025-01-02 06:00:00', '2025-01-02 14:00:00', 3),
+    (4, '2025-01-02 14:00:00', '2025-01-02 22:00:00', 3),
+    (4, '2025-01-02 22:00:00', '2025-01-03 06:00:00', 3),
+    (4, '2025-01-03 06:00:00', '2025-01-03 14:00:00', 3),
+    (4, '2025-01-03 14:00:00', '2025-01-03 22:00:00', 3),
+    (4, '2025-01-03 22:00:00', '2025-01-04 06:00:00', 3),
+    (4, '2025-01-04 06:00:00', '2025-01-04 14:00:00', 3),
+    (4, '2025-01-04 14:00:00', '2025-01-04 22:00:00', 3),
+    (4, '2025-01-04 22:00:00', '2025-01-05 06:00:00', 3),
+    (4, '2025-01-05 06:00:00', '2025-01-05 14:00:00', 3),
+    (4, '2025-01-05 14:00:00', '2025-01-05 22:00:00', 3),
+    (4, '2025-01-05 22:00:00', '2025-01-06 06:00:00', 3),
+
+    ----------------------------------------------------------------
+    -- SHIFT_PLAN_ID = 6 (Buchhaltung, PUBLISHED)
+    ----------------------------------------------------------------
+    (6, '2024-12-30 06:00:00', '2024-12-30 14:00:00', 3),
+    (6, '2024-12-30 14:00:00', '2024-12-30 22:00:00', 3),
+    (6, '2024-12-30 22:00:00', '2024-12-31 06:00:00', 3),
+    (6, '2024-12-31 06:00:00', '2024-12-31 14:00:00', 3),
+    (6, '2024-12-31 14:00:00', '2024-12-31 22:00:00', 3),
+    (6, '2024-12-31 22:00:00', '2025-01-01 06:00:00', 3),
+    (6, '2025-01-01 06:00:00', '2025-01-01 14:00:00', 3),
+    (6, '2025-01-01 14:00:00', '2025-01-01 22:00:00', 3),
+    (6, '2025-01-01 22:00:00', '2025-01-02 06:00:00', 3),
+    (6, '2025-01-02 06:00:00', '2025-01-02 14:00:00', 3),
+    (6, '2025-01-02 14:00:00', '2025-01-02 22:00:00', 3),
+    (6, '2025-01-02 22:00:00', '2025-01-03 06:00:00', 3),
+    (6, '2025-01-03 06:00:00', '2025-01-03 14:00:00', 3),
+    (6, '2025-01-03 14:00:00', '2025-01-03 22:00:00', 3),
+    (6, '2025-01-03 22:00:00', '2025-01-04 06:00:00', 3),
+    (6, '2025-01-04 06:00:00', '2025-01-04 14:00:00', 3),
+    (6, '2025-01-04 14:00:00', '2025-01-04 22:00:00', 3),
+    (6, '2025-01-04 22:00:00', '2025-01-05 06:00:00', 3),
+    (6, '2025-01-05 06:00:00', '2025-01-05 14:00:00', 3),
+    (6, '2025-01-05 14:00:00', '2025-01-05 22:00:00', 3),
+    (6, '2025-01-05 22:00:00', '2025-01-06 06:00:00', 3),
+
+    ----------------------------------------------------------------
+    -- SHIFT_PLAN_ID = 8 (Marketing, PUBLISHED)
+    ----------------------------------------------------------------
+    (8, '2024-12-30 06:00:00', '2024-12-30 14:00:00', 3),
+    (8, '2024-12-30 14:00:00', '2024-12-30 22:00:00', 3),
+    (8, '2024-12-30 22:00:00', '2024-12-31 06:00:00', 3),
+    (8, '2024-12-31 06:00:00', '2024-12-31 14:00:00', 3),
+    (8, '2024-12-31 14:00:00', '2024-12-31 22:00:00', 3),
+    (8, '2024-12-31 22:00:00', '2025-01-01 06:00:00', 3),
+    (8, '2025-01-01 06:00:00', '2025-01-01 14:00:00', 3),
+    (8, '2025-01-01 14:00:00', '2025-01-01 22:00:00', 3),
+    (8, '2025-01-01 22:00:00', '2025-01-02 06:00:00', 3),
+    (8, '2025-01-02 06:00:00', '2025-01-02 14:00:00', 3),
+    (8, '2025-01-02 14:00:00', '2025-01-02 22:00:00', 3),
+    (8, '2025-01-02 22:00:00', '2025-01-03 06:00:00', 3),
+    (8, '2025-01-03 06:00:00', '2025-01-03 14:00:00', 3),
+    (8, '2025-01-03 14:00:00', '2025-01-03 22:00:00', 3),
+    (8, '2025-01-03 22:00:00', '2025-01-04 06:00:00', 3),
+    (8, '2025-01-04 06:00:00', '2025-01-04 14:00:00', 3),
+    (8, '2025-01-04 14:00:00', '2025-01-04 22:00:00', 3),
+    (8, '2025-01-04 22:00:00', '2025-01-05 06:00:00', 3),
+    (8, '2025-01-05 06:00:00', '2025-01-05 14:00:00', 3),
+    (8, '2025-01-05 14:00:00', '2025-01-05 22:00:00', 3),
+    (8, '2025-01-05 22:00:00', '2025-01-06 06:00:00', 3)
+;
+
+-------------------------------------------------------------------------------
+-- Fertig!
+-------------------------------------------------------------------------------
+
+-- An dieser Stelle hast du:
+-- - 10 User (1 Admin, 3 Manager, 6 normale Mitarbeiter)
+-- - 4 Departments
+-- - Für jede Abteilung 2 Shift-Pläne in der Woche ab 30.12.2024
+--   (1x IN_DRAFT ohne Shifts, 1x PUBLISHED mit 7x3=21 Shifts)
+-- - Jeder User hat 3 Abwesenheiten vom 30.12.2024 bis 10.01.2025
