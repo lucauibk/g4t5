@@ -100,9 +100,12 @@ public class ShiftPlanService {
     public boolean validateShiftPlan(Long shiftPlanId) throws ShiftPlanDoesNotExistException {
         ShiftPlan shiftPlan = shiftPlanRepository.findById(shiftPlanId)
                 .orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));
-        boolean result = shiftPlan.getShifts().stream().allMatch(Shift::validate) && shiftPlan.getShifts().stream().noneMatch(shift -> shift.getUsers().size() != shift.getEmployeesNeeded());
-        if (result)
-            shiftPlan.setStatus(Set.of(ShiftPlanStatus.PUBLISHED));
+        Collection<Shift> shifts = shiftPlan.getShifts();
+        boolean result = !shifts.isEmpty() && shifts.stream().allMatch(Shift::validate) && shifts.stream().noneMatch(shift -> shift.getUsers().size() != shift.getEmployeesNeeded());
+        if (result) {
+            shiftPlan.setStatus(new HashSet<>(Set.of(ShiftPlanStatus.PUBLISHED)));
+            saveShiftPlan(shiftPlan);
+        }
         return result;
     }
 
