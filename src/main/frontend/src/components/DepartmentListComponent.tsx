@@ -1,48 +1,15 @@
-import React, { useState, useEffect } from "react";
-import { Userx, UserxRole } from "../DTO/Userx";
+import React from "react";
+import { Userx } from "../DTO/Userx";
 import { Department } from "../DTO/Department";
-import axios from "axios";
 
 interface DepartmentListProps {
     departments: Department[];
     managers: Userx[];
     employees: Userx[];
+    onDelete: (departmentId: number) => void;
 }
 
-const DepartmentList: React.FC<DepartmentListProps> = ({
-                                                           departments,
-                                                           managers,
-                                                           employees,
-                                                       }) => {
-    const [managerNames, setManagerNames] = useState<Record<number, string>>({});
-
-    useEffect(() => {
-        const fetchManagers = async () => {
-            const names: Record<number, string> = {};
-            for (const dept of departments) {
-                const managerName = await findManager(managers, dept.id);
-                names[dept.id!] = managerName;
-            }
-            setManagerNames(names);
-        };
-
-        fetchManagers();
-    }, [departments, managers]);
-
-    async function findManager(managers: Userx[], departmentId: number | undefined): Promise<string> {
-        for (const m of managers) {
-            const response = await axios.get(`/api/department/${m.id}`);
-            if (
-                response.data === departmentId && // Prüfen, ob die Antwort zur Abteilung passt
-                Array.isArray(m.roles) && // Sicherstellen, dass roles ein Array ist
-                m.roles.includes(UserxRole.MANAGER) // Prüfen, ob die Rolle MANAGER vorhanden ist
-            ) {
-                return m.lastName; // Manager gefunden
-            }
-        }
-        return "No Manager"; // Kein passender Manager gefunden
-    }
-
+const DepartmentListComponent: React.FC<DepartmentListProps> = ({ departments, managers, employees, onDelete }) => {
     return (
         <div className="department-list">
             <h2 className="department-list__header">Existing Departments</h2>
@@ -52,29 +19,36 @@ const DepartmentList: React.FC<DepartmentListProps> = ({
                     <th className="department-list__cell department-list__cell--header">Name</th>
                     <th className="department-list__cell department-list__cell--header">Manager</th>
                     <th className="department-list__cell department-list__cell--header">Employees</th>
+                    <th className="department-list__cell department-list__cell--header">Actions</th>
                 </tr>
                 </thead>
                 <tbody className="department-list__tbody">
                 {departments.map((dept) => (
-                    <tr
-                        key={dept.id}
-                        className="department-list__row department-list__row--body"
-                    >
-                        <td className="department-list__cell department-list__cell--name">
-                            {dept.name}
-                        </td>
+                    <tr key={dept.id} className="department-list__row department-list__row--body">
+                        <td className="department-list__cell department-list__cell--name">{dept.name}</td>
                         <td className="department-list__cell department-list__cell--manager">
-                            {managerNames[dept.id!] || "Loading..."}
+                            {managers.find((m) => m.id === dept.managerId)?.fullName || "No Manager"}
                         </td>
                         <td className="department-list__cell department-list__cell--employees">
-                            {dept.employeeIds && dept.employeeIds.length > 0
+                            {dept.employeeIds?.length > 0
                                 ? dept.employeeIds
                                     .map((eid) => {
                                         const employee = employees.find((e) => e.id === eid);
-                                        return employee ? employee.lastName : `Unknown (ID: ${eid})`;
+                                        return employee
+                                            ? `${employee.firstName} ${employee.lastName}`.trim()
+                                            : `Unknown (ID: ${eid})`;
                                     })
                                     .join(", ")
                                 : "No employees assigned"}
+                        </td>
+                        <td className="department-list__cell department-list__cell--actions">
+                            <button
+                                className="department-list__delete-btn"
+                                onClick={() => onDelete(dept.id as number)}
+                            >
+                                Delete
+                                <i className="pi pi-trash" style={{marginLeft:"8px"}}></i>
+                            </button>
                         </td>
                     </tr>
                 ))}
@@ -84,4 +58,4 @@ const DepartmentList: React.FC<DepartmentListProps> = ({
     );
 };
 
-export default DepartmentList;
+export default DepartmentListComponent;
