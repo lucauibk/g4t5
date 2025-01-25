@@ -1,15 +1,19 @@
 import React from 'react';
 
-//import '../styles/ShiftPlanDisplay.css';
-
 import {Shift} from "../DTO/Shift";
-import {ShiftPlan} from "../DTO/ShiftPlan"; // CSS-Datei für das Layout
+import {ShiftPlan} from "../DTO/ShiftPlan";
 
 interface ShiftPlanDisplayProps {
     shiftPlan: ShiftPlan;
     shifts: Shift[];
 }
 
+/**
+ * ShiftPlanDisplay component
+ *
+ * This component displays the details of a shift plan and its associated shifts.
+ *
+ */
 const ShiftPlanDisplay: React.FC<ShiftPlanDisplayProps> = ({ shiftPlan, shifts }) => {
     return (
         <div className="shift-plan-container">

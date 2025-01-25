@@ -4,38 +4,41 @@ import AbsenceGraph from "./AbsenceGraph";
 import NewestAbsenceList from "./NewestAbsenceList";
 import { Department } from "../DTO/Department";
 
-
+/**
+ * Remember component
+ *
+ * This component renders a dashboard with the newest absence list, an absence graph, and monitored departments.
+ * It also displays a welcome message to the current user.
+ *
+ */
 const Remember: React.FC<{
     onMount?: () => void;
     onUnmount?: () => void;
     currentUser: any;
     departments: Department[];
 }> = ({ currentUser, departments }) => {
-
-
-
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 mt-10 ml-10 ">
-            {/* Linke Liste */}
+            {/* Left List */}
             <div className="rounded-lg  bg-customBlack-light shadow-custom-white mr-10">
                 <NewestAbsenceList />
             </div>
 
-            {/* Diagramm */}
-            <div className="overflow-auto hide-scrollbar   rounded-lg shadow-2xl   flex  justify-center items-center bg-customBlack-light shadow-custom-white p-20 mr-10">
+            {/* Graph */}
+            <div className="overflow-auto hide-scrollbar rounded-lg shadow-2xl flex justify-center items-center bg-customBlack-light shadow-custom-white p-20 mr-10">
                 <AbsenceGraph />
             </div>
 
-            <div className=" overflow-auto hide-scrollbar pt-10  rounded-lg shadow-2xl  p-6 bg-customBlack-light shadow-custom-white p-20 mr-10">
+            <div className="overflow-auto hide-scrollbar pt-10 rounded-lg shadow-2xl p-6 bg-customBlack-light shadow-custom-white p-20 mr-10">
                 <h2 className="welcome-text">
                     Welcome Back, {currentUser?.firstName}!
                 </h2>
                 <h1>Monitored Departments</h1>
-                { departments.length === 0 ? (
+                {departments.length === 0 ? (
                     <p>No departments to monitor.</p>
                 ) : (
                     <ul>
-                        { departments.map((department) => (
+                        {departments.map((department) => (
                             <li key={department.id}>
                                 <strong>{department.name}</strong>
                                 <p>Employees: {department.employeeIds.length}</p>

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 
 interface AddShiftModalProps {
@@ -6,18 +6,24 @@ interface AddShiftModalProps {
     onSave: (shift: any) => void;
     departments: any[];
     shiftPlans: any[];
-    weekStartDate: Date; // Füge das neue Prop hinzu
+    weekStartDate: Date;
     selectedStatus: string;
 }
 
+/**
+ * ValidationModal component
+ *
+ * This component provides a modal for validating and saving shift plans.
+ *
+ */
 const ValidationModal: React.FC<AddShiftModalProps> = ({
-                                                         onClose,
-                                                         onSave,
-                                                         departments,
-                                                         shiftPlans,
-                                                         weekStartDate,
-                                                         selectedStatus,// Erhalte das aktuelle WeekStartDate als Prop
-                                                     }) => {
+    onClose,
+    onSave,
+    departments,
+    shiftPlans,
+    weekStartDate,
+    selectedStatus,
+}) => {
     const [title, setTitle] = useState("");
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
@@ -25,32 +31,34 @@ const ValidationModal: React.FC<AddShiftModalProps> = ({
     const [shiftPlanId, setShiftPlanId] = useState<number | null>(null);
     const [localShiftPlans, setLocalShiftPlans] = useState<any[]>(shiftPlans);
     const [noShiftPlanFound, setNoShiftPlanFound] = useState(false);
-    const [statusText,setStatusText] = useState<string>("");
-
+    const [statusText, setStatusText] = useState<string>("");
 
     useEffect(() => {
         if (noShiftPlanFound) {
-            console.log("fgerfger",statusText)
             const timer = setTimeout(() => setNoShiftPlanFound(false), 5000);
             return () => clearTimeout(timer);
         }
     }, [noShiftPlanFound]);
 
-
+    /**
+     * Handles the change of the selected department.
+     * Fetches the shift plans for the selected department and updates the state.
+     *
+     * @async
+     * @function handleDepartmentChange
+     * @param {number} id - The ID of the selected department
+     */
     const handleDepartmentChange = async (id: number) => {
         setDepartmentId(id);
 
-        // Filter ShiftPläne für die ausgewählte Abteilung
         const relatedPlans = localShiftPlans.filter((plan: any) => plan.departmentId === id);
 
-        // Wenn kein Plan gefunden wurde, versuche die `ShiftPlanId` zu laden
         if (!relatedPlans.length) {
             try {
                 const correctedWeekStartDate = new Date(weekStartDate);
                 correctedWeekStartDate.setDate(correctedWeekStartDate.getDate() + 1);
 
                 const formattedWeekStartDate = correctedWeekStartDate.toISOString().split("T")[0];
-                console.log("Fetching ShiftPlanId for Department:", id, "Week:", formattedWeekStartDate);
 
                 try {
                     const response = await axios.get(`/api/department/shiftPlan/${id}/${formattedWeekStartDate}`);
@@ -59,10 +67,8 @@ const ValidationModal: React.FC<AddShiftModalProps> = ({
                     );
 
                     if (validPlans.length > 0) {
-                        const newShiftPlanId = validPlans[0].id; // Nehme den ersten Plan mit dem gewünschten Status
-                        console.log("Received ShiftPlanId with status:", selectedStatus, newShiftPlanId);
+                        const newShiftPlanId = validPlans[0].id;
 
-                        // Falls die ID noch nicht in localShiftPlans existiert, füge sie hinzu
                         if (!localShiftPlans.find((plan: any) => plan.id === newShiftPlanId)) {
                             const newShiftPlan = {
                                 id: newShiftPlanId,
@@ -71,24 +77,18 @@ const ValidationModal: React.FC<AddShiftModalProps> = ({
                                 status: selectedStatus,
                             };
 
-                            setLocalShiftPlans((prev) => [...prev, newShiftPlan]); // Füge den neuen Plan hinzu
-                            setShiftPlanId(newShiftPlanId); // Setze die Plan-ID
+                            setLocalShiftPlans((prev) => [...prev, newShiftPlan]);
+                            setShiftPlanId(newShiftPlanId);
                         }
                     } else {
-                        console.warn("No shift plan with the selected status found.");
                         setShiftPlanId(null);
-                        setStatusText("No Shiftplan with this Status found")
-
+                        setStatusText("No Shiftplan with this Status found");
                         setNoShiftPlanFound(true);
-
-
                     }
                 } catch (error) {
                     if (axios.isAxiosError(error)) {
-                        // Prüfen, ob es ein 404-Fehler ist
                         if (error.response?.status === 404) {
-                            // Dein Popup anzeigen (z.B. setNoShiftPlanFound(true);)
-                            setStatusText("Shiftplan hasnt been created yet")
+                            setStatusText("Shiftplan hasnt been created yet");
                             setNoShiftPlanFound(true);
                         } else {
                             console.error("Anderer Fehler:", error.response?.status, error);
@@ -97,41 +97,34 @@ const ValidationModal: React.FC<AddShiftModalProps> = ({
                         console.error("Unbekannter Fehler:", error);
                     }
                 }
-
-
-                // Filter die zurückgegebenen ShiftPläne nach dem ausgewählten Status
-
             } catch (error) {
                 console.error("Fehler beim Abrufen der ShiftPlanId:", error);
             }
         } else {
-            setShiftPlanId(relatedPlans[0]?.id || null); // Setze den ersten passenden Plan
+            setShiftPlanId(relatedPlans[0]?.id || null);
         }
     };
 
+    /**
+     * Handles the save action.
+     * Validates the selected shift plan and calls the onSave function.
+     *
+     * @function handleSave
+     */
     const handleSave = () => {
         if (!shiftPlanId) {
-            setStatusText("Please select the Shiftplan")
-
+            setStatusText("Please select the Shiftplan");
             setNoShiftPlanFound(true);
-
             return;
         }
 
-
-
-        onSave(shiftPlanId); // Sende die neue Schicht an die Hauptkomponente
+        onSave(shiftPlanId);
     };
 
     return (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
             <div className="bg-white rounded-lg p-6 w-96 shadow-lg text-customBlack-light">
                 <h2 className="text-lg font-bold mb-4">Validate Shiftplan</h2>
-
-
-
-
-
 
                 <div className="mb-4">
                     <label className="block font-bold mb-1">Abteilung</label>
@@ -201,13 +194,12 @@ const ValidationModal: React.FC<AddShiftModalProps> = ({
       shadow-md
       border-l-4
       border-red-500
-      bg-red-500/20   /* halbtransparente grüne Tönung */
-      backdrop-blur-xl   /* Glass-Effekt */
+      bg-red-500/20
+      backdrop-blur-xl
       text-white
-
       px-4
       py-3
-     animate-slideInRight /* Animiert reinfahren */
+      animate-slideInRight
     "
                 >
                     <p className="text-center ">
@@ -216,8 +208,7 @@ const ValidationModal: React.FC<AddShiftModalProps> = ({
                 </div>
             )}
         </div>
-    )
-        ;
+    );
 };
 
-export default ValidationModal
+export default ValidationModal;

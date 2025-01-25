@@ -11,6 +11,14 @@ interface AddShiftModalProps {
     selectedStatus: string;
 }
 
+/**
+ * AddShiftModal component
+ *
+ * This component renders a modal for adding a new shift. It allows the user to input
+ * shift details such as title, start time, end time, department, and shift plan.
+ * The component fetches shift plans based on the selected department and week start date.
+ *
+ */
 const AddShiftModal: React.FC<AddShiftModalProps> = ({
                                                          onClose,
                                                          onSave,
@@ -30,7 +38,12 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
     const { showNotification } = useNotification();
 
 
-
+    /**
+     * Handles the change of the selected department.
+     * Fetches shift plans for the selected department and week start date.
+     *
+     * @param {number} id - The ID of the selected department
+     */
 
     const handleDepartmentChange = async (id: number) => {
         setDepartmentId(id);
@@ -52,7 +65,7 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
                     const validPlans = response.data.filter((plan: any) =>
                         Array.isArray(plan.status) && plan.status.includes(selectedStatus)
                     );
-                    console.log( "Hier valid",response.data)
+                    console.log( "Hier valid", response.data.flat(Infinity));
                     if (validPlans.length > 0) {
                         const newShiftPlanId = validPlans[0].id; // Nehme den ersten Plan mit dem gewünschten Status
                         console.log("Received ShiftPlanId with status:", selectedStatus, newShiftPlanId);
@@ -71,7 +84,8 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
                         }
                     } else {
                         setShiftPlanId(null);
-                        showNotification("Fehler beim Laden des Departments!", "error");
+                        showNotification("" +
+                            "Check if YOur Shiftplan Status is correct", "error");
 
 
 
@@ -102,6 +116,11 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
             setShiftPlanId(relatedPlans[0]?.id || null); // Setze den ersten passenden Plan
         }
     };
+
+    /**
+     * Handles the save action.
+     * Validates the input fields and calls the onSave function with the new shift data.
+     */
 
     const handleSave = () => {
         if (!title || !startDate || !endDate || !shiftPlanId) {

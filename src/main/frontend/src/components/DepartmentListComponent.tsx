@@ -9,6 +9,20 @@ interface DepartmentListProps {
     onDelete: (departmentId: number) => void;
 }
 
+/**
+ * DepartmentListComponent
+ *
+ * This component renders a list of departments, displaying their names, managers, and employees.
+ * It also provides a delete button for each department.
+ *
+ * @component
+ * @param {DepartmentListProps} props - The component props
+ * @param {Department[]} props.departments - The list of departments to display
+ * @param {Userx[]} props.managers - The list of managers to find the manager of each department
+ * @param {Userx[]} props.employees - The list of employees to find the employees of each department
+ * @param {function} props.onDelete - The function to call when a department is deleted
+ * @returns {JSX.Element} The rendered DepartmentListComponent
+ */
 const DepartmentListComponent: React.FC<DepartmentListProps> = ({ departments, managers, employees, onDelete }) => {
     return (
         <div className="department-list">

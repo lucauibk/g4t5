@@ -17,6 +17,14 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
 type BarChartData = ChartData<"bar", number[], string>;
 
+/**
+ * AbsenceBarChart component
+ *
+ * This component renders a bar chart displaying the number of absences per employee.
+ * It uses the react-chartjs-2 library to create the chart and a custom hook, useAbsenceData,
+ * to fetch the necessary data.
+ *
+ */
 const AbsenceBarChart: React.FC = () => {
     const { availabilityCounts, lastNames, error } = useAbsenceData();
     const chartRef = useRef<ChartJS<"bar">>(null);

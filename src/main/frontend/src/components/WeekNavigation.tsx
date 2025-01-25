@@ -5,10 +5,16 @@ interface WeekNavigationProps {
     onChangeWeek: (direction: "previous" | "next") => void;
 }
 
+/**
+ * WeekNavigation component
+ *
+ * This component provides navigation controls to switch between weeks.
+ *
+ */
 const WeekNavigation: React.FC<WeekNavigationProps> = ({
-                                                           currentWeekStart,
-                                                           onChangeWeek,
-                                                       }) => {
+    currentWeekStart,
+    onChangeWeek,
+}) => {
     return (
         <div className="flex justify-center items-center mb-4">
             <div className="group mr-10">

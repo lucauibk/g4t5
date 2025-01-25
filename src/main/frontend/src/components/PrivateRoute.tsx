@@ -12,6 +12,13 @@ interface PrivateRouteProps {
     requiredRoles?: UserxRole[];
 }
 
+/**
+ * PrivateRoute component
+ *
+ * This component protects routes that require authentication and specific user roles.
+ * It checks the user's authentication status and roles before rendering the child components.
+ *
+ */
 const PrivateRoute: React.FC<PrivateRouteProps> = ({ requiredRoles }) => {
     const [isAuthenticated, setIsAuthenticated] = useState(AUTH_STATUS.UNKNOWN);
     const { currentUser } = useUser();

@@ -8,6 +8,13 @@ interface DepartmentFormProps {
     onSubmit: (department: DepartmentDTO) => void;
 }
 
+/**
+ * DepartmentFormComponent
+ *
+ * This component renders a form to create a new department. It allows the user to input the department name,
+ * select a manager from a list of managers, and select multiple employees from a list of employees.
+ *
+ */
 const DepartmentFormComponent: React.FC<DepartmentFormProps> = ({ managers, employees, onSubmit }) => {
     const [form, setForm] = useState<DepartmentDTO>({
         name: "",
@@ -16,6 +23,11 @@ const DepartmentFormComponent: React.FC<DepartmentFormProps> = ({ managers, empl
         shiftPlanIds: [],
     });
 
+    /**
+     * Handles input changes for the form fields.
+     *
+     * @param {React.ChangeEvent<HTMLInputElement | HTMLSelectElement>} e - The input change event
+     */
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
         setForm((prev) => ({
@@ -24,6 +36,11 @@ const DepartmentFormComponent: React.FC<DepartmentFormProps> = ({ managers, empl
         }));
     };
 
+    /**
+     * Handles the selection of employees.
+     *
+     * @param {number} id - The ID of the employee to select or deselect
+     */
     const handleEmployeeSelection = (id: number) => {
         setForm((prev) => {
             const employeeIds = prev.employeeIds.includes(id)
@@ -33,6 +50,9 @@ const DepartmentFormComponent: React.FC<DepartmentFormProps> = ({ managers, empl
         });
     };
 
+    /**
+     * Handles the form submission.
+     */
     const handleSubmit = () => {
         const newDepartment = new Department(form);
         onSubmit(newDepartment.toJSON());

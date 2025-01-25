@@ -6,14 +6,14 @@ import DepartmentSelector from "../components/DepartmentSelector";
 import PreviousShiftplans from "../components/PreviousShiftplans";
 import { createShiftPlan, copyShiftPlan } from "../utilities/ShitplanCRUD";
 import { useUser } from "../Contexts/AuthenticatedUserContext";
+import {useNotification} from "../Contexts/NotificationContext";
 
 const CreateShiftPlan: React.FC = () => {
     const [departments, setDepartments] = useState<{ id: number; name: string }[]>([]);
     const [selectedDepartment, setSelectedDepartment] = useState<number | null>(null);
     const [startDate, setStartDate] = useState("2023-01-01");
-    const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [selectedOldShiftPlanId, setSelectedOldShiftPlanId] = useState<number | null>(null);
-
+    const { showNotification } = useNotification();
     const { currentUser } = useUser();
 
     /**
@@ -35,7 +35,7 @@ const CreateShiftPlan: React.FC = () => {
                     setSelectedDepartment(data[0].id);
                 }
             } catch (error) {
-                console.error("Failed to load manager departments:", error);
+                showNotification("Failed to load Manager Department", "error");
             }
         };
 
@@ -47,7 +47,7 @@ const CreateShiftPlan: React.FC = () => {
      */
     const handleCreateShiftPlan = async () => {
         if (!selectedDepartment) {
-            alert("Bitte Abteilung auswählen.");
+            showNotification("Pls select Department", "error");
             return;
         }
 
@@ -60,7 +60,7 @@ const CreateShiftPlan: React.FC = () => {
 
         try {
             await createShiftPlan(requestData);
-            setSuccessMessage("Schichtplan erfolgreich erstellt!");
+            showNotification("Shitplan has been created", "success");
         } catch (error) {
             console.error("Fehler beim Erstellen des Schichtplans:", error);
         }
@@ -70,22 +70,21 @@ const CreateShiftPlan: React.FC = () => {
      * Copy from an old plan
      */
     const handleCopyShiftPlan = async () => {
+
         if (!selectedOldShiftPlanId) {
-            alert("Bitte wähle zunächst einen alten Schichtplan aus.");
+            showNotification("Pls select an old shiftplan to copy", "warning");
             return;
         }
         if (!startDate) {
-            alert("Bitte wähle ein Startdatum für den neuen Plan.");
+            showNotification("Please select an startdate for the new plan", "warning");
             return;
         }
 
         try {
-            const newPlan = await copyShiftPlan(selectedOldShiftPlanId, startDate);
-            setSuccessMessage(
-                `Schichtplan #${selectedOldShiftPlanId} wurde kopiert! Neuer Plan: #${newPlan.id}`
-            );
+            await copyShiftPlan(selectedOldShiftPlanId, startDate);
+            showNotification("Shiftplan has been copied", "success");
         } catch (error) {
-            console.error("Fehler beim Kopieren des Schichtplans:", error);
+            showNotification("Error at copy shiftplan", "error");
         }
     };
 
@@ -111,11 +110,7 @@ const CreateShiftPlan: React.FC = () => {
                 <div className="col-span-1 bg-customBlack-light shadow-custom-white p-10 mr-10 p-4">
                     <h2 className="text-lg text-customWhite-light font-bold mb-2">Schichtplan erstellen/kopieren</h2>
 
-                    {successMessage && (
-                        <div className="bg-green-100 text-green-800 p-2 mb-2 rounded">
-                            {successMessage}
-                        </div>
-                    )}
+
 
                     <label className="block text-customWhite-light mb-1">Startdatum:</label>
                     <input

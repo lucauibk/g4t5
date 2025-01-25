@@ -3,7 +3,12 @@ import {useUser} from "../Contexts/AuthenticatedUserContext";
 import "../styles/Footer.css"
 import {rolesBodyTemplate} from "../utilities/rolesBodyTemplate";
 
-
+/**
+ * FooterComponent
+ *
+ * This component renders the footer of the application, displaying the current user's information and roles.
+ *
+ */
 export const FooterComponent: React.FC = () => {
 
     // get user context

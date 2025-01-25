@@ -1,6 +1,13 @@
 import React from "react";
 import { useNotification } from "../Contexts/NotificationContext";
 
+/**
+ * NotificationContainer component
+ *
+ * This component renders a container for displaying notifications. It uses the NotificationContext
+ * to retrieve the list of notifications and provides a button to remove each notification.
+ *
+ */
 const NotificationContainer: React.FC = () => {
     const { notifications, removeNotification } = useNotification();
 
@@ -31,7 +38,10 @@ const NotificationContainer: React.FC = () => {
     );
 };
 
-// Hilfsfunktion für Farben und Styles je nach Typ
+/**
+ * Helper function to get color classes based on notification type
+ *
+ */
 function getColorClasses(type: string) {
     switch (type) {
         case "success":

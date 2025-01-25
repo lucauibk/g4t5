@@ -8,6 +8,13 @@ interface ShiftListProps {
     onDragOver: (event: React.DragEvent<HTMLDivElement>) => void;
 }
 
+/**
+ * ShiftList component
+ *
+ * This component renders a list of shifts for a specific department.
+ * It supports drag-and-drop functionality for each shift.
+ *
+ */
 const ShiftList: React.FC<ShiftListProps> = ({ department, shifts, onDrop, onDragOver }) => {
     return (
         <div>

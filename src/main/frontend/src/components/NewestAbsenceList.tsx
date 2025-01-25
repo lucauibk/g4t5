@@ -13,15 +13,21 @@ interface CardProps {
     title: number; // z.B. userId
 }
 
+/**
+ * Card component
+ *
+ * This component renders a card displaying the absence details of a user.
+ *
+ */
 const Card: React.FC<CardProps> = ({ user, start, end, title }) => {
     return (
         <div className="w-full  bg-customBlack shadow-md rounded-lg p-8 flex items-center justify-between">
-            {/* Icon */}
+
             <span className="material-symbols-outlined text-5xl text-red-500 mr-4">
         person_cancel
       </span>
 
-            {/* Textinfos */}
+
             <div className="flex flex-col text-left">
                 <p className="font-semibold text-xl">{user?.lastName}</p>
                 <p className="text-gray-600">ID: {title}</p>
@@ -36,6 +42,13 @@ const Card: React.FC<CardProps> = ({ user, start, end, title }) => {
     );
 };
 
+/**
+ * NewestAbsenceList component
+ *
+ * This component fetches and displays a list of the most recent absences.
+ * It allows filtering by user name and date.
+ *
+ */
 const NewestAbsenceList: React.FC = () => {
     const [availabilities, setAvailabilities] = useState<Absence[]>([]);
     const [error, setError] = useState<string | null>(null);
@@ -76,22 +89,21 @@ const NewestAbsenceList: React.FC = () => {
             new Date(b.endDateTime).getTime() - new Date(a.endDateTime).getTime()
     );
 
-    // ---------------------------------------------------
+
     // Filter-Logik
-    // ---------------------------------------------------
+
     const filteredAvailabilities = sortedAvailabilities.filter((item) => {
         const user = userCache.get(item.userId);
 
         // 1) Filter nach Name
-        //    Prüfen, ob der "lastName" überhaupt existiert und ob er das Filter-Text enthält
+
         const matchesName =
             nameFilter.trim().length === 0 ||
             (user?.lastName &&
                 user.lastName.toLowerCase().includes(nameFilter.toLowerCase()));
 
         // 2) Filter nach Datum (Start oder End)
-        //    Wir versuchen, das dateFilter als Datum zu interpretieren
-        //    Falls es kein gültiges Datum ist, prüfen wir es nur als einfachen String auf YYYY-MM-DD
+
         let matchesDate = true;
         if (dateFilter.trim().length > 0) {
             const parsed = dayjs(dateFilter);
@@ -99,11 +111,11 @@ const NewestAbsenceList: React.FC = () => {
             const itemEnd = dayjs(item.endDateTime);
 
             if (parsed.isValid()) {
-                // Wenn dateFilter als Datum parsebar ist, prüfen wir Tag-Gleichheit
+
                 matchesDate =
                     itemStart.isSame(parsed, "day") || itemEnd.isSame(parsed, "day");
             } else {
-                // Fallback: einfacher String-Vergleich (z. B. "2025-01")
+
                 const startString = itemStart.format("YYYY-MM-DD");
                 const endString = itemEnd.format("YYYY-MM-DD");
                 matchesDate =
@@ -116,7 +128,7 @@ const NewestAbsenceList: React.FC = () => {
 
     return (
         <div className="p-4 bg-customBlack-light max-h-[600px] hide-scrollbar overflow-y-auto">
-            {/* Filter-Inputs */}
+
             <div className="mb-4 flex flex-col space-y-2 md:flex-row md:space-x-4 md:space-y-0">
                 <div>
                     <label className="block text-white font-semibold mb-1">
@@ -145,7 +157,6 @@ const NewestAbsenceList: React.FC = () => {
                 </div>
             </div>
 
-            {/* Liste der gefilterten Karten */}
             <div className="flex flex-col space-y-4">
                 {filteredAvailabilities.map((availability, index) => {
                     const user = userCache.get(availability.userId);

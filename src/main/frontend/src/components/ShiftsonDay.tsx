@@ -3,7 +3,7 @@ import axios from "axios";
 
 import ShiftList from "./ShiftList";
 import { Shift } from "../DTO/Shift";
-import {ShiftPlan, ShiftPlanStatus} from "../DTO/ShiftPlan";
+import { ShiftPlan, ShiftPlanStatus } from "../DTO/ShiftPlan";
 
 import { fetchShifts } from "../utilities/ShiftCrud";
 import { fetchShiftPlans } from "../utilities/ShitplanCRUD";
@@ -11,13 +11,20 @@ import { filterShiftsByDate, groupShiftsByDepartment } from "../utilities/ShiftU
 import { useDragAndDrop } from "../CustomHooks/useDragAndDrop";
 
 import { useUser } from "../Contexts/AuthenticatedUserContext";
-import {UserxRole} from "../DTO/Userx";
+import { UserxRole } from "../DTO/Userx";
 
 interface Props {
     date: string;
     onDropSuccess?: () => void;
 }
 
+/**
+ * ShiftsonDay component
+ *
+ * This component displays the shifts for a specific date, grouped by department.
+ * It supports drag-and-drop functionality for each shift.
+ *
+ */
 const ShiftsonDay: React.FC<Props> = ({ date, onDropSuccess }) => {
     const [shiftsByDepartment, setShiftsByDepartment] = useState<Record<string, Shift[]>>({});
     const { handleDrop, allowDrop } = useDragAndDrop(() => loadShifts(), onDropSuccess);
@@ -30,26 +37,27 @@ const ShiftsonDay: React.FC<Props> = ({ date, onDropSuccess }) => {
      *  1) The manager's departments
      *  2) ShiftPlans with status IN_DRAFT
      * then filters by the given date and groups them by department.
+     *
+     * @async
+     * @function loadShifts
      */
     const loadShifts = async () => {
         try {
             if (!currentUser?.id) return;
 
-            // 1) Hol alle Abteilungen des Managers
+            // 1) Fetch all departments of the manager
             const { data: managerDepartments } = await axios.get(`/api/department/manager/${currentUser.id}`);
             const managerDepartmentIds = managerDepartments.map((dep: any) => dep.id);
 
-            // 2) Fetch alle Shift-Pläne und filtere:
-            //    - Nur die, die zum Manager gehören
-            //    - Nur die, die den Status "IN_DRAFT" haben
+            // 2) Fetch all shift plans and filter:
+            //    - Only those belonging to the manager
+            //    - Only those with status "IN_DRAFT"
             const allShiftPlans: ShiftPlan[] = await fetchShiftPlans();
             const relevantShiftPlans = allShiftPlans.filter((plan) => {
-                // Prüfen, ob plan.departmentId eine Manager-Abteilung ist
+                // Check if plan.departmentId is a manager department
                 const belongsToManager = managerDepartmentIds.includes(plan.departmentId);
 
-                // Prüfen, ob Status "IN_DRAFT" ist
-                // (Manche Implementierungen haben z.B. plan.status als Array, andere als string)
-                // Hier nehmen wir an, es ist ein string oder ein Array, das "IN_DRAFT" enthalten kann
+                // Check if status is "IN_DRAFT"
                 const isInDraft = Array.isArray(plan.status)
                     ? plan.status.includes(ShiftPlanStatus.IN_DRAFT)
                     : plan.status === "IN_DRAFT";
@@ -57,10 +65,10 @@ const ShiftsonDay: React.FC<Props> = ({ date, onDropSuccess }) => {
                 return belongsToManager && isInDraft;
             });
 
-            // IDs dieser Shift-Pläne
+            // IDs of these shift plans
             const relevantPlanIds = relevantShiftPlans.map((p) => p.id);
 
-            // 3) Fetch alle Shifts und filter nach Datum + relevanten Plan-IDs
+            // 3) Fetch all shifts and filter by date + relevant plan IDs
             const allShifts: Shift[] = await fetchShifts();
             const filteredByDate = filterShiftsByDate(allShifts, date);
             const managerRelevantShifts = filteredByDate.filter((shift) =>
