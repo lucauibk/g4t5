@@ -19,7 +19,7 @@ const WeekNavigation: React.FC<WeekNavigationProps> = ({
                     <span className="btn-fancy-content"> prev </span>
                 </button>
             </div>
-            <h2 className="text-lg font-semibold">
+            <h2 className="text-lg text-customWhite-light font-semibold">
                 Week of {currentWeekStart.toISOString().split("T")[0]}
             </h2>
             <div className="group ml-10">

@@ -51,13 +51,25 @@ const DateStatusDoughnutGraph: React.FC<{ date: string }> = ({ date }) => {
         <div>
             <DoughnutChart data={userStatuses} date={date} />
             <div className="mt-8">
-                <h3 className="text-lg font-semibold mb-4">Freie Mitarbeiter</h3>
+                <h3 className="text-lg text-customWhite-light  font-semibold mb-10">Freie Mitarbeiter</h3>
                 {freeUsers.length > 0 ? (
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2 ">
                         {freeUsers.map((user) => (
                             <button
                                 key={user.id}
-                                className="px-4 py-2 bg-green-500 text-white rounded-lg shadow hover:bg-green-600"
+                                className="
+        relative
+        px-4 py-2
+        rounded-lg
+        border-2 border-red-500
+        bg-red-500/20         /* halbtransparenter roter Hintergrund */
+        backdrop-blur-md      /* Glas-Effekt */
+        shadow
+        text-white
+        transition-colors
+        duration-300
+        hover:bg-red-500/30   /* intensiveres Rot beim Hover */
+      "
                                 draggable
                                 onDragStart={(event) =>
                                     event.dataTransfer.setData("application/json", JSON.stringify(user))

@@ -27,7 +27,7 @@ const CalendarSidebar: React.FC<CalendarSidebarProps> = ({
                     className="bg-customBlack-dark text-customWhite-light"
                 />
             </div>
-            <div className=" shadow-custom-white p-10 mr-10">
+            <div className=" shadow-custom-white p-10 mr-10 rounded-lg">
                 <div className="flex  justify-center">
                 <h3 className="text-lg font-bold ">Departments</h3>
                 </div>

@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from "react";
 import axios from "axios";
+import {useNotification} from "../Contexts/NotificationContext";
 
 interface AddShiftModalProps {
     onClose: () => void;
@@ -26,15 +27,9 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
     const [localShiftPlans, setLocalShiftPlans] = useState<any[]>(shiftPlans);
     const [noShiftPlanFound, setNoShiftPlanFound] = useState(false);
     const [statusText,setStatusText] = useState<string>("");
+    const { showNotification } = useNotification();
 
 
-    useEffect(() => {
-        if (noShiftPlanFound) {
-            console.log("fgerfger",statusText)
-            const timer = setTimeout(() => setNoShiftPlanFound(false), 5000);
-            return () => clearTimeout(timer);
-        }
-    }, [noShiftPlanFound]);
 
 
     const handleDepartmentChange = async (id: number) => {
@@ -57,7 +52,7 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
                     const validPlans = response.data.filter((plan: any) =>
                         Array.isArray(plan.status) && plan.status.includes(selectedStatus)
                     );
-
+                    console.log( "Hier valid",response.data)
                     if (validPlans.length > 0) {
                         const newShiftPlanId = validPlans[0].id; // Nehme den ersten Plan mit dem gewünschten Status
                         console.log("Received ShiftPlanId with status:", selectedStatus, newShiftPlanId);
@@ -75,11 +70,10 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
                             setShiftPlanId(newShiftPlanId); // Setze die Plan-ID
                         }
                     } else {
-                        console.warn("No shift plan with the selected status found.");
                         setShiftPlanId(null);
-                        setStatusText("No Shiftplan with this Status found")
+                        showNotification("Fehler beim Laden des Departments!", "error");
 
-                        setNoShiftPlanFound(true);
+
 
 
                     }
@@ -88,13 +82,13 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
                         // Prüfen, ob es ein 404-Fehler ist
                         if (error.response?.status === 404) {
                             // Dein Popup anzeigen (z.B. setNoShiftPlanFound(true);)
-                            setStatusText("Shiftplan hasnt been created yet")
+                            showNotification("Shiftplan hasn't been created yet!", "error");
                             setNoShiftPlanFound(true);
                         } else {
                             console.error("Anderer Fehler:", error.response?.status, error);
                         }
                     } else {
-                        console.error("Unbekannter Fehler:", error);
+                        showNotification("AN Unkown Error occured!", "error");
                     }
                 }
 
@@ -102,7 +96,7 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
                 // Filter die zurückgegebenen ShiftPläne nach dem ausgewählten Status
 
             } catch (error) {
-                console.error("Fehler beim Abrufen der ShiftPlanId:", error);
+                showNotification("Error by fetching the ShiftplanId!", "error");
             }
         } else {
             setShiftPlanId(relatedPlans[0]?.id || null); // Setze den ersten passenden Plan
@@ -111,9 +105,9 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
 
     const handleSave = () => {
         if (!title || !startDate || !endDate || !shiftPlanId) {
-            setStatusText("Please fill out all fields")
+            showNotification("Pls fill out all fields!", "error");
 
-            setNoShiftPlanFound(true);
+
 
             return;
         }
@@ -217,35 +211,7 @@ const AddShiftModal: React.FC<AddShiftModalProps> = ({
                     </button>
                 </div>
             </div>
-            {noShiftPlanFound && (
-                <div
-                    className="
-      fixed
-      top-4
-      right-4
-      w-80
-      h-24
-      flex
-      items-center
-      justify-center
-      rounded-lg
-      shadow-md
-      border-l-4
-      border-red-500
-      bg-red-500/20   /* halbtransparente grüne Tönung */
-      backdrop-blur-xl   /* Glass-Effekt */
-      text-white
 
-      px-4
-      py-3
-     animate-slideInRight /* Animiert reinfahren */
-    "
-                >
-                    <p className="text-center ">
-                        {statusText}
-                    </p>
-                </div>
-            )}
 </div>
 )
     ;

@@ -15,7 +15,7 @@ interface CardProps {
 
 const Card: React.FC<CardProps> = ({ user, start, end, title }) => {
     return (
-        <div className="w-full bg-white shadow-md rounded-md p-4 flex items-center justify-between">
+        <div className="w-full  bg-customBlack shadow-md rounded-lg p-8 flex items-center justify-between">
             {/* Icon */}
             <span className="material-symbols-outlined text-5xl text-red-500 mr-4">
         person_cancel
@@ -115,11 +115,11 @@ const NewestAbsenceList: React.FC = () => {
     });
 
     return (
-        <div className="p-4 bg-gray-50 max-h-[600px] overflow-y-auto">
+        <div className="p-4 bg-customBlack-light max-h-[600px] hide-scrollbar overflow-y-auto">
             {/* Filter-Inputs */}
             <div className="mb-4 flex flex-col space-y-2 md:flex-row md:space-x-4 md:space-y-0">
                 <div>
-                    <label className="block text-gray-700 font-semibold mb-1">
+                    <label className="block text-white font-semibold mb-1">
                         Name Filter
                     </label>
                     <input
@@ -132,7 +132,7 @@ const NewestAbsenceList: React.FC = () => {
                 </div>
 
                 <div>
-                    <label className="block text-gray-700 font-semibold mb-1">
+                    <label className="block text-white font-semibold mb-1">
                         Datum Filter
                     </label>
                     <input

@@ -18,6 +18,8 @@ import {
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
 import {UserxRole} from "./DTO/Userx";
+import {NotificationProvider} from "./Contexts/NotificationContext";
+import NotificationContainer from "./components/NotificationContainer";
 
 const App: React.FC = () => {
     return (
@@ -25,6 +27,8 @@ const App: React.FC = () => {
         <UserProvider>
             <Suspense fallback={<div>Loading...</div>}>
                 <BrowserRouter>
+                    <NotificationProvider>
+                        <NotificationContainer />
                     <Routes>
                         <Route path={LoginsRoute.url} Component={LoginsRoute.component}/>
                         <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
@@ -47,6 +51,7 @@ const App: React.FC = () => {
                         {/* end of protected routes */}
                         <Route path={LogoutsRoute.url} Component={LogoutsRoute.component}/>
                     </Routes>
+                    </NotificationProvider>
                 </BrowserRouter>
             </Suspense>
         </UserProvider>
