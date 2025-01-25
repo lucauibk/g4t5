@@ -1,8 +1,6 @@
 package at.qe.skeleton.tests;
 
-import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
-import at.qe.skeleton.exceptions.ShiftPlanDoesNotExistException;
-import at.qe.skeleton.exceptions.UserDoesNotExistException;
+import at.qe.skeleton.exceptions.*;
 import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.ShiftPlan;
 import at.qe.skeleton.repositories.ShiftPlanRepository;
@@ -138,7 +136,7 @@ public class ShiftPlanServiceTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"ADMIN"})
     @Transactional
-    public void testValidateShiftPlan() throws ShiftPlanDoesNotExistException {
+    public void testValidateShiftPlan() throws ShiftPlanDoesNotExistException, ShiftIsNotValidException, ShiftHasNotEnoughEmployeesException, ShiftPlanIsEmptyException {
         ShiftPlan shiftPlan = new ShiftPlan();
         Assertions.assertTrue(departmentService.hasDepartment(1L), "Department should exist");
         shiftPlan.setDepartment(departmentService.getDepartmentById(1L).orElse(null));
@@ -152,9 +150,8 @@ public class ShiftPlanServiceTest {
 
         shiftPlanService.addShift(shiftPlan.getId(), shift);
 
-        boolean isValid = shiftPlanService.validateShiftPlan(shiftPlan.getId());
-
-        Assertions.assertFalse(isValid, "Shift plan should not be valid due to insufficient employees");
+        ShiftPlan finalShiftPlan = shiftPlan;
+        Assertions.assertThrows(ShiftHasNotEnoughEmployeesException.class, () -> shiftPlanService.validateShiftPlan(finalShiftPlan.getId()));
     }
 
     @DirtiesContext

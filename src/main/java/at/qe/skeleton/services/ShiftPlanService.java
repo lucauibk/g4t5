@@ -1,8 +1,6 @@
 package at.qe.skeleton.services;
 
-import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
-import at.qe.skeleton.exceptions.ShiftPlanDoesNotExistException;
-import at.qe.skeleton.exceptions.UserDoesNotExistException;
+import at.qe.skeleton.exceptions.*;
 import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.ShiftPlan;
 import at.qe.skeleton.model.ShiftPlanStatus;
@@ -19,10 +17,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -97,16 +92,21 @@ public class ShiftPlanService {
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
-    public boolean validateShiftPlan(Long shiftPlanId) throws ShiftPlanDoesNotExistException {
+    public boolean validateShiftPlan(Long shiftPlanId) throws ShiftPlanDoesNotExistException, ShiftPlanIsEmptyException, ShiftIsNotValidException, ShiftHasNotEnoughEmployeesException {
         ShiftPlan shiftPlan = shiftPlanRepository.findById(shiftPlanId)
                 .orElseThrow(() -> new ShiftPlanDoesNotExistException(shiftPlanId));
         Collection<Shift> shifts = shiftPlan.getShifts();
-        boolean result = !shifts.isEmpty() && shifts.stream().allMatch(Shift::validate) && shifts.stream().noneMatch(shift -> shift.getUsers().size() != shift.getEmployeesNeeded());
-        if (result) {
-            shiftPlan.setStatus(new HashSet<>(Set.of(ShiftPlanStatus.PUBLISHED)));
-            saveShiftPlan(shiftPlan);
+        if (shifts.isEmpty())
+            throw new ShiftPlanIsEmptyException(shiftPlanId);
+        if (shifts.stream().allMatch(Shift::validate))
+            throw new ShiftIsNotValidException(shiftPlanId);
+        for (Shift s : shifts) {
+            if (s.getUsers().size() < s.getEmployeesNeeded())
+                throw new ShiftHasNotEnoughEmployeesException(shiftPlanId);
         }
-        return result;
+        shiftPlan.setStatus(new HashSet<>(Set.of(ShiftPlanStatus.PUBLISHED)));
+        saveShiftPlan(shiftPlan);
+        return true;
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
@@ -115,7 +115,6 @@ public class ShiftPlanService {
                 .orElseThrow(() -> new ShiftPlanDoesNotExistException(oldShiftPlanId));
         ShiftPlan newShiftPlan = new ShiftPlan();
         newShiftPlan.setDepartment(oldShiftPlan.getDepartment());
-        newShiftPlan.setShifts(new ArrayList<>(oldShiftPlan.getShifts()));
         newShiftPlan.setStatus(new HashSet<>(oldShiftPlan.getStatus()));
         newShiftPlan.setWeekStartDate(LocalDate.parse(newShiftPlanWeekStartDate, DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 
@@ -133,21 +132,38 @@ public class ShiftPlanService {
             case DayOfWeek.SUNDAY -> duration.plusDays(6);
         };
 
-        newShiftPlan.getShifts().forEach(shift -> {
+        Function<LocalDateTime, LocalDateTime> calcNewDate = (LocalDateTime currentDate) -> {
+            Duration duration = Duration.between(currentDate, newWeekStartDate.atStartOfDay());
+            duration = getDurationOffset.apply(currentDate, duration);
+            LocalDateTime newStartDate = currentDate.plus(duration);
+            newStartDate = newStartDate.plusHours(currentDate.getHour())
+                    .plusMinutes(currentDate.getMinute())
+                    .plusSeconds(currentDate.getSecond())
+                    .plusNanos(currentDate.getNano());
+            return newStartDate;
+        };
+
+        List<Shift> newShifts = new ArrayList<>();
+
+        oldShiftPlan.getShifts().forEach(shift -> {
             LocalDateTime currentStartDate = shift.getStartDate();
-            Duration duration = Duration.between(currentStartDate, newWeekStartDate.atStartOfDay());
-            duration = getDurationOffset.apply(currentStartDate, duration);
-            shift.setStartDate(currentStartDate.plus(duration));
+            LocalDateTime newStartDate = calcNewDate.apply(currentStartDate);
 
             LocalDateTime currentEndDate = shift.getEndDate();
-            duration = Duration.between(currentEndDate, newWeekStartDate.atStartOfDay());
-            duration = getDurationOffset.apply(currentEndDate, duration);
-            shift.setEndDate(currentEndDate.plus(duration));
+            LocalDateTime newEndDate = calcNewDate.apply(currentEndDate);
 
-            shiftService.saveShift(shift);
+            Shift s = new Shift();
+            s.setStartDate(newStartDate);
+            s.setEndDate(newEndDate);
+            s.setUsers(new ArrayList<>(shift.getUsers()));
+            s.setEmployeesNeeded(shift.getEmployeesNeeded());
+
+            newShifts.add(s);
         });
 
-        return createShiftPlan(newShiftPlan);
+        ShiftPlan savedShiftPlan = createShiftPlan(newShiftPlan);
+        newShifts.forEach(s -> addShift(savedShiftPlan.getId(), s));
+        return savedShiftPlan;
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")

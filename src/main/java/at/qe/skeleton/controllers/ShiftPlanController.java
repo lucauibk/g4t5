@@ -2,9 +2,7 @@ package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.ShiftDTO;
 import at.qe.skeleton.dtos.ShiftPlanDTO;
-import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
-import at.qe.skeleton.exceptions.ShiftPlanDoesNotExistException;
-import at.qe.skeleton.exceptions.UserDoesNotExistException;
+import at.qe.skeleton.exceptions.*;
 import at.qe.skeleton.mappers.ShiftMapper;
 import at.qe.skeleton.mappers.ShiftPlanMapper;
 import at.qe.skeleton.model.ShiftPlan;
@@ -81,12 +79,18 @@ public class ShiftPlanController {
     }
 
     @GetMapping("/{shiftPlanId}/validate")
-    public ResponseEntity<Boolean> validateShiftPlan(@PathVariable Long shiftPlanId) {
+    public ResponseEntity<String> validateShiftPlan(@PathVariable Long shiftPlanId) {
         try {
-            boolean isValid = shiftPlanService.validateShiftPlan(shiftPlanId);
-            return ResponseEntity.ok(isValid);
+            shiftPlanService.validateShiftPlan(shiftPlanId);
+            return ResponseEntity.ok("ShiftPlan is valid");
         } catch (ShiftPlanDoesNotExistException e) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.badRequest().body("ShiftPlan does not exist");
+        } catch (ShiftIsNotValidException e) {
+            return ResponseEntity.badRequest().body("ShiftPlan has a shift that is not valid");
+        } catch (ShiftHasNotEnoughEmployeesException e) {
+            return ResponseEntity.badRequest().body("ShiftPlan has not enough employees");
+        } catch (ShiftPlanIsEmptyException e) {
+            return ResponseEntity.badRequest().body("ShiftPlan is empty");
         }
     }
 
