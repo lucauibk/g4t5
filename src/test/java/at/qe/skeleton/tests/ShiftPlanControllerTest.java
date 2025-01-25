@@ -156,7 +156,7 @@ public class ShiftPlanControllerTest {
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/shiftPlans/{shiftPlanId}/validate", shiftPlanId))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.content().string("true"));
+                .andExpect(MockMvcResultMatchers.content().string("ShiftPlan is valid"));
     }
 
     @Test
@@ -168,7 +168,8 @@ public class ShiftPlanControllerTest {
                 .thenThrow(new ShiftPlanDoesNotExistException(shiftPlanId));
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/shiftPlans/{shiftPlanId}/validate", shiftPlanId))
-                .andExpect(MockMvcResultMatchers.status().isNotFound());
+                .andExpect(MockMvcResultMatchers.status().isBadRequest())
+                .andExpect(MockMvcResultMatchers.content().string("ShiftPlan does not exist"));
     }
 
     @Test
