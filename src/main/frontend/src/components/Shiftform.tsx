@@ -4,12 +4,24 @@ interface ShiftFormProps {
     onSubmit: (data: { startDate: string; endDate: string, shiftPlanId:number | undefined }) => void;
 }
 
+/**
+ * ShiftForm component
+ *
+ * This component renders a form to create a new shift with start time, end time, and shift plan ID.
+ * It validates the shift plan ID before submitting the form data.
+ *
+ */
 const ShiftForm: React.FC<ShiftFormProps> = ({ onSubmit }) => {
     const [shiftStartDate, setShiftStartDate] = useState("2025-01-20T08:00:00");
     const [shiftEndDate, setShiftEndDate] = useState("2025-01-20T16:00:00");
     const [id, setId] = useState<string>("");
-    const handleSubmit = () => {
 
+    /**
+     * Handles the form submission
+     *
+     * Validates the shift plan ID and calls the onSubmit function with the form data.
+     */
+    const handleSubmit = () => {
         const numericId = id ? parseInt(id, 10) : undefined;
         if (!numericId) {
             alert("Bitte eine gültige Schichtplan-ID eingeben.");

@@ -9,17 +9,17 @@ export const filterShiftsByDate = (shifts: Shift[], date: string): Shift[] => {
     });
 };
 
+// E.g. in ShiftUtils.ts
 export const groupShiftsByDepartment = (
     shifts: Shift[],
     shiftPlans: ShiftPlan[]
 ): Record<string, Shift[]> => {
-    const departmentMap = shiftPlans.reduce<Record<number, string>>(
-        (acc, plan) => {
-            acc[plan.id!] = `Department ${plan.departmentId}`;
-            return acc;
-        },
-        {}
-    );
+
+    // Make a lookup that maps shiftPlanId -> departmentName
+    const departmentMap = shiftPlans.reduce<Record<number, string>>((acc, plan) => {
+        acc[plan.id!] = `Department ${plan.departmentId}`;
+        return acc;
+    }, {});
 
     return shifts.reduce<Record<string, Shift[]>>((acc, shift) => {
         const departmentName = departmentMap[shift.shiftPlanId] || "Unknown Department";
@@ -30,3 +30,4 @@ export const groupShiftsByDepartment = (
         return acc;
     }, {});
 };
+

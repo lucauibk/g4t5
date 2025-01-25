@@ -12,6 +12,12 @@ type PersonCellProps = {
     person: Person;
 };
 
+/**
+ * PersonCellComponent
+ *
+ * This component renders a cell displaying the details of a person, including their name, role, score, and avatar.
+ *
+ */
 const PersonCellComponent: React.FC<PersonCellProps> = ({ person }) => {
     const { name, role, score, avatarUrl, section } = person;
 

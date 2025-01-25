@@ -4,45 +4,41 @@ import AbsenceGraph from "./AbsenceGraph";
 import NewestAbsenceList from "./NewestAbsenceList";
 import { Department } from "../DTO/Department";
 
-
+/**
+ * Remember component
+ *
+ * This component renders a dashboard with the newest absence list, an absence graph, and monitored departments.
+ * It also displays a welcome message to the current user.
+ *
+ */
 const Remember: React.FC<{
     onMount?: () => void;
     onUnmount?: () => void;
     currentUser: any;
     departments: Department[];
-}> = ({ onMount, onUnmount, currentUser, departments }) => {
-    useEffect(() => {
-        onMount?.();
-        return () => {
-            onUnmount?.();
-        };
-    }, [onMount, onUnmount]);
-
-    const monitoredDepartments = departments.filter(
-        (department) => department.managerId === currentUser?.id
-    );
+}> = ({ currentUser, departments }) => {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-4 h-[100%] bg-blue p-4">
-            {/* Linke Liste */}
-            <div className="overflow-auto hide-scrollbar pt-10  rounded-lg shadow-2xl bg-white p-6 ">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 mt-10 ml-10 ">
+            {/* Left List */}
+            <div className="rounded-lg  bg-customBlack-light shadow-custom-white mr-10">
                 <NewestAbsenceList />
             </div>
 
-            {/* Diagramm */}
-            <div className="overflow-auto hide-scrollbar   rounded-lg shadow-2xl bg-white  flex  justify-center items-center">
+            {/* Graph */}
+            <div className="overflow-auto hide-scrollbar rounded-lg shadow-2xl flex justify-center items-center bg-customBlack-light shadow-custom-white p-20 mr-10">
                 <AbsenceGraph />
             </div>
 
-            <div className=" overflow-auto hide-scrollbar pt-10  rounded-lg shadow-2xl bg-white p-6">
+            <div className="overflow-auto hide-scrollbar pt-10 rounded-lg shadow-2xl p-6 bg-customBlack-light shadow-custom-white p-20 mr-10">
                 <h2 className="welcome-text">
                     Welcome Back, {currentUser?.firstName}!
                 </h2>
                 <h1>Monitored Departments</h1>
-                {monitoredDepartments.length === 0 ? (
+                {departments.length === 0 ? (
                     <p>No departments to monitor.</p>
                 ) : (
                     <ul>
-                        {monitoredDepartments.map((department) => (
+                        {departments.map((department) => (
                             <li key={department.id}>
                                 <strong>{department.name}</strong>
                                 <p>Employees: {department.employeeIds.length}</p>

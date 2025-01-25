@@ -7,12 +7,19 @@ interface ShiftModalProps {
     onRemoveShift: (shiftPlanId: number, shiftId: number) => Promise<void>;
 }
 
+/**
+ * Modal component
+ *
+ * This component renders a modal displaying the details of a shift. It allows the user to remove employees from the shift
+ * and delete the shift.
+ *
+ */
 const Modal: React.FC<ShiftModalProps> = ({
-                                                   shift,
-                                                   onClose,
-                                                   onRemoveUser,
-                                                   onRemoveShift,
-                                               }) => {
+    shift,
+    onClose,
+    onRemoveUser,
+    onRemoveShift,
+}) => {
     if (!shift) return null;
 
     return (
@@ -35,9 +42,9 @@ const Modal: React.FC<ShiftModalProps> = ({
                     {shift.users?.length > 0 ? (
                         shift.users.map((user: any) => (
                             <li key={user.id} className="flex justify-between items-center">
-                <span>
-                  {user.firstName} {user.lastName}
-                </span>
+                                <span>
+                                    {user.firstName} {user.lastName}
+                                </span>
                                 <button
                                     onClick={() =>
                                         onRemoveUser(user.id, shift.id, shift.startDate.split("T")[0])

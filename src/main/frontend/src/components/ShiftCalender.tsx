@@ -1,4 +1,3 @@
-// ShiftCalendar.tsx
 import React from "react";
 import { format } from "date-fns";
 
@@ -9,9 +8,16 @@ interface ShiftCalendarProps {
         endDate: string;
         users: { id: number; firstName: string; lastName: string }[];
     }[];
-    startDate: string; // Startdatum der Woche
+    startDate: string;
 }
 
+/**
+ * ShiftCalendar component
+ *
+ * This component renders a calendar view of shifts for a given week.
+ * It displays shifts for each day of the week starting from the provided start date.
+ *
+ */
 const ShiftCalendar: React.FC<ShiftCalendarProps> = ({ shiftPlans, startDate }) => {
     const renderShifts = (date: Date) => {
         const dayShifts = shiftPlans.filter((shift) => {

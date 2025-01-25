@@ -4,6 +4,7 @@ import {Userx} from "../DTO/Userx";
 
 const getDepartmentUsers = async (departmentId: number): Promise<Userx[]> => {
     const response = await axios.get<Userx[]>(`/api/department/${departmentId}/users`);
+    console.log(response.data)
     return response.data;
 };
 export const fetchDepartments = async (): Promise<{ id: number; name: string }[]> => {
