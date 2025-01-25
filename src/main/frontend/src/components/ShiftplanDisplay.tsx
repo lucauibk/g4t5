@@ -1,15 +1,19 @@
 import React from 'react';
 
-//import '../styles/ShiftPlanDisplay.css';
-
 import {Shift} from "../DTO/Shift";
-import {ShiftPlan} from "../DTO/ShiftPlan"; // CSS-Datei für das Layout
+import {ShiftPlan} from "../DTO/ShiftPlan";
 
 interface ShiftPlanDisplayProps {
     shiftPlan: ShiftPlan;
     shifts: Shift[];
 }
 
+/**
+ * ShiftPlanDisplay component
+ *
+ * This component displays the details of a shift plan and its associated shifts.
+ *
+ */
 const ShiftPlanDisplay: React.FC<ShiftPlanDisplayProps> = ({ shiftPlan, shifts }) => {
     return (
         <div className="shift-plan-container">
@@ -25,7 +29,7 @@ const ShiftPlanDisplay: React.FC<ShiftPlanDisplayProps> = ({ shiftPlan, shifts }
                             <strong>Shift ID:</strong> {shift.id} |
                             <strong> Start:</strong> {new Date(shift.startDate).toLocaleString()} |
                             <strong> End:</strong> {new Date(shift.endDate).toLocaleString()} |
-                            <strong> Employees:</strong> {shift.userIds.join(', ')}
+                            <strong> Employees:</strong> {shift.users.join(', ')}
                         </li>
                     ))}
                 </ul>

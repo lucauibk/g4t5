@@ -11,7 +11,7 @@ public class AbsenceMapper  implements DTOMapper<Absence, AbsenceDTO> {
     public AbsenceDTO mapTo(Absence entity) {
         return new AbsenceDTO(
                 entity.getId(),
-                entity.getId(),
+                entity.getUser() != null ? entity.getUser().getId() : null,
                 entity.getStartDateTime(),
                 entity.getEndDateTime(),
                 entity.isRecurring()

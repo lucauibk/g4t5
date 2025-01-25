@@ -40,10 +40,10 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @UpdateTimestamp
   private LocalDateTime updateDate;
 
-  @ManyToOne(optional = false)
+  @ManyToOne(optional = true)
   private Department department;
 
-  @OneToMany(cascade = CascadeType.ALL)
+  @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
   @JsonManagedReference
   private List<Absence> absences = new ArrayList<>();
 

@@ -21,20 +21,27 @@ public class Shift implements Persistable<Long>, Serializable, Comparable<Shift>
     @Column(nullable = false)
     private int employeesNeeded = 1;
 
-    @ManyToOne(optional = false, cascade = CascadeType.ALL)
+    @ManyToOne(optional = false, cascade = CascadeType.MERGE)
     private ShiftPlan shiftPlan;
 
-    @ManyToMany(cascade = CascadeType.ALL)
+    @ManyToMany(cascade = CascadeType.MERGE)
     @JoinTable(name = "shift_userx", joinColumns = @JoinColumn(name = "shift_id"), inverseJoinColumns = @JoinColumn(name = "userx_id"))
     @JsonManagedReference
     @JsonIgnore
     private List<Userx> users = new ArrayList<>();
 
-    @CreationTimestamp
     private LocalDateTime startDate;
-
-    @CreationTimestamp
     private LocalDateTime endDate;
+
+    public boolean validate() {
+        if (startDate == null || endDate == null || startDate.isAfter(endDate) || users.isEmpty())
+            return false;
+        for (Userx user : users) {
+            if (!user.getOccupiedList().contains(startDate.toLocalDate())) //start date suffices
+                return false;
+        }
+        return true;
+    }
 
     @Override
     public int compareTo(Shift o) {

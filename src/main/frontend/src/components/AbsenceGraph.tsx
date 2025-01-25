@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from "react";
-import { Bar } from "react-chartjs-2";
+import React, { useRef, useState, useEffect } from "react";
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -8,94 +7,41 @@ import {
     Title,
     Tooltip,
     Legend,
+    ChartData,
+    ChartOptions,
 } from "chart.js";
-import { Absence } from "../DTO/Absence";
-import axios from "axios";
+import { Bar } from "react-chartjs-2";
+import useAbsenceData from "../CustomHooks/useAbsenceData";
 
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
-ChartJS.register(
-    CategoryScale,
-    LinearScale,
-    BarElement,
-    Title,
-    Tooltip,
-    Legend
-);
+type BarChartData = ChartData<"bar", number[], string>;
 
+/**
+ * AbsenceBarChart component
+ *
+ * This component renders a bar chart displaying the number of absences per employee.
+ * It uses the react-chartjs-2 library to create the chart and a custom hook, useAbsenceData,
+ * to fetch the necessary data.
+ *
+ */
 const AbsenceBarChart: React.FC = () => {
-    const [availabilities, setAvailabilities] = useState<Absence[]>([]);
-    const [lastNames, setLastNames] = useState<Map<number, string>>(new Map());
-    const [error, setError] = useState<string | null>(null);
+    const { availabilityCounts, lastNames, error } = useAbsenceData();
+    const chartRef = useRef<ChartJS<"bar">>(null);
 
-    useEffect(() => {
-        async function loadAvailabilities() {
-            try {
-                // Fetch availabilities
-                const response = await axios.get<Absence[]>("/api/absences");
-                setAvailabilities(response.data);
+    // Keep final chart data in state
+    const [chartData, setChartData] = useState<BarChartData>({
+        labels: [],
+        datasets: [],
+    });
 
-                const userIds = response.data.map((item) => item.userId);
-                const uniqueUserIds = new Set(userIds);
-
-                const lastNamesMap = await fetchLastNamesForUsers(uniqueUserIds);
-                setLastNames(lastNamesMap); // Store last names in state
-            } catch (err) {
-                console.error("Error fetching availabilities:", err);
-                setError("Failed to fetch availabilities");
-            }
-        }
-
-        loadAvailabilities();
-    }, []);
-
-    const fetchLastNamesForUsers = async (userIds: Set<number>) => {
-        const userFetches = Array.from(userIds).map(async (userId) => {
-            try {
-                const response = await axios.get(`/api/admin/${userId}`);
-                return { userId, lastName: response.data.lastName };
-            } catch (error) {
-                console.error(`Error fetching user with ID ${userId}:`, error);
-                return { userId, lastName: "Unknown" }; // Fallback for errors
-            }
-        });
-
-        const results = await Promise.all(userFetches);
-        return new Map(results.map(({ userId, lastName }) => [userId, lastName]));
-    };
-
-    if (availabilities.length === 0) {
-        return <div>No availabilities to display.</div>;
-    }
-
-    const availabilityCounts = availabilities.reduce<Record<number, number>>(
-        (acc, availability) => {
-            acc[availability.userId] = (acc[availability.userId] || 0) + 1;
-            return acc;
-        },
-        {}
-    );
-
-    const chartData = {
-        labels: Object.keys(availabilityCounts).map(
-            (userId) => lastNames.get(Number(userId)) || "Unknown"
-        ),
-        datasets: [
-            {
-                label: "Number of Absences",
-                data: Object.values(availabilityCounts), // Count of absences
-                backgroundColor: "rgba(75, 192, 192, 0.6)",
-                borderColor: "rgba(75, 192, 192, 1)",
-                borderWidth: 1,
-            },
-        ],
-    };
-
-    const chartOptions = {
+    // Basic Chart.js options for responsiveness
+    const chartOptions: ChartOptions<"bar"> = {
         responsive: true,
-        maintainAspectRatio: false,
+        maintainAspectRatio: false, // Allows the chart to stretch
         plugins: {
             legend: {
-                position: "top" as const,
+                position: "top",
             },
             title: {
                 display: true,
@@ -104,9 +50,52 @@ const AbsenceBarChart: React.FC = () => {
         },
     };
 
+    useEffect(() => {
+        if (!chartRef.current) return;
+        const chartInstance = chartRef.current;
+        const canvas = chartInstance.canvas;
+        if (!canvas) return;
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        // Build a gradient for the bars
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, "rgba(75, 192, 192, 1)");
+        gradient.addColorStop(1, "rgba(75, 192, 192, 0.2)");
+
+        // Prepare labels and data
+        const labels = Object.keys(availabilityCounts).map(
+            (userId) => lastNames.get(Number(userId)) || "Unknown"
+        );
+        const dataValues = Object.values(availabilityCounts);
+
+        setChartData({
+            labels,
+            datasets: [
+                {
+                    label: "Number of Absences",
+                    data: dataValues,
+                    backgroundColor: gradient,
+                    borderColor: "rgba(75, 192, 192, 1)",
+                    borderWidth: 1,
+                },
+            ],
+        });
+    }, [availabilityCounts, lastNames]);
+
+    // Handling error or no data cases
+    if (error) {
+        return <div className="text-red-500">{error}</div>;
+    }
+    if (Object.keys(availabilityCounts).length === 0) {
+        return <div>No availabilities to display.</div>;
+    }
+
     return (
-        <div>
-            <Bar data={chartData} options={chartOptions} />
+        // Parent container: let it fill the width (w-full) and set a height (h-96 or something).
+        <div className="w-full h-96">
+            <Bar ref={chartRef} data={chartData} options={chartOptions} />
         </div>
     );
 };

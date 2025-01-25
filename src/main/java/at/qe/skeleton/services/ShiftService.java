@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -40,6 +41,10 @@ public class ShiftService {
         shiftRepository.delete(shift);
     }
 
+    public boolean hasShift(Long id) {
+        return shiftRepository.existsById(id);
+    }
+
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Optional<Shift> loadShift(Long id) {
         return shiftRepository.findById(id);
@@ -51,19 +56,35 @@ public class ShiftService {
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
-    public Shift assignEmployeeToShift(Long shiftId, Long userId) throws ShiftDoesNotExistException, UserDoesNotExistException, UserIsNotAvailableForShiftTimeException {
-        Optional<Shift> shiftOpt = loadShift(shiftId);
-        Optional<Userx> userOpt = userxService.loadUser(userId);
+    public Shift assignEmployeeToShift(Long shiftId, Long userId)
+            throws ShiftDoesNotExistException, UserDoesNotExistException, UserIsNotAvailableForShiftTimeException {
 
-        return shiftOpt.map(shift ->
-                userOpt.filter(user -> isUserAvailableForShift(user, shift)).map(user -> {
-                    shift.getUsers().add(user);
-                    user.getShifts().add(shift);
-                    userxService.saveUser(user);
-                    return shiftRepository.save(shift);
-                }).orElseThrow(() -> new UserIsNotAvailableForShiftTimeException(userId)))
-        .orElseThrow(() -> new ShiftDoesNotExistException(shiftId));
+        Shift shift = loadShift(shiftId)
+                .orElseThrow(() -> new ShiftDoesNotExistException(shiftId));
+
+        Userx user = userxService.loadUser(userId)
+                .orElseThrow(() -> new UserDoesNotExistException(userId));
+
+        if (!isUserAvailableForShift(user, shift)) {
+            throw new UserIsNotAvailableForShiftTimeException(userId);
+        }
+
+        shift.getUsers().add(user);
+        user.getShifts().add(shift);
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate startDate = shift.getStartDate().toLocalDate();
+        LocalDate endDate = shift.getEndDate().toLocalDate();
+
+        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
+            String formattedDate = date.format(formatter);
+            userxService.addOccupiedToUser(user.getId(), formattedDate);
+        }
+
+        userxService.saveUser(user);
+        return shiftRepository.save(shift);
     }
+
 
     private boolean isUserAvailableForShift(Userx user, Shift shift) {
         LocalDateTime shiftStart = shift.getStartDate();
@@ -73,22 +94,29 @@ public class ShiftService {
                 return false;
             }
         }
-        return true;
+        return !user.getOccupiedList().contains(shiftStart.toLocalDate());
     }
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Shift removeEmployeeFromShift(Long shiftId, Long userId) throws ShiftDoesNotExistException, UserDoesNotExistException {
-        Optional<Shift> shiftOpt = loadShift(shiftId);
-        Optional<Userx> userOpt = userxService.loadUser(userId);
+        Shift shift = loadShift(shiftId).orElseThrow(() -> new ShiftDoesNotExistException(shiftId));
+        Userx user = userxService.loadUser(userId).orElseThrow(() -> new UserDoesNotExistException(userId));
 
-        return shiftOpt.map(shift -> userOpt.map(user -> {
-            shift.getUsers().remove(user);
-            user.getShifts().remove(shift);
-            userxService.saveUser(user);
-            return shiftRepository.save(shift);
-        })).orElseThrow(() -> new ShiftDoesNotExistException(shiftId))
-        .orElseThrow(() -> new UserDoesNotExistException(userId));
+        shift.getUsers().remove(user);
+        user.getShifts().remove(shift);
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate startDate = shift.getStartDate().toLocalDate();
+        LocalDate endDate = shift.getEndDate().toLocalDate();
+        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
+            String formattedDate = date.format(formatter);
+            userxService.removeOccupiedByUserId(user.getId(), formattedDate);
+        }
+
+        userxService.saveUser(user);
+        return shiftRepository.save(shift);
     }
+
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER') or hasRole('ADMIN') or hasRole('MANAGER')")
     public Shift setEmployeesNeeded(Long shiftId, int employeesNeeded) throws ShiftDoesNotExistException {
@@ -103,5 +131,11 @@ public class ShiftService {
         Shift shift = shiftRepository.findById(shiftId)
                 .orElseThrow(() -> new ShiftDoesNotExistException(shiftId));
         return shift.getUsers();
+    }
+
+    public List<Shift> getShiftsForUser(Long userId) throws UserDoesNotExistException {
+        Userx user = userxService.loadUser(userId)
+                .orElseThrow(() -> new UserDoesNotExistException(userId));
+        return user.getShifts();
     }
 }

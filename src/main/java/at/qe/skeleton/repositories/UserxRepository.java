@@ -29,4 +29,6 @@ public interface UserxRepository extends AbstractRepository<Userx, Long> {
 
     public boolean existsByUsername(String username);
 
+    boolean existsById(Long id);
+
 }

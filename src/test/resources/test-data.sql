@@ -2,9 +2,9 @@
 -- Assuming a basic structure for the DEPARTMENT table
 -- You need to insert departments before inserting users because users reference department IDs.
 
-INSERT INTO DEPARTMENT (ID, NAME) VALUES (1, 'IT Department');
-INSERT INTO DEPARTMENT (ID, NAME) VALUES (2, 'HR Department');
-INSERT INTO DEPARTMENT (ID, NAME) VALUES (3, 'Finance Department');
+INSERT INTO DEPARTMENT (MANAGER_ID, NAME) VALUES (2, 'IT Department');
+INSERT INTO DEPARTMENT (MANAGER_ID, NAME) VALUES (2, 'HR Department');
+INSERT INTO DEPARTMENT (MANAGER_ID, NAME) VALUES (2, 'Finance Department');
 
 -- Now, insert users into USERX table, linking each user to a department
 

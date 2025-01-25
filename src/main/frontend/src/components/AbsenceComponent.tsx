@@ -1,176 +1,145 @@
-import React, { useState, useEffect } from "react";
-import axios from "axios";
+import React from "react";
+import { motion } from "framer-motion";
+import { Trash, Clock, RefreshCw, User } from "lucide-react"; // Importing some relevant icons
+import useAbsences from "../CustomHooks/useAbsence";
 import { useUser } from "../Contexts/AuthenticatedUserContext";
 import { UserxRole } from "../DTO/Userx";
-import { Absence, AbsenceDTO } from "../DTO/Absence";
+import { AbsenceDTO } from "../DTO/Absence";
 
 const AbsenceComponent: React.FC = () => {
     const { currentUser } = useUser();
     const isAdmin = currentUser?.roles.includes(UserxRole.ADMIN);
+    const currentUserId = currentUser?.id;
 
-    const [absences, setAbsences] = useState<Absence[]>([]);
-    const [newAbsence, setNewAbsence] = useState<Absence>(
-        new Absence({ ...Absence.empty().toJSON(), userId: currentUser?.id || 0 })
-    );
-
-    const [error, setError] = useState<string | null>(null);
+    const {
+        absences,
+        newAbsence,
+        error,
+        handleChange,
+        handleSubmit,
+        handleDelete,
+    } = useAbsences(isAdmin as boolean, currentUserId);
 
     const formatDateForInput = (date: string): string => {
         try {
             return new Date(date).toISOString().slice(0, 16);
-        } catch (e) {
-            console.error("Invalid date format:", date);
+        } catch {
             return "";
         }
     };
 
-    // Fetch absences
-    useEffect(() => {
-        const fetchAbsences = async () => {
-            try {
-                const endpoint = isAdmin
-                    ? "/api/absences"
-                    : "/api/users/absents";
-
-                const response = await axios.get<AbsenceDTO[]>(endpoint);
-                const absenceList = response.data.map((data) => Absence.fromJSON(data));
-                setAbsences(absenceList);
-                setNewAbsence(new Absence({ ...Absence.empty().toJSON(), userId: currentUser?.id || 0 }));
-            } catch (error) {
-                setError("Fehler beim Abrufen der Abwesenheiten.");
-                console.error("Error fetching absences:", error);
-            }
-        };
-
-        fetchAbsences();
-    }, [isAdmin]);
-
-    const handleChange = (field: keyof AbsenceDTO, value: string | boolean) => {
-        setNewAbsence((prev) => new Absence({ ...prev.toJSON(), [field]: value }));
-    };
-
-    const checkOverlap = (): boolean => {
-        const newStart = new Date(newAbsence.startDateTime).getTime();
-        const newEnd = new Date(newAbsence.endDateTime).getTime();
-
-
-        return absences.some((absence) => {
-            const existingStart = new Date(absence.startDateTime).getTime();
-            const existingEnd = new Date(absence.endDateTime).getTime();
-
-
-            const overlaps =
-                newStart <= existingEnd &&
-                newEnd >= existingStart;
-
-            if (overlaps) {
-                console.log("Überschneidung gefunden:", {
-                    newStart,
-                    newEnd,
-                    existingStart,
-                    existingEnd,
-                });
-            }
-
-            return overlaps;
-        });
-    };
-
-    const handleSubmit = async () => {
-        // Überprüfung auf Überschneidungen
-        if (checkOverlap()) {
-            setError("Eine Abwesenheit in diesem Zeitraum existiert bereits.");
-            return;
-        }
-
-        try {
-            const endpoint = "/api/absences";
-            const response = await axios.post<AbsenceDTO>(
-                endpoint,
-                newAbsence.toJSON(),
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                }
-            );
-
-            const createdAbsence = Absence.fromJSON(response.data);
-            setAbsences((prev) => [...prev, createdAbsence]);
-            setNewAbsence(new Absence({ ...Absence.empty().toJSON(), userId: currentUser?.id || 0 }));
-            setError(null);
-        } catch (error) {
-            setError("Fehler beim Speichern der Abwesenheit.");
-            console.error("Error adding absence:", error);
-        }
-    };
-
-
-
     return (
-        <div className="absence-form-container">
-            {/* Error Message */}
-            {error && <div className="error-message">{error}</div>}
+        <div className="min-h-screen bg-[#0B090A] text-[#F5F3F4] flex flex-col items-center p-8">
+            <motion.h1
+                className="text-3xl font-bold mb-6"
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8 }}
+            >
+                {isAdmin ? "Absence Management" : "Deine Abwesenheiten"}
+            </motion.h1>
 
-            {/* Absence Form for Employees */}
+            {error && (
+                <motion.div
+                    className="bg-[#BA181B] text-white py-2 px-4 rounded mb-4"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.5 }}
+                >
+                    {error}
+                </motion.div>
+            )}
+
             {!isAdmin && (
-                <form className="absence-form">
-                    <label className="absence-label">
-                        Startdatum:
+                <motion.form
+                    className="bg-[#0B090A] p-6 rounded-lg shadow-lg mb-8 w-full max-w-md"
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.6 }}
+                >
+                    <div className="mb-4">
+                        <label className="block mb-2 font-semibold">Start Date:</label>
                         <input
-                            className="absence-input"
                             type="datetime-local"
+                            className="w-full p-2 rounded bg-[#660708] text-[#F5F3F4] focus:outline-none focus:ring-2 focus:ring-[#BA181B]"
                             value={formatDateForInput(newAbsence.startDateTime)}
                             onChange={(e) => handleChange("startDateTime", e.target.value)}
                         />
-                    </label>
-                    <label className="absence-label">
-                        Enddatum:
+                    </div>
+
+                    <div className="mb-4">
+                        <label className="block mb-2 font-semibold">End Date:</label>
                         <input
-                            className="absence-input"
                             type="datetime-local"
+                            className="w-full p-2 rounded bg-[#660708] text-[#F5F3F4] focus:outline-none focus:ring-2 focus:ring-[#BA181B]"
                             value={formatDateForInput(newAbsence.endDateTime)}
                             onChange={(e) => handleChange("endDateTime", e.target.value)}
                         />
-                    </label>
-                    <label className="absence-label">
-                        Wiederkehrend:
+                    </div>
+
+                    <div className="flex items-center mb-4">
+                        <label className="mr-2 font-semibold">Recurring:</label>
                         <input
-                            className="absence-input"
                             type="checkbox"
+                            className="w-5 h-5"
                             checked={newAbsence.recurring}
                             onChange={(e) => handleChange("recurring", e.target.checked)}
                         />
-                    </label>
-                    <button
-                        className="absence-button"
+                    </div>
+
+                    <motion.button
+                        className="w-full bg-[#BA181B] py-2 px-4 rounded text-white font-bold hover:bg-[#E5383B] transition-colors"
                         type="button"
                         onClick={handleSubmit}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
                     >
                         Abwesenheit eintragen
-                    </button>
-                </form>
+                    </motion.button>
+                </motion.form>
             )}
 
-            {/* Absences List */}
-            <div className="absence-list">
-                <h2>{isAdmin ? "Alle Abwesenheiten" : "Ihre Abwesenheiten"}</h2>
-                <ul>
+            <motion.div
+                className="w-full max-w-4xl bg-[#0B090A] p-6 rounded-lg shadow-lg"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.6 }}
+            >
+                <h2 className="text-xl font-bold mb-4">{isAdmin ? "Alle Abwesenheiten" : "Deine Abwesenheiten"}</h2>
+                <ul className="space-y-4">
                     {absences.length > 0 ? (
-                        absences.map((absence) => (
-                            <li key={absence.id} className="absence-item">
-                                {absence.startDateTime} bis {absence.endDateTime} -{" "}
-                                {absence.recurring ? "Wiederkehrend" : "Einmalig"}
-                                {isAdmin && absence.userId && (
-                                    <span> (Mitarbeiter ID: {absence.userId})</span>
-                                )}
-                            </li>
+                        absences.map((absence: AbsenceDTO) => (
+                            <motion.li
+                                key={absence.id}
+                                className="flex items-center justify-between bg-[#161A1D] p-4 rounded-lg shadow-md hover:bg-[#660708] transition-colors"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                transition={{ duration: 0.3, delay: absences.indexOf(absence) * 0.1 }}
+                            >
+                                <div>
+                                    <p className="font-semibold">
+                                        {absence.startDateTime} - {absence.endDateTime}
+                                    </p>
+                                    <p className="text-sm">
+                                        {absence.recurring ? "Wiederkehrend" : "Einmalig"}
+                                        {isAdmin && absence.userId && (
+                                            <span className="ml-2">(Mitarbeiter ID: {absence.userId})</span>
+                                        )}
+                                    </p>
+                                </div>
+                                <button
+                                    className="flex items-center text-white bg-[#BA181B] py-2 px-4 rounded hover:bg-[#E5383B] transition-colors"
+                                    onClick={() => handleDelete(absence.id as number)}
+                                >
+                                    <Trash size={16} className="mr-2" /> Delete
+                                </button>
+                            </motion.li>
                         ))
                     ) : (
-                        <p>Keine Abwesenheiten vorhanden.</p>
+                        <p className="text-center">Keine Abwesenheiten gefunden.</p>
                     )}
                 </ul>
-            </div>
+            </motion.div>
         </div>
     );
 };

@@ -8,11 +8,14 @@ interface DepartmentFormProps {
     onSubmit: (department: DepartmentDTO) => void;
 }
 
-const DepartmentForm: React.FC<DepartmentFormProps> = ({
-                                                           managers,
-                                                           employees,
-                                                           onSubmit,
-                                                       }) => {
+/**
+ * DepartmentFormComponent
+ *
+ * This component renders a form to create a new department. It allows the user to input the department name,
+ * select a manager from a list of managers, and select multiple employees from a list of employees.
+ *
+ */
+const DepartmentFormComponent: React.FC<DepartmentFormProps> = ({ managers, employees, onSubmit }) => {
     const [form, setForm] = useState<DepartmentDTO>({
         name: "",
         managerId: undefined,
@@ -20,9 +23,12 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
         shiftPlanIds: [],
     });
 
-    const handleInputChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-    ) => {
+    /**
+     * Handles input changes for the form fields.
+     *
+     * @param {React.ChangeEvent<HTMLInputElement | HTMLSelectElement>} e - The input change event
+     */
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
         setForm((prev) => ({
             ...prev,
@@ -30,6 +36,11 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
         }));
     };
 
+    /**
+     * Handles the selection of employees.
+     *
+     * @param {number} id - The ID of the employee to select or deselect
+     */
     const handleEmployeeSelection = (id: number) => {
         setForm((prev) => {
             const employeeIds = prev.employeeIds.includes(id)
@@ -39,8 +50,11 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
         });
     };
 
+    /**
+     * Handles the form submission.
+     */
     const handleSubmit = () => {
-        const newDepartment = new Department(form); // Erstelle eine neue Department-Instanz
+        const newDepartment = new Department(form);
         onSubmit(newDepartment.toJSON());
         setForm({
             name: "",
@@ -60,11 +74,7 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
                 value={form.name}
                 onChange={handleInputChange}
             />
-            <select
-                name="managerId"
-                value={form.managerId || ""}
-                onChange={handleInputChange}
-            >
+            <select name="managerId" value={form.managerId || ""} onChange={handleInputChange}>
                 <option value="">Select Manager</option>
                 {managers.map((manager) => (
                     <option key={manager.id} value={manager.id}>
@@ -82,7 +92,7 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
                             checked={form.employeeIds.includes(employee.id as number)}
                             onChange={() => handleEmployeeSelection(employee.id as number)}
                         />
-                        <span>{employee.firstName} {employee.lastName} </span>
+                        <span>{employee.firstName} {employee.lastName}</span>
                     </label>
                 ))}
             </div>
@@ -91,4 +101,4 @@ const DepartmentForm: React.FC<DepartmentFormProps> = ({
     );
 };
 
-export default DepartmentForm;
+export default DepartmentFormComponent;

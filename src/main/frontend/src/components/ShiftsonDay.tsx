@@ -1,154 +1,111 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
+
+import ShiftList from "./ShiftList";
 import { Shift } from "../DTO/Shift";
-import { ShiftPlan } from "../DTO/ShiftPlan";
-import { Userx } from "../DTO/Userx";
+import { ShiftPlan, ShiftPlanStatus } from "../DTO/ShiftPlan";
+
+import { fetchShifts } from "../utilities/ShiftCrud";
+import { fetchShiftPlans } from "../utilities/ShitplanCRUD";
+import { filterShiftsByDate, groupShiftsByDepartment } from "../utilities/ShiftUtils";
+import { useDragAndDrop } from "../CustomHooks/useDragAndDrop";
+
+import { useUser } from "../Contexts/AuthenticatedUserContext";
+import { UserxRole } from "../DTO/Userx";
 
 interface Props {
-    date: string;                  // "YYYY-MM-DD" oder beliebiges Datum
-    onDropSuccess?: () => void;    // Callback, um im Parent den Graph zu aktualisieren
+    date: string;
+    onDropSuccess?: () => void;
 }
 
+/**
+ * ShiftsonDay component
+ *
+ * This component displays the shifts for a specific date, grouped by department.
+ * It supports drag-and-drop functionality for each shift.
+ *
+ */
 const ShiftsonDay: React.FC<Props> = ({ date, onDropSuccess }) => {
-    const [shiftsByDepartment, setShiftsByDepartment] =
-        useState<Record<string, Shift[]>>({});
-    const [error, setError] = useState<string | null>(null);
+    const [shiftsByDepartment, setShiftsByDepartment] = useState<Record<string, Shift[]>>({});
+    const { handleDrop, allowDrop } = useDragAndDrop(() => loadShifts(), onDropSuccess);
 
-    // Shifts laden und gruppieren
-    const loadShifts = useCallback(async () => {
+    // Manager info
+    const { currentUser } = useUser();
+
+    /**
+     * Loads only the shifts that belong to:
+     *  1) The manager's departments
+     *  2) ShiftPlans with status IN_DRAFT
+     * then filters by the given date and groups them by department.
+     *
+     * @async
+     * @function loadShifts
+     */
+    const loadShifts = async () => {
         try {
-            const shiftsResponse = await axios.get<Shift[]>("/api/shift");
-            const shiftsData = shiftsResponse.data;
+            if (!currentUser?.id) return;
 
-            const shiftPlansResponse = await axios.get<ShiftPlan[]>("/api/shiftPlans");
-            const shiftPlansData = shiftPlansResponse.data;
+            // 1) Fetch all departments of the manager
+            const { data: managerDepartments } = await axios.get(`/api/department/manager/${currentUser.id}`);
+            const managerDepartmentIds = managerDepartments.map((dep: any) => dep.id);
 
+            // 2) Fetch all shift plans and filter:
+            //    - Only those belonging to the manager
+            //    - Only those with status "IN_DRAFT"
+            const allShiftPlans: ShiftPlan[] = await fetchShiftPlans();
+            const relevantShiftPlans = allShiftPlans.filter((plan) => {
+                // Check if plan.departmentId is a manager department
+                const belongsToManager = managerDepartmentIds.includes(plan.departmentId);
 
-            const targetDateOnly = new Date(date).toISOString().split("T")[0];
+                // Check if status is "IN_DRAFT"
+                const isInDraft = Array.isArray(plan.status)
+                    ? plan.status.includes(ShiftPlanStatus.IN_DRAFT)
+                    : plan.status === "IN_DRAFT";
 
-
-            const filteredShifts = shiftsData.filter((shift) => {
-                const shiftDate = new Date(shift.startDate).toISOString().split("T")[0];
-                return shiftDate === targetDateOnly;
+                return belongsToManager && isInDraft;
             });
 
+            // IDs of these shift plans
+            const relevantPlanIds = relevantShiftPlans.map((p) => p.id);
 
-            const departmentMap = shiftPlansData.reduce<Record<number, string>>(
-                (acc, plan) => {
-                    acc[plan.id!] = `Department ${plan.departmentId}`;
-                    return acc;
-                },
-                {}
+            // 3) Fetch all shifts and filter by date + relevant plan IDs
+            const allShifts: Shift[] = await fetchShifts();
+            const filteredByDate = filterShiftsByDate(allShifts, date);
+            const managerRelevantShifts = filteredByDate.filter((shift) =>
+                relevantPlanIds.includes(shift.shiftPlanId)
             );
 
+            // 4) Group them by department name
+            const grouped = groupShiftsByDepartment(managerRelevantShifts, relevantShiftPlans);
+            setShiftsByDepartment(grouped);
 
-            const groupedShifts: Record<string, Shift[]> = filteredShifts.reduce<Record<string, Shift[]>>(
-                (acc, shift) => {
-                    const departmentName =
-                        departmentMap[shift.shiftPlanId] || "Unknown Department";
-                    if (!acc[departmentName]) {
-                        acc[departmentName] = [];
-                    }
-                    acc[departmentName].push(shift);
-                    return acc;
-                },
-                {}
-            );
-
-            setShiftsByDepartment(groupedShifts);
-        } catch (err) {
-            console.error("Error fetching shifts:", err);
-            setError("Failed to load shifts");
+        } catch (error) {
+            console.error("Error loading shifts for manager: ", error);
         }
-    }, [date]);
-
+    };
 
     useEffect(() => {
         loadShifts();
-    }, [loadShifts]);
-
-
-    const handleDrop = async (
-        event: React.DragEvent<HTMLDivElement>,
-        shiftId: number
-    ) => {
-        event.preventDefault();
-        const userData = event.dataTransfer.getData("application/json");
-        const user: Userx = Userx.fromJSON(JSON.parse(userData));
-
-        try {
-            // 1) User dem Shift zuweisen (Backend z.B. /shift/12/assign/5)
-            await axios.post(`/api/shift/${shiftId}/assign/${user.id}`);
-
-            // 2) User in seiner "occupied"-Liste für dieses Datum eintragen
-            const dateOnly = new Date(date).toISOString().split("T")[0];
-            console.log(dateOnly)
-            await axios.post(`/api/users/occupied/${user.id}`, dateOnly, {
-                headers: {
-                    "Content-Type": "text/plain",
-                },
-            });
-
-
-            await loadShifts();
-
-
-            if (onDropSuccess) {
-                onDropSuccess();
-            }
-
-            console.log(`User ${user.fullName} assigned to Shift ID ${shiftId}`);
-            alert(`User ${user.fullName} successfully assigned to Shift ID ${shiftId}`);
-        } catch (error) {
-            console.error("Error assigning user to shift:", error);
-            alert(`Failed to assign ${user.fullName} to Shift ID ${shiftId}`);
-        }
-    };
-
-
-    const allowDrop = (event: React.DragEvent<HTMLDivElement>) => {
-        event.preventDefault();
-    };
-
-    if (error) {
-        return <div className="text-red-500">{error}</div>;
-    }
+    }, [date, currentUser]);
 
     return (
         <div>
-            <h3 className="text-xl font-semibold mb-4">
+            <h3 className="text-xl font-semibold text-customWhite-light mt-10 mb-4">
                 Shifts on {new Date(date).toDateString()}
             </h3>
+
             {Object.keys(shiftsByDepartment).length > 0 ? (
                 Object.entries(shiftsByDepartment).map(([department, shifts]) => (
-                    <div key={department} className="mb-6">
-                        <h4 className="text-lg font-bold mb-2">{department}</h4>
-                        <div className="grid grid-cols-1 gap-4">
-                            {shifts.map((shift) => (
-                                <div
-                                    key={shift.id}
-                                    className="border border-gray-300 rounded-lg p-4 shadow-md bg-white"
-                                    onDrop={(event) => handleDrop(event, shift.id!)}
-                                    onDragOver={allowDrop}
-                                >
-                                    <p>
-                                        <span className="font-bold">Time:</span>{" "}
-                                        {new Date(shift.startDate).toLocaleTimeString()} -{" "}
-                                        {new Date(shift.endDate).toLocaleTimeString()}
-                                    </p>
-                                    <p>
-                                        <span className="font-bold">Shift ID:</span> {shift.id}
-                                    </p>
-                                    <div className="mt-2 bg-gray-100 p-2 rounded">
-                                        <p className="text-gray-500 text-sm">Drop a user here</p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+                    <ShiftList
+                        key={department}
+                        department={department}
+                        shifts={shifts}
+                        onDrop={(event, shiftId) => handleDrop(event, shiftId, date)}
+                        onDragOver={allowDrop}
+                    />
                 ))
             ) : (
-                <p className="text-gray-600">No shifts available for this date.</p>
+                <p className="text-red-800 text-xl">No shifts available for this date.</p>
             )}
         </div>
     );

@@ -104,6 +104,7 @@ export class Userx implements UserDTO {
         return `${this.firstName} ${this.lastName}`;
     }
 
+
     /**
      * Serialize the User instance to JSON
      * @returns JSON object with the password field omitted

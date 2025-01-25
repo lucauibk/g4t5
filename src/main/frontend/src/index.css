@@ -26,6 +26,26 @@ code {
   background-repeat: no-repeat;
   background-size: cover;
 }
+.neon-active {
+
+  text-shadow: 0 0 5px currentColor, 0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor, 0 0 40px currentColor;
+  color: currentColor;
+
+
+}
+
+.neon-published {
+  color: rgb(0, 255, 0);
+}
+
+.neon-draft {
+  color: rgb(0, 122, 255);
+}
+
+.neon-deactivated {
+  color: #A4161A;
+}
+
 
 @keyframes modal-fade {
   0% { opacity: 0; transform: scale(0.95); }
@@ -34,4 +54,81 @@ code {
 
 .modal-enter {
   animation: modal-fade 0.3s ease-out;
+}
+/* styles.css (oder wie deine Datei heißt) */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .btn-fancy {
+    @apply
+    relative
+    z-0
+    overflow-hidden
+    px-8
+    py-3
+    text-[18px]
+    tracking-[2px]
+    uppercase
+    font-bold
+    border-[3px]
+    border-[#FF0072]
+    rounded-[2px]
+    shadow-[0_2px_10px_rgba(0,0,0,0.16),0_3px_6px_rgba(0,0,0,0.1)]
+    text-[#FF0072]
+    transition-all
+    duration-300
+    ease-in-out
+    active:scale-90
+    hover:text-white
+    focus:text-white
+
+      /* pseudo-element - okay in @apply */
+    before:content-['']
+    before:absolute
+    before:inset-0
+    before:z-0
+    before:bg-[#FF0072]
+    before:left-1/2
+    before:right-1/2
+    before:opacity-0
+    before:transition-all
+    before:duration-500
+    before:ease-in-out
+
+      /* group-hover geht nur, wenn der Button
+         *bereits* ein Child von .group ist,
+         deswegen hier NUR das "group-hover:*"
+         und NICHT die "group"-Klasse selber:
+       */
+    group-hover:before:left-0
+    group-hover:before:right-0
+    group-hover:before:opacity-100
+    ;
+  }
+
+  .btn-fancy-content {
+    @apply relative z-10;
+  }
+}
+@layer utilities {
+  @keyframes slideInRight {
+    0% {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  .animate-slideInRight {
+    animation: slideInRight 0.5s ease-out forwards;
+  }
+}
+.menubar-dark-custom .p-menubar-root-list > .p-menuitem > .p-menuitem-link:hover {
+  background-color: #2e2e2e !important;
+  color: #fff !important;
 }

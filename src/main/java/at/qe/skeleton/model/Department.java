@@ -15,6 +15,8 @@ public class Department implements Persistable<Long>, Serializable, Comparable<D
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private Long managerId;
+
     @Column(unique = true, nullable = false, length = 100)
     private String name;
 
@@ -60,6 +62,14 @@ public class Department implements Persistable<Long>, Serializable, Comparable<D
 
     public List<Userx> getEmployees() {
         return employees;
+    }
+
+    public Long getManagerId() {
+        return managerId;
+    }
+
+    public void setManagerId(Long managerId) {
+        this.managerId = managerId;
     }
 
     public void setEmployees(List<Userx> employees) {
