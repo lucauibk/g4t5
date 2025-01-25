@@ -37,22 +37,31 @@ body {
     letter-spacing: 1.5px;
 }
 
-.shifts-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    margin-top: 20px;
-}
-
 .shift-card {
+    position: relative;
     padding: 20px;
     width: calc(50% - 20px);
     background-color: var(--light-background);
     color: var(--white);
     border-radius: 8px;
     box-shadow: 0 0px 10px rgba(255, 255, 255, 0.8);
-
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
 }
+
+.shift-card.expanded {
+    box-shadow: 0 0px 20px rgba(255, 255, 255, 1);
+    transform: scale(1.02);
+}
+
+.shifts-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 20px;
+    align-items: flex-start;
+}
+
 
 .shift-card p {
     margin: 10px 0;
