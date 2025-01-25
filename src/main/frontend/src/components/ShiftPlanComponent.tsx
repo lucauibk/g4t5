@@ -4,13 +4,6 @@ import "../styles/ShiftPlan.css";
 import { useUser } from "../Contexts/AuthenticatedUserContext";
 import axios from "axios";
 
-/**
- * ShiftPlanComponent
- *
- * This component fetches and displays the shifts for the current user.
- * It handles loading states and error messages during data fetching.
- *
- */
 const ShiftPlanComponent: React.FC = () => {
     const [userShifts, setUserShifts] = useState<Shift[]>([]);
     const [error, setError] = useState<string | null>(null);
@@ -18,10 +11,6 @@ const ShiftPlanComponent: React.FC = () => {
 
     const { setCurrentUser } = useUser();
 
-    /**
-     * Fetches the current user data from the API
-     *
-     */
     const fetchCurrentUser = async () => {
         try {
             const { data } = await axios.get("api/users/me");
@@ -34,13 +23,6 @@ const ShiftPlanComponent: React.FC = () => {
         }
     };
 
-    /**
-     * Fetches the shifts for the given user ID from the API
-     *
-     * @async
-     * @function fetchUserShifts
-     * @param {number | undefined} userId - The ID of the user
-     */
     const fetchUserShifts = async (userId: number | undefined) => {
         if (userId === undefined) {
             console.error("Error: User ID is undefined.");
@@ -91,7 +73,7 @@ const ShiftPlanComponent: React.FC = () => {
                         <p><strong>Start:</strong> {new Date(shift.startDate).toLocaleString()}</p>
                         <p><strong>End:</strong> {new Date(shift.endDate).toLocaleString()}</p>
                         <div>
-                            <strong>Users:</strong>
+                            <strong>employees:</strong>
                             <ul>
                                 {shift.users.map((user) => (
                                     <li key={user.id}>{user.firstName} {user.lastName}</li>

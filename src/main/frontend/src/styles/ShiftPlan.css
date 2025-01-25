@@ -11,38 +11,45 @@
     --pure-white: #FFFF;
 }
 
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--dark-background);
+    color: var(--white);
+    font-family: 'Roboto', Arial, sans-serif;
+}
+
 .shift-plan-container {
     margin: 20px auto;
     padding: 20px;
     max-width: 800px;
-    font-family: 'Roboto', Arial, sans-serif;
     color: var(--white);
     border-radius: 12px;
     text-align: center;
+    background-color: var(--dark-background);
 }
 
 .title {
     font-size: 32px;
     font-weight: bold;
     margin-bottom: 20px;
-    color: var(--soft-red);
     text-transform: uppercase;
     letter-spacing: 1.5px;
 }
 
 .shifts-grid {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: 20px;
     margin-top: 20px;
 }
 
 .shift-card {
     padding: 20px;
-    width: 100%;
-    background-color: var(--white);
-    color: var(--dark-background);
-    border: 1px solid var(--gray);
+    width: calc(50% - 20px);
+    background-color: var(--primary-red);
+    color: var(--white);
+    border: 1px solid var(--highlight-red);
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
@@ -50,12 +57,12 @@
 .shift-card p {
     margin: 10px 0;
     font-size: 18px;
-    color: var(--dark-background);
+    color: var(--white);
 }
 
 .shift-card strong {
     font-size: 18px;
-    color: var(--accent-red);
+    color: var(--pure-white);
 }
 
 ul {
@@ -67,11 +74,69 @@ ul {
 li {
     margin: 5px 0;
     font-size: 18px;
-    color: var(--dark-background);
+    color: var(--white);
 }
 
-.loading, .error-text, .no-data {
+.loading {
+    font-size: 20px;
+    color: var(--highlight-red);
+    text-align: center;
+    position: relative;
+}
+
+.loading::after {
+    content: '';
+    display: inline-block;
+    margin-left: 10px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--highlight-red);
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.error-text, .no-data {
     font-size: 20px;
     margin-top: 20px;
     color: var(--highlight-red);
+    font-weight: bold;
+}
+
+@media (min-width: 768px) {
+    .shift-card {
+        width: calc(50% - 16px);
+    }
+}
+
+@media (min-width: 1024px) {
+    .shift-card {
+        width: calc(33.33% - 16px);
+    }
+}
+
+.button {
+    padding: 10px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--white);
+    background-color: var(--primary-red);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.button:hover {
+    background-color: var(--highlight-red);
+    transform: scale(1.05);
 }
