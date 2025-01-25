@@ -73,7 +73,7 @@ const ShiftPlanComponent: React.FC = () => {
                         <p><strong>Start:</strong> {new Date(shift.startDate).toLocaleString()}</p>
                         <p><strong>End:</strong> {new Date(shift.endDate).toLocaleString()}</p>
                         <div>
-                            <strong>employees:</strong>
+                            <strong>Employees:</strong>
                             <ul>
                                 {shift.users.map((user) => (
                                     <li key={user.id}>{user.firstName} {user.lastName}</li>

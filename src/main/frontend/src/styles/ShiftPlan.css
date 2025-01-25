@@ -14,7 +14,7 @@
 body {
     margin: 0;
     padding: 0;
-    background-color: var(--dark-background);
+    background-color: var(--light-background);
     color: var(--white);
     font-family: 'Roboto', Arial, sans-serif;
 }
@@ -26,7 +26,7 @@ body {
     color: var(--white);
     border-radius: 12px;
     text-align: center;
-    background-color: var(--dark-background);
+    background-color: var(--light-background);
 }
 
 .title {
@@ -47,11 +47,11 @@ body {
 .shift-card {
     padding: 20px;
     width: calc(50% - 20px);
-    background-color: var(--primary-red);
+    background-color: var(--light-background);
     color: var(--white);
-    border: 1px solid var(--highlight-red);
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0px 10px rgba(255, 255, 255, 0.8);
+
 }
 
 .shift-card p {

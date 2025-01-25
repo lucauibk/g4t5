@@ -11,7 +11,6 @@ const ShiftPlan: React.FC = () => {
             <div>
                 <NavbarComponent />
                 <ShiftPlanComponent/>
-                <FooterComponent />
             </div>
         );
 }
