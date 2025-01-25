@@ -1,29 +1,55 @@
 import React, { useState, useEffect } from "react";
+import axios from "axios";
+
 import NavbarComponent from "../components/NavbarComponent";
 import DepartmentSelector from "../components/DepartmentSelector";
-
 import PreviousShiftplans from "../components/PreviousShiftplans";
-import {fetchDepartments} from "../utilities/DepartmentCRUD";
-import {addShiftToPlan, createShiftPlan} from "../utilities/ShitplanCRUD";
-import ShiftForm from "../components/Shiftform";
-
+import { createShiftPlan, copyShiftPlan } from "../utilities/ShitplanCRUD";
+import { useUser } from "../Contexts/AuthenticatedUserContext";
+import {useNotification} from "../Contexts/NotificationContext";
 
 const CreateShiftPlan: React.FC = () => {
     const [departments, setDepartments] = useState<{ id: number; name: string }[]>([]);
     const [selectedDepartment, setSelectedDepartment] = useState<number | null>(null);
     const [startDate, setStartDate] = useState("2023-01-01");
-    const [successMessage, setSuccessMessage] = useState<string | null>(null);
+    const [selectedOldShiftPlanId, setSelectedOldShiftPlanId] = useState<number | null>(null);
+    const { showNotification } = useNotification();
+    const { currentUser } = useUser();
 
+    /**
+     * Load manager's departments
+     */
     useEffect(() => {
-        const loadDepartments = async () => {
-            const data = await fetchDepartments();
-            setDepartments(data);
-            setSelectedDepartment(data.length > 0 ? data[0].id : null); // Setzt nur eine gültige ID
+        const loadManagerDepartments = async () => {
+            try {
+                if (!currentUser?.id) return;
+
+                const response = await axios.get<{ id: number; name: string }[]>(
+                    `/api/department/manager/${currentUser.id}`
+                );
+
+                const data = response.data;
+                setDepartments(data);
+
+                if (data.length > 0) {
+                    setSelectedDepartment(data[0].id);
+                }
+            } catch (error) {
+                showNotification("Failed to load Manager Department", "error");
+            }
         };
-        loadDepartments();
-    }, []);
+
+        loadManagerDepartments();
+    }, [currentUser]);
+
+    /**
+     * Create a brand-new ShiftPlan
+     */
     const handleCreateShiftPlan = async () => {
-        if (!selectedDepartment) return alert("Bitte Abteilung auswählen.");
+        if (!selectedDepartment) {
+            showNotification("Pls select Department", "error");
+            return;
+        }
 
         const requestData = {
             departmentId: selectedDepartment,
@@ -32,62 +58,116 @@ const CreateShiftPlan: React.FC = () => {
             weekStartDate: startDate,
         };
 
-        await createShiftPlan(requestData);
-        setSuccessMessage("Schichtplan erfolgreich erstellt!");
+        try {
+            await createShiftPlan(requestData);
+            showNotification("Shitplan has been created", "success");
+        } catch (error) {
+            console.error("Fehler beim Erstellen des Schichtplans:", error);
+        }
     };
 
-    const handleAddShift = async (data: { startDate: string; endDate: string }) => {
-        if (!selectedDepartment) return alert("Bitte Abteilung auswählen.");
+    /**
+     * Copy from an old plan
+     */
+    const handleCopyShiftPlan = async () => {
 
-        const requestData = {
+        if (!selectedOldShiftPlanId) {
+            showNotification("Pls select an old shiftplan to copy", "warning");
+            return;
+        }
+        if (!startDate) {
+            showNotification("Please select an startdate for the new plan", "warning");
+            return;
+        }
 
-            users: [] as [],
-            ...data,
-        };
-
-        await addShiftToPlan(selectedDepartment, requestData);
-        setSuccessMessage("Schicht erfolgreich hinzugefügt!");
+        try {
+            await copyShiftPlan(selectedOldShiftPlanId, startDate);
+            showNotification("Shiftplan has been copied", "success");
+        } catch (error) {
+            showNotification("Error at copy shiftplan", "error");
+        }
     };
 
     return (
         <div>
             <NavbarComponent />
-            <div className="grid grid-cols-3 gap-4 p-8">
-                <div className="col-span-2 bg-white shadow-md rounded-lg p-4">
-                    <h2 className="text-lg font-bold">Vorherige Schichtpläne</h2>
+
+            <div className="grid grid-cols-3 bg-customBlack-light h-screen gap-4 p-8">
+                {/* Left columns: show previous ShiftPlans of selectedDepartment */}
+                <div className="col-span-2 bg-customBlack-light shadow-custom-white p-10  mr-10 rounded-lg p-4">
+                    <h2 className="text-lg text-customWhite-light  font-bold">Vorherige Schichtpläne</h2>
+
                     {selectedDepartment !== null && (
-                        <PreviousShiftplans startDate={startDate} departmentId={selectedDepartment} />
+                        <PreviousShiftplans
+                            startDate={startDate}
+                            departmentId={selectedDepartment}
+                            onSelectOldPlan={setSelectedOldShiftPlanId}
+                        />
                     )}
                 </div>
-                {/* Rechte Seite: Schichtplan erstellen */}
-                <div className="col-span-1 bg-white shadow-md rounded-lg p-4">
-                    <h2 className="text-lg font-bold">Schichtplan erstellen</h2>
-                    <label>Startdatum:</label>
+
+                {/* Right column: Create or Copy */}
+                <div className="col-span-1 bg-customBlack-light shadow-custom-white p-10 mr-10 p-4">
+                    <h2 className="text-lg text-customWhite-light font-bold mb-2">Schichtplan erstellen/kopieren</h2>
+
+
+
+                    <label className="block text-customWhite-light mb-1">Startdatum:</label>
                     <input
                         type="date"
                         value={startDate}
                         onChange={(e) => setStartDate(e.target.value)}
-                        className="border border-gray-300 rounded-md p-2 w-full mb-4"
+                        className="border border-gray-300 bg-customBlack-light text-customWhite-light rounded-md p-2 w-full mb-4"
                     />
 
-                    <label>Abteilung:</label>
+                    <label className="block text-customWhite-light mb-1">Abteilung:</label>
                     <DepartmentSelector
                         departments={departments}
                         selectedDepartment={selectedDepartment}
                         onChange={setSelectedDepartment}
                     />
 
-                    <button
-                        onClick={handleCreateShiftPlan}
-                        className="bg-green-500 text-white p-2 rounded-md mt-4"
-                    >
-                        Schichtplan erstellen
-                    </button>
+                    <div className="mt-4 flex flex-col space-y-2">
+                        {/* Styled "Neuen Schichtplan erstellen" button */}
+                        <button
+                            onClick={handleCreateShiftPlan}
+                            className="
+                relative
+                px-4 py-2
+                rounded-lg
+                border-2 border-red-500
+                bg-red-500/20
+                backdrop-blur-md
+                shadow
+                text-green-100
+                transition-colors
+                duration-300
+                hover:bg-green-500/30
+              "
+                        >
+                            Neuen Schichtplan erstellen
+                        </button>
 
-                    <h3 className="text-md font-bold mt-6">Neue Schicht hinzufügen</h3>
-                    <ShiftForm onSubmit={handleAddShift} />
-
-                    {successMessage && <p className="mt-4 text-green-600">{successMessage}</p>}
+                        {/* Styled "Aus gewähltem Plan kopieren" button */}
+                        <button
+                            onClick={handleCopyShiftPlan}
+                            className="
+                relative
+                px-4 py-2
+                rounded-lg
+                border-2 border-red-500
+                bg-red-500/20
+                backdrop-blur-md
+                shadow
+                text-blue-100
+                transition-colors
+                duration-300
+                hover:bg-blue-500/30
+              "
+                        >
+                            Aus gewähltem Plan kopieren
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

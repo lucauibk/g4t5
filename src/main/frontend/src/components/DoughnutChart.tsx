@@ -11,7 +11,7 @@ import {
     Legend,
 } from "chart.js";
 
-// Registriere die Elemente
+// Register the chart elements
 ChartJS.register(CategoryScale, LinearScale, ArcElement, Title, Tooltip, Legend);
 
 interface DoughnutChartProps {
@@ -23,9 +23,13 @@ interface DoughnutChartProps {
     date: string;
 }
 
-
-
-
+/**
+ * DoughnutChart component
+ *
+ * This component renders a doughnut chart using the react-chartjs-2 library. It displays the user status
+ * (absence, occupied, free) for a given date.
+ *
+ */
 const DoughnutChart: React.FC<DoughnutChartProps> = ({ data, date }) => {
     const chartData = {
         labels: ["Absence", "Occupied", "Free"],

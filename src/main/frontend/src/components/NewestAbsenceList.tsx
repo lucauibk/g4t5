@@ -1,79 +1,63 @@
 import React, { useEffect, useState } from "react";
-import "../styles/Flip.css"; // CSS enthält die Flip-Logik
 import dayjs, { Dayjs } from "dayjs";
 
 import { Absence } from "../DTO/Absence";
-
 import { fetchAllAvailabilities } from "../utilities/AbsenceCRUD";
-import { UserDTO, Userx } from "../DTO/Userx";
+import { Userx } from "../DTO/Userx";
 import { useUser } from "../services/userservice";
-const Card: React.FC<{
+
+interface CardProps {
+    user: Userx | undefined;
     start: Dayjs;
     end: Dayjs;
-    title: number;
-    user: Userx | undefined;
-}> = ({ title, start, end, user }) => {
-    const [flipped, setFlipped] = useState(false);
-    const WeekdaysBetweenDates: React.FC<{ start: Dayjs; end: Dayjs }> = ({
-                                                                              start,
-                                                                              end,
-                                                                          }) => {
-        const getWeekdaysBetweenDates = (start: Dayjs, end: Dayjs): string[] => {
-            const weekdays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
-            const days = [];
-            for (
-                let date = start;
-                date.isBefore(end) || date.isSame(end);
-                date = date.add(1, "day")
-            ) {
-                days.push(weekdays[date.day()]);
-            }
+    title: number; // z.B. userId
+}
 
-            return Array.from(new Set(days));
-        };
-
-        const weekdays = getWeekdaysBetweenDates(start, end);
-
-        return <h3>{weekdays.join(", ")}</h3>;
-    };
-
+/**
+ * Card component
+ *
+ * This component renders a card displaying the absence details of a user.
+ *
+ */
+const Card: React.FC<CardProps> = ({ user, start, end, title }) => {
     return (
-        <div
-            className={`card relative w-[95%] h-[200px] cursor-pointer ${
-                flipped ? "flipped" : ""
-            }`}
-            onClick={() => setFlipped(!flipped)}
-        >
-            {/* Front Face */}
+        <div className="w-full  bg-customBlack shadow-md rounded-lg p-8 flex items-center justify-between">
 
-            <div className="face front bg-gray-800 flex justify-center items-center">
-                <div className="text-center">
-          <span className="material-symbols-outlined text-red-500 text-6xl">
-            person_cancel
-          </span>
+            <span className="material-symbols-outlined text-5xl text-red-500 mr-4">
+        person_cancel
+      </span>
 
-                    <p>{user?.lastName}</p>
-                    <WeekdaysBetweenDates start={start} end={end} />
-                </div>
-            </div>
 
-            {/* Back Face */}
-            <div className="face back bg-customWhite-dark flex justify-center items-center shadow-lg p-4">
-                <div className="text-center">
-                    <p className="text-gray-800 mb-4">Id: {title}</p>
-                    <p className="text-gray-800 mb-4">Start: {start.toLocaleString()}</p>
-                    <p className="text-gray-800 mb-4">End: {end.toLocaleString()}</p>
-                </div>
+            <div className="flex flex-col text-left">
+                <p className="font-semibold text-xl">{user?.lastName}</p>
+                <p className="text-gray-600">ID: {title}</p>
+                <p className="text-gray-600 mt-1">
+                    Start: {start.format("YYYY-MM-DD HH:mm")}
+                </p>
+                <p className="text-gray-600">
+                    End: {end.format("YYYY-MM-DD HH:mm")}
+                </p>
             </div>
         </div>
     );
 };
 
+/**
+ * NewestAbsenceList component
+ *
+ * This component fetches and displays a list of the most recent absences.
+ * It allows filtering by user name and date.
+ *
+ */
 const NewestAbsenceList: React.FC = () => {
     const [availabilities, setAvailabilities] = useState<Absence[]>([]);
+    const [error, setError] = useState<string | null>(null);
+
+    // Filter-States
+    const [nameFilter, setNameFilter] = useState("");
+    const [dateFilter, setDateFilter] = useState("");
 
     const { fetchUser, userCache } = useUser();
-    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         async function loadAvailabilities() {
@@ -81,43 +65,109 @@ const NewestAbsenceList: React.FC = () => {
                 const data = await fetchAllAvailabilities();
                 setAvailabilities(data);
 
-                const userFetches = data.map((availability) =>
-                    fetchUser(availability.userId)
-                );
+                // Nutzer laden
+                const userFetches = data.map((absence) => fetchUser(absence.userId));
                 await Promise.all(userFetches);
             } catch (err) {
                 setError("Failed to fetch availabilities");
             }
         }
-
         loadAvailabilities();
-    }, [userCache]);
+    }, [fetchUser]);
 
     if (error) {
-        return <div>Error: {error}</div>;
+        return <div className="p-4">Error: {error}</div>;
     }
 
     if (availabilities.length === 0) {
-        return <div>No availabilities found.</div>;
+        return <div className="p-4">No availabilities found.</div>;
     }
 
-    const sortedAvailabilities = availabilities.sort(
+    // Beispiel: nach Enddatum absteigend sortieren
+    const sortedAvailabilities = [...availabilities].sort(
         (a, b) =>
             new Date(b.endDateTime).getTime() - new Date(a.endDateTime).getTime()
     );
 
+
+    // Filter-Logik
+
+    const filteredAvailabilities = sortedAvailabilities.filter((item) => {
+        const user = userCache.get(item.userId);
+
+        // 1) Filter nach Name
+
+        const matchesName =
+            nameFilter.trim().length === 0 ||
+            (user?.lastName &&
+                user.lastName.toLowerCase().includes(nameFilter.toLowerCase()));
+
+        // 2) Filter nach Datum (Start oder End)
+
+        let matchesDate = true;
+        if (dateFilter.trim().length > 0) {
+            const parsed = dayjs(dateFilter);
+            const itemStart = dayjs(item.startDateTime);
+            const itemEnd = dayjs(item.endDateTime);
+
+            if (parsed.isValid()) {
+
+                matchesDate =
+                    itemStart.isSame(parsed, "day") || itemEnd.isSame(parsed, "day");
+            } else {
+
+                const startString = itemStart.format("YYYY-MM-DD");
+                const endString = itemEnd.format("YYYY-MM-DD");
+                matchesDate =
+                    startString.includes(dateFilter) || endString.includes(dateFilter);
+            }
+        }
+
+        return matchesName && matchesDate;
+    });
+
     return (
-        <div className="flex  justify-center ">
-            <div className="w-[95%]">
-                {sortedAvailabilities.map((availability, index) => {
+        <div className="p-4 bg-customBlack-light max-h-[600px] hide-scrollbar overflow-y-auto">
+
+            <div className="mb-4 flex flex-col space-y-2 md:flex-row md:space-x-4 md:space-y-0">
+                <div>
+                    <label className="block text-white font-semibold mb-1">
+                        Name Filter
+                    </label>
+                    <input
+                        type="text"
+                        className="border border-gray-300 rounded p-2 w-full"
+                        placeholder="Nach Name suchen..."
+                        value={nameFilter}
+                        onChange={(e) => setNameFilter(e.target.value)}
+                    />
+                </div>
+
+                <div>
+                    <label className="block text-white font-semibold mb-1">
+                        Datum Filter
+                    </label>
+                    <input
+                        type="text"
+                        className="border border-gray-300 rounded p-2 w-full"
+                        placeholder="YYYY-MM-DD"
+                        value={dateFilter}
+                        onChange={(e) => setDateFilter(e.target.value)}
+                    />
+                </div>
+            </div>
+
+            <div className="flex flex-col space-y-4">
+                {filteredAvailabilities.map((availability, index) => {
                     const user = userCache.get(availability.userId);
+
                     return (
                         <Card
-                            key={availability.id || index}
+                            key={availability.id ?? index}
+                            user={user}
+                            title={availability.userId}
                             start={dayjs(availability.startDateTime)}
                             end={dayjs(availability.endDateTime)}
-                            title={availability.userId}
-                            user={user}
                         />
                     );
                 })}

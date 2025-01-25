@@ -6,6 +6,12 @@ interface DepartmentSelectorProps {
     onChange: (departmentId: number) => void;
 }
 
+/**
+ * DepSelector component
+ *
+ * This component renders a dropdown selector for departments. It allows the user to select a department from a list.
+ *
+ */
 const DepSelector: React.FC<DepartmentSelectorProps> = ({ departments, selectedDepartment, onChange }) => {
     return (
         <div className="mb-4">

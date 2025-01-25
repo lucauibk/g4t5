@@ -31,10 +31,30 @@ export const addShiftToPlan = async (shiftPlanId: number, data: { users: []; sta
         headers: { "Content-Type": "application/json" },
     });
 };
+export const copyShiftPlan = async (
+    oldShiftPlanId: number,
+    newShiftPlanWeekStartDate: string
+): Promise<ShiftPlan> => {
+    const response = await axios.get<ShiftPlan>(
+        `/api/shiftPlans/${oldShiftPlanId}/copy/${newShiftPlanWeekStartDate}`
+    );
+    return response.data;
+};
 
 export const fetchShiftPlans = async (): Promise<ShiftPlan[]> => {
     const response = await axios.get<ShiftPlan[]>("/api/shiftPlans");
     return response.data;
 };
+export const fetchShiftPlansByDepartmentAndStartDate = async (
+    departmentId: number,
+    startDate: string
+): Promise<ShiftPlan[]> => {
+    // This is up to how your backend is structured
+    // Something like: GET /api/shiftPlan/{departmentId}/{weekStartDate}
+    const response = await axios.get<ShiftPlan[]>(
+        `/api/shiftPlan/${departmentId}/${startDate}`
+    );
+    return response.data;
+};
 
-export default { fetchShiftsForDepartment, createShiftPlan, addShiftToPlan };
+export default { fetchShiftsForDepartment, createShiftPlan, addShiftToPlan,copyShiftPlan,fetchShiftPlansByDepartmentAndStartDate };

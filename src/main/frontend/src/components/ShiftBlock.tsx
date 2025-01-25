@@ -8,13 +8,20 @@ interface ShiftBlockProps {
     onClick?: () => void;
 }
 
+/**
+ * ShiftBlock component
+ *
+ * This component renders a block representing a shift with a title, start time, end time, and color.
+ * It also supports an optional click handler.
+ *
+ */
 const ShiftBlock: React.FC<ShiftBlockProps> = ({
-                                                   title,
-                                                   startTime,
-                                                   endTime,
-                                                   color,
-                                                   onClick,
-                                               }) => {
+    title,
+    startTime,
+    endTime,
+    color,
+    onClick,
+}) => {
     return (
         <div
             className="flex items-start rounded-lg shadow-md p-2 h-full cursor-pointer"
