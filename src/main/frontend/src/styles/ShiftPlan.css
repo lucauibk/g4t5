@@ -67,6 +67,11 @@ body {
     margin: 10px 0;
     font-size: 18px;
     color: var(--white);
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.shift-card:hover {
+    transform: scale(1.03);
 }
 
 .shift-card strong {
@@ -121,31 +126,3 @@ li {
     font-weight: bold;
 }
 
-@media (min-width: 768px) {
-    .shift-card {
-        width: calc(50% - 16px);
-    }
-}
-
-@media (min-width: 1024px) {
-    .shift-card {
-        width: calc(33.33% - 16px);
-    }
-}
-
-.button {
-    padding: 10px 20px;
-    font-size: 16px;
-    font-weight: bold;
-    color: var(--white);
-    background-color: var(--primary-red);
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.2s ease;
-}
-
-.button:hover {
-    background-color: var(--highlight-red);
-    transform: scale(1.05);
-}

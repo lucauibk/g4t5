@@ -10,8 +10,8 @@ const ShiftCard: React.FC<ShiftCardProps> = ({ shift }) => {
 
     return (
         <div className="shift-card" onClick={() => setExpanded(!expanded)}>
-            <p><strong>Start:</strong> {new Date(shift.startDate).toLocaleDateString()}</p>
-            <p><strong>End:</strong> {new Date(shift.endDate).toLocaleDateString()}</p>
+            <p><strong>Start:</strong> {new Date(shift.startDate).toLocaleString()}</p>
+            <p><strong>End:</strong> {new Date(shift.endDate).toLocaleString()}</p>
             {expanded && (
                 <div>
                     <strong>Employees:</strong>
