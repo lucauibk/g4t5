@@ -3,7 +3,7 @@ import { Shift } from "../DTO/Shift";
 import { useUser } from "../Contexts/AuthenticatedUserContext";
 import { fetchCurrentUser, fetchUserShifts } from "../services/ShiftService";
 import ShiftCard from "../components/ShiftCardComponent";
-import "../styles/ShiftPlan.css";
+import "../styles/Shift.css";
 import NavbarComponent from "../components/NavbarComponent";
 
 const ShiftPlanComponent: React.FC = () => {

@@ -44,13 +44,13 @@ body {
     background-color: var(--light-background);
     color: var(--white);
     border-radius: 8px;
-    box-shadow: 0 0px 10px rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     overflow: hidden;
 }
 
 .shift-card.expanded {
-    box-shadow: 0 0px 20px rgba(255, 255, 255, 1);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 1);
     transform: scale(1.02);
 }
 
@@ -73,6 +73,13 @@ body {
 .shift-card:hover {
     transform: scale(1.03);
 }
+
+.shift-card.highlight {
+    border: 2px solid var(--highlight-red);
+    background-color: rgba(164, 22, 26, 0.2);
+    box-shadow: 0 0 20px rgba(164, 22, 26, 0.5);
+}
+
 
 .shift-card strong {
     font-size: 18px;

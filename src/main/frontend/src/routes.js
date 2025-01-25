@@ -11,7 +11,7 @@ import Absence from "./views/Absence";
 import AdminDashboard from "./views/AdminDashboard";
 import Department from "./views/Departments";
 import CreateShiftplan from "./views/CreateShiftplan";
-import ShiftPlan from "./views/ShiftPlan"
+import ShiftPlan from "./views/ShiftView"
 import ManagerCalender from "./views/ManagerCalender";
 
 /**
