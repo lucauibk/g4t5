@@ -8,7 +8,7 @@ import {
     eachDayOfInterval,
 } from "date-fns";
 import "react-calendar/dist/Calendar.css";
-import {FaTimes,} from "react-icons/fa";
+import { FaTimes } from "react-icons/fa";
 import NavbarComponent from "../components/NavbarComponent";
 import DepartmentCRUD from "../utilities/DepartmentCRUD";
 import ShitplanCRUD from "../utilities/ShitplanCRUD";
@@ -22,10 +22,9 @@ import { useUser } from "../Contexts/AuthenticatedUserContext";
 import { RiDraftLine } from "react-icons/ri";
 import { MdPublic } from "react-icons/md";
 import ValidationModal from "../components/ValidationModal";
-import {useNotification} from "../Contexts/NotificationContext";
+import { useNotification } from "../Contexts/NotificationContext";
 
 const CalendarWeekView: React.FC = () => {
-    const managerId = 2; // Beispiel-Manager-ID
     const [departments, setDepartments] = useState<any[]>([]);
     const [selectedDepartments, setSelectedDepartments] = useState<number[]>([]);
     const [shifts, setShifts] = useState<any[]>([]);
@@ -35,7 +34,6 @@ const CalendarWeekView: React.FC = () => {
     const [isAddShiftModalOpen, setIsAddShiftModalOpen] = useState(false);
     const [shiftPlans, setShiftPlans] = useState<any[]>([]);
     const [selectedStatus, setSelectedStatus] = useState<string>("PUBLISHED");
-    const [filteredShiftPlans, setFilteredShiftPlans] = useState<any[]>([]);
     const [isAddValidationModalOpen, setIsAddValidationModalOpen] = useState(false);
     const { showNotification } = useNotification();
 
@@ -75,14 +73,13 @@ const CalendarWeekView: React.FC = () => {
                     "Content-Type": "application/json",
                 },
             });
-            if(response.data === "false"){
+            if (response.data === "false") {
                 showNotification("Validation has Failed", "error");
-            }else{
-                showNotification("Validation success!", "error");
+            } else {
+                showNotification("Validation success!", "success");
             }
 
             setIsAddValidationModalOpen(false);
-
         } catch (error) {
             showNotification("Validation has Failed", "error");
         }
@@ -98,12 +95,16 @@ const CalendarWeekView: React.FC = () => {
                 return;
             }
 
-            const data = await DepartmentCRUD.fetchDepartmentsForManager(currentUser?.id);
-            setDepartments(data);
-            setSelectedDepartments(data.map((dep: any) => dep.id)); // Initially select all departments
+            try {
+                const data = await DepartmentCRUD.fetchDepartmentsForManager(currentUser.id);
+                setDepartments(data);
+                setSelectedDepartments(data.map((dep: any) => dep.id)); // Initially select all departments
+            } catch (error) {
+                showNotification("Failed to load departments", "error");
+            }
         };
         loadDepartments();
-    }, [currentUser]);
+    }, [currentUser, showNotification]);
 
     /**
      * Fetch shifts for the selected departments and current week
@@ -116,36 +117,73 @@ const CalendarWeekView: React.FC = () => {
                 return;
             }
 
-            const promises = selectedDepartments.map((departmentId) =>
-                ShitplanCRUD.fetchShiftsForDepartment(departmentId)
-            );
+            try {
+                const departmentShiftPlans = await fetchAllShiftPlans(selectedDepartments);
+                setShiftPlans(departmentShiftPlans);
 
-            const departmentShiftPlans = await Promise.all(promises);
-            setShiftPlans(departmentShiftPlans);
-
-            const shiftsForWeek = departmentShiftPlans.flatMap((shiftPlans: any) =>
-                shiftPlans
-                    .filter((plan: any) => {
-                        const planDate = new Date(plan.weekStartDate);
-                        return planDate >= startOfCurrentWeek && planDate <= endOfCurrentWeek;
-                    })
-                    .flatMap((plan: any) => plan.shifts)
-            );
-
-            // Füge Farben hinzu, basierend auf der Department-Farbe
-            const shiftsWithColors = shiftsForWeek.map((shift: any) => {
-                const department = departments.find((dep) => dep.id === shift.departmentId);
-                return {
-                    ...shift,
-                    color: department?.color || "#ffffff",
-                };
-            });
-
-            setShifts(shiftsWithColors);
+                const shiftsForWeek = extractShiftsForWeek(departmentShiftPlans, startOfCurrentWeek, endOfCurrentWeek);
+                const shiftsWithColors = addColorsToShifts(shiftsForWeek, departments);
+                setShifts(shiftsWithColors);
+            } catch (error) {
+                showNotification("Failed to load shifts and plans", "error");
+            }
         };
 
         loadShiftsAndPlans();
-    }, [selectedDepartments, currentWeek, departments, selectedStatus]);
+    }, [selectedDepartments, currentWeek, departments, selectedStatus, showNotification]);
+
+    /**
+     * Fetch all shift plans for the selected departments
+     *
+     * @async
+     * @function fetchAllShiftPlans
+     * @param {number[]} departmentIds - Array of department IDs
+     * @returns {Promise<any[]>} - Array of shift plans
+     */
+    const fetchAllShiftPlans = async (departmentIds: number[]): Promise<any[]> => {
+        const promises = departmentIds.map((departmentId) =>
+            ShitplanCRUD.fetchShiftsForDepartment(departmentId)
+        );
+        return await Promise.all(promises);
+    };
+
+    /**
+     * Extract shifts that fall within the current week
+     *
+     * @function extractShiftsForWeek
+     * @param {any[]} departmentShiftPlans - Array of shift plans per department
+     * @param {Date} startOfWeek - Start date of the week
+     * @param {Date} endOfWeek - End date of the week
+     * @returns {any[]} - Array of shifts within the week
+     */
+    const extractShiftsForWeek = (departmentShiftPlans: any[], startOfWeek: Date, endOfWeek: Date): any[] => {
+        return departmentShiftPlans.flatMap((shiftPlans: any) =>
+            shiftPlans
+                .filter((plan: any) => {
+                    const planDate = new Date(plan.weekStartDate);
+                    return planDate >= startOfWeek && planDate <= endOfWeek;
+                })
+                .flatMap((plan: any) => plan.shifts)
+        );
+    };
+
+    /**
+     * Add colors to shifts based on their department's color
+     *
+     * @function addColorsToShifts
+     * @param {any[]} shiftsForWeek - Array of shifts within the week
+     * @param {any[]} departments - Array of departments
+     * @returns {any[]} - Array of shifts with added color property
+     */
+    const addColorsToShifts = (shiftsForWeek: any[], departments: any[]): any[] => {
+        return shiftsForWeek.map((shift: any) => {
+            const department = departments.find((dep) => dep.id === shift.departmentId);
+            return {
+                ...shift,
+                color: department?.color || "#ffffff",
+            };
+        });
+    };
 
     /**
      * Handlers
@@ -187,16 +225,13 @@ const CalendarWeekView: React.FC = () => {
             );
             setShifts((prevShifts) => [...prevShifts, response.data]);
             setIsAddShiftModalOpen(false);
+            showNotification("Shift added successfully", "success");
         } catch (error) {
             showNotification("Failed to add shift", "error");
         }
     };
 
-    const handleRemoveUser = async (
-        userId: number,
-        shiftId: number,
-        date: string
-    ) => {
+    const handleRemoveUser = async (userId: number, shiftId: number, date: string) => {
         try {
             // 1. Remove user from shift
             await axios.delete(`/api/shift/remove/${userId}/from/${shiftId}`);
@@ -230,9 +265,10 @@ const CalendarWeekView: React.FC = () => {
                     }
                     : prevShift
             );
-        } catch (error) {
 
-            showNotification("Failed to remove user ${userId} from shift ${shiftId}", "error");
+            showNotification(`User ${userId} removed from shift ${shiftId}`, "success");
+        } catch (error) {
+            showNotification(`Failed to remove user ${userId} from shift ${shiftId}`, "error");
         }
     };
 
@@ -241,15 +277,13 @@ const CalendarWeekView: React.FC = () => {
             await axios.delete(`/api/shiftPlans/${shiftPlanId}/remove/${shiftId}`);
             setShifts((prevShifts) => prevShifts.filter((shift) => shift.id !== shiftId));
             setSelectedShift(null);
+            showNotification(`Shift ${shiftId} removed from shift plan ${shiftPlanId}`, "success");
         } catch (error) {
-
-            showNotification("Failed to remove shift ${shiftId} from shift plan ${shiftPlanId}", "error");
-
+            showNotification(`Failed to remove shift ${shiftId} from shift plan ${shiftPlanId}`, "error");
         }
     };
 
     const handleStatusChange = (newStatus: string) => {
-
         setSelectedStatus(newStatus);
     };
 
@@ -259,7 +293,6 @@ const CalendarWeekView: React.FC = () => {
 
             {/* Haupt-Wrapper: Padding & Farbe */}
             <div className="text-customWhite-light p-20 pb-40">
-
                 {/*
           Grid-Layout:
           - Spalte 1 (links) = 1/3
@@ -268,7 +301,6 @@ const CalendarWeekView: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-[1fr_4fr] gap-4 w-full">
                     {/* --- LEFT COLUMN (1/3) --- */}
                     <div className="flex flex-col w-5/6 space-y-10">
-
                         {/* --- SIDEBAR --- */}
                         <CalendarSidebar
                             currentWeek={currentWeek}
@@ -296,10 +328,10 @@ const CalendarWeekView: React.FC = () => {
                                     <span className="btn-fancy-content">Validate Plan</span>
                                 </button>
                             </div>
-                         </div>
+                        </div>
 
                         {/* --- Status Icons --- */}
-                        <div className=" flex justify-center items-center space-x-8 shadow-custom-white p-10 mr-10 rounded-lg">
+                        <div className="flex justify-center items-center space-x-8 shadow-custom-white p-10 mr-10 rounded-lg">
                             {/* Published */}
                             <button
                                 className={`text-5xl ${

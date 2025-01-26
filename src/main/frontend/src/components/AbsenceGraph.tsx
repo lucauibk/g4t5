@@ -66,7 +66,7 @@ const AbsenceBarChart: React.FC = () => {
 
         // Prepare labels and data
         const labels = Object.keys(availabilityCounts).map(
-            (userId) => lastNames.get(Number(userId)) || "Unknown"
+            (userId) => lastNames.get(Number(userId)) ?? "Unknown"
         );
         const dataValues = Object.values(availabilityCounts);
 

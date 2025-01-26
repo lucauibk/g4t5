@@ -2,12 +2,12 @@
  * This code is part of the skeleton project provided for students of the course "Software
  * Architecture" offered by Innsbruck University.
  */
-import React, { FC, CSSProperties, useState } from "react";
+import React, { FC, useState } from "react";
 import { LoginCrud } from "../utilities/LoginCrud";
 import { InputText } from "primereact/inputtext";
 import { Password } from "primereact/password";
 import { Button } from "primereact/button";
-import { FloatLabel } from "primereact/floatlabel";
+
 import "../styles/Login.css";
 
 import { useNavigate } from "react-router-dom";

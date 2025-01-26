@@ -1,144 +1,168 @@
-import React, { useState } from "react";
+// src/components/PreviousShiftplans.tsx
+
+import React, { useState, useMemo } from "react";
 import { useShiftPlanData } from "../services/ShiftplanService";
 import { ShiftPlan, ShiftPlanStatus } from "../DTO/ShiftPlan";
 import { Shift } from "../DTO/Shift";
 import { Absence } from "../DTO/Absence";
+import { Userx } from "../DTO/Userx"; // Korrekt importiert
 import { useNotification } from "../Contexts/NotificationContext";
+import dayjs, { Dayjs } from "dayjs"; // Import von Dayjs
 
 interface ShiftPlanViewProps {
-    startDate: string; // Start date of the week
+    startDate: string; // Startdatum der Woche
     departmentId: number;
-    onSelectOldPlan?: (shiftPlanId: number) => void; // Optional callback to "select" this plan
+    onSelectOldPlan?: (shiftPlanId: number) => void; // Optionaler Callback zum Auswählen eines Plans
+}
+
+interface ShiftCellProps {
+    user: Userx;
+    dayIndex: number;
+    startDate: string;
+    plan: ShiftPlan;
+    absences: Absence[];
 }
 
 /**
- * ShiftPlanTable component
+ * ShiftCell-Komponente
  *
- * This component renders a table displaying shift plans for a given week and department.
- * It allows filtering by shift plan status and provides an option to select a shift plan.
+ * Diese Komponente rendert eine Tabellenzelle mit Schicht- oder Abwesenheitsinformationen für einen Benutzer an einem bestimmten Tag.
+ */
+const ShiftCell: React.FC<ShiftCellProps> = ({ user, dayIndex, startDate, plan, absences }) => {
+    const dayStart = dayjs(startDate).add(dayIndex, 'day');
+
+    const shiftsForDay = useMemo(() => plan.shifts.filter((shift: Shift) => {
+        const shiftStart = dayjs(shift.startDate);
+        return (
+            shiftStart.isSame(dayStart, "day") &&
+            shift.users.some((u) => u.id === user.id)
+        );
+    }), [plan.shifts, dayStart, user.id]);
+
+    const absenceForDay = useMemo(() => absences.find((absence: Absence) => {
+        const absenceStart = dayjs(absence.startDateTime);
+        const absenceEnd = dayjs(absence.endDateTime);
+        const currentDay = dayStart.format("YYYY-MM-DD");
+
+        return (
+            absence.userId === user.id &&
+            currentDay >= absenceStart.format("YYYY-MM-DD") &&
+            currentDay <= absenceEnd.format("YYYY-MM-DD")
+        );
+    }), [absences, dayStart, user.id]);
+
+    if (absenceForDay) {
+        return (
+            <td className="border border-customBlack-dark px-5 py-10 text-white">
+                <div className="bg-red-500/20 text-red-300 p-1 rounded mb-1">
+                    <span className="font-bold">Abwesend</span>
+                </div>
+            </td>
+        );
+    }
+
+    if (shiftsForDay.length > 0) {
+        return (
+            <td className="border border-customBlack-dark px-5 py-10 text-white">
+                {shiftsForDay.map((shift) => (
+                    <div
+                        key={shift.id}
+                        className="bg-blue-500/20 text-blue-200 p-1 rounded mb-1"
+                    >
+                        {dayjs(shift.startDate).format("HH:mm")} - {dayjs(shift.endDate).format("HH:mm")}
+                    </div>
+                ))}
+            </td>
+        );
+    }
+
+    return (
+        <td className="border border-customBlack-dark px-5 py-10 text-white">
+            <span className="text-gray-400">Frei</span>
+        </td>
+    );
+};
+
+/**
+ * ShiftPlanTable-Komponente
  *
+ * Diese Komponente rendert eine Tabelle mit Schichtplänen für eine gegebene Woche und Abteilung.
+ * Sie ermöglicht das Filtern nach Schichtplanstatus und bietet eine Option zum Auswählen eines Schichtplans.
  */
 const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({
-    startDate,
-    departmentId,
-    onSelectOldPlan,
-}) => {
+                                                          startDate,
+                                                          departmentId,
+                                                          onSelectOldPlan,
+                                                      }) => {
     const { shiftPlans, users, absences, loading } = useShiftPlanData(departmentId, startDate);
     const { showNotification } = useNotification();
     const [selectedStatus, setSelectedStatus] = useState<ShiftPlanStatus>(
         ShiftPlanStatus.IN_DRAFT
     );
 
-    const possibleStatuses = ["IN_DRAFT", "PUBLISHED", "DEACTIVATED"];
+    const possibleStatuses: ShiftPlanStatus[] = [
+        ShiftPlanStatus.IN_DRAFT,
+        ShiftPlanStatus.PUBLISHED,
+        ShiftPlanStatus.DEACTIVATED,
+    ];
 
     /**
-     * Helper function to get day names for the current 7-day week
+     * Hilfsfunktion, um die Wochentage für die aktuelle 7-Tage-Woche zu erhalten
      *
-     * @param {string} startStr - The start date string
-     * @returns {string[]} An array of day names
+     * @param {string} startStr - Das Startdatum als String
+     * @returns {string[]} Ein Array von Wochentagsnamen
      */
     const getDayNames = (startStr: string): string[] => {
         const days: string[] = [];
-        const start = new Date(startStr);
+        const start = dayjs(startStr);
         for (let i = 0; i < 7; i++) {
-            const day = new Date(start);
-            day.setDate(start.getDate() + i);
+            const day = start.add(i, 'day');
             days.push(
-                day.toLocaleDateString("de-DE", {
-                    weekday: "long",
-                    day: "2-digit",
-                    month: "2-digit",
-                })
+                day.format("dddd, DD.MM.")
             );
         }
         return days;
     };
 
+    const dayNames = useMemo(() => getDayNames(startDate), [startDate]);
+
     /**
-     * Renders the shift plan in a table
+     * Rendert den Schichtplan in einer Tabelle
      *
-     * @param {ShiftPlan} plan - The shift plan to render
-     * @returns {JSX.Element} The rendered table
+     * @param {ShiftPlan} plan - Der zu rendernde Schichtplan
+     * @returns {JSX.Element} Die gerenderte Tabelle
      */
     const renderGrid = (plan: ShiftPlan) => {
-        const dayNames = getDayNames(startDate);
-
         return (
             <table className="min-w-max w-full table-auto border-collapse border border-customBlack-light text-sm">
                 <thead>
-                    <tr className="bg-customBlack-light text-white">
-                        <th className="border border-customBlack-dark px-4 py-2">Mitarbeiter</th>
-                        {dayNames.map((day, index) => (
-                            <th key={index} className="border border-customBlack-dark px-4 py-2">
-                                {day}
-                            </th>
-                        ))}
-                    </tr>
+                <tr className="bg-customBlack-light text-white">
+                    <th className="border border-customBlack-dark px-4 py-2">Mitarbeiter</th>
+                    {dayNames.map((day) => (
+                        <th key={day} className="border border-customBlack-dark px-4 py-2">
+                            {day}
+                        </th>
+                    ))}
+                </tr>
                 </thead>
                 <tbody>
-                    {users.map((user, rowIndex) => (
-                        <tr key={user.id}>
-                            <td className="border border-customBlack-dark px-4 py-2 text-white">
-                                {user.firstName} {user.lastName}
-                            </td>
-                            {dayNames.map((_, dayIndex) => {
-                                const dayStart = new Date(startDate);
-                                dayStart.setDate(dayStart.getDate() + dayIndex);
-
-                                const shiftsForDay = plan.shifts.filter((shift: Shift) => {
-                                    const shiftStart = new Date(shift.startDate);
-                                    return (
-                                        shiftStart.getDate() === dayStart.getDate() &&
-                                        shiftStart.getMonth() === dayStart.getMonth() &&
-                                        shift.users.some((u) => u.id === user.id)
-                                    );
-                                });
-
-                                const absenceForDay = absences.find((absence: Absence) => {
-                                    const absenceStart = new Date(absence.startDateTime);
-                                    const absenceEnd = new Date(absence.endDateTime);
-                                    const absenceStartDate = absenceStart.toISOString().split("T")[0];
-                                    const absenceEndDate = absenceEnd.toISOString().split("T")[0];
-                                    const currentDay = dayStart.toISOString().split("T")[0];
-
-                                    return (
-                                        absence.userId === user.id &&
-                                        currentDay >= absenceStartDate &&
-                                        currentDay <= absenceEndDate
-                                    );
-                                });
-
-                                return (
-                                    <td key={dayIndex} className="border border-customBlack-dark px-5 py-10 text-white">
-                                        {absenceForDay ? (
-                                            <div className="bg-red-500/20 text-red-300 p-1 rounded mb-1">
-                                                <span className="font-bold">Abwesend</span>
-                                            </div>
-                                        ) : shiftsForDay.length > 0 ? (
-                                            shiftsForDay.map((shift) => (
-                                                <div
-                                                    key={shift.id}
-                                                    className="bg-blue-500/20 text-blue-200 p-1 rounded mb-1"
-                                                >
-                                                    {new Date(shift.startDate).toLocaleTimeString([], {
-                                                        hour: "2-digit",
-                                                        minute: "2-digit",
-                                                    })}{" "}
-                                                    -{" "}
-                                                    {new Date(shift.endDate).toLocaleTimeString([], {
-                                                        hour: "2-digit",
-                                                        minute: "2-digit",
-                                                    })}
-                                                </div>
-                                            ))
-                                        ) : (
-                                            <span className="text-gray-400">Frei</span>
-                                        )}
-                                    </td>
-                                );
-                            })}
-                        </tr>
-                    ))}
+                {users.map((user) => (
+                    <tr key={user.id}>
+                        <td className="border border-customBlack-dark px-4 py-2 text-white">
+                            {user.firstName} {user.lastName}
+                        </td>
+                        {dayNames.map((_, dayIndex) => (
+                            <ShiftCell
+                                key={`${user.id}-${dayIndex}`}
+                                user={user}
+                                dayIndex={dayIndex}
+                                startDate={startDate}
+                                plan={plan}
+                                absences={absences}
+                            />
+                        ))}
+                    </tr>
+                ))}
                 </tbody>
             </table>
         );
@@ -217,14 +241,14 @@ const ShiftPlanTable: React.FC<ShiftPlanViewProps> = ({
                 )
             </h2>
 
-            {onSelectOldPlan && (
+            {onSelectOldPlan && selectedPlan.id !== undefined && (
                 <div className="group mr-2 mb-10 mt-10">
                     <button
                         onClick={() => {
                             onSelectOldPlan(selectedPlan.id!);
                             showNotification("Shiftplan has been selected", "success");
                         }}
-                        className="btn-fancy"
+                        className="btn-fancy "
                     >
                         <span className="btn-fancy-content">Select this Plan</span>
                     </button>

@@ -16,15 +16,16 @@ interface ShiftBlockProps {
  *
  */
 const ShiftBlock: React.FC<ShiftBlockProps> = ({
-    title,
-    startTime,
-    endTime,
-    color,
-    onClick,
-}) => {
+                                                   title,
+                                                   startTime,
+                                                   endTime,
+                                                   color,
+                                                   onClick,
+                                               }) => {
     return (
-        <div
-            className="flex items-start rounded-lg shadow-md p-2 h-full cursor-pointer"
+        <button
+            type="button" // Spezifiziere den Typ des Buttons
+            className="flex items-start rounded-lg shadow-md p-2 h-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
             style={{
                 backgroundColor: `${color}60`, // Semi-transparent background
                 borderLeft: `4px solid ${color}`,
@@ -37,7 +38,7 @@ const ShiftBlock: React.FC<ShiftBlockProps> = ({
                     {startTime} - {endTime}
                 </p>
             </div>
-        </div>
+        </button>
     );
 };
 

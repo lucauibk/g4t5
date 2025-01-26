@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Trash, Clock, RefreshCw, User } from "lucide-react"; // Importing some relevant icons
+import { Trash } from "lucide-react";
 import useAbsences from "../CustomHooks/useAbsence";
 import { useUser } from "../Contexts/AuthenticatedUserContext";
 import { UserxRole } from "../DTO/Userx";

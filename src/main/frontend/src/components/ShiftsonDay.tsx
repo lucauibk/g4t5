@@ -11,7 +11,7 @@ import { filterShiftsByDate, groupShiftsByDepartment } from "../utilities/ShiftU
 import { useDragAndDrop } from "../CustomHooks/useDragAndDrop";
 
 import { useUser } from "../Contexts/AuthenticatedUserContext";
-import { UserxRole } from "../DTO/Userx";
+
 
 interface Props {
     date: string;
