@@ -11,7 +11,8 @@ that String for the .env "REACT_APP_BACKEND_SERVER_URL=http://localhost:8080"
 Also ensure that the file tailwind.config.js was correctly implemented in the frontend directonary
 
 Before executing "npm start" make sure to do "npm install"
-Execute "npm start" in the folder src/main/frontend to start the frontend, 
+Execute "npm start" in the folder src/main/frontend to start the frontend, if the css of the page inst looking good try 
+"npm install tailwindcss postcss autoprefixer" to fix it
 
 You can acces the Website at http://localhost:3000/ 
 
