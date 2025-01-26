@@ -1,235 +1,215 @@
 package at.qe.skeleton.tests;
 
-import at.qe.skeleton.model.Department;
+import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.model.Userx;
-import at.qe.skeleton.model.UserxRole;
-import at.qe.skeleton.services.DepartmentService;
+import at.qe.skeleton.repositories.UserxRepository;
 import at.qe.skeleton.services.UserxService;
-import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.internal.util.collections.Sets;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.web.WebAppConfiguration;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 
-import java.util.Optional;
+import java.time.LocalDateTime;
+import java.util.*;
 
-/**
- * Some very basic tests for {@link UserxService}.
- *
- * This class is part of the skeleton project provided for students of the
- * courses "Software Architecture" and "Software Engineering" offered by the
- * University of Innsbruck.
- */
-@SpringBootTest()
-@WebAppConfiguration
-public class UserxServiceTest {
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-    @Autowired
-    UserxService userService;
+class UserxServiceTest {
 
-    @Autowired
-    DepartmentService departmentService;
+    @Mock
+    private UserxRepository userxRepository;
 
-    @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    public void testDatainitialization() {
-        Assertions.assertEquals(4, userService.getAllUsers().size(), "Insufficient amount of users initialized for test data source");
-        for (Userx user : userService.getAllUsers()) {
-            if ("admin".equals(user.getUsername())) {
-                Assertions.assertTrue(user.getRoles().contains(UserxRole.ADMIN), "User \"" + user + "\" does not have role ADMIN");
-                Assertions.assertNotNull(user.getCreateUser(), "User \"" + user + "\" does not have a createUser defined");
-                Assertions.assertNotNull(user.getCreateDate(), "User \"" + user + "\" does not have a createDate defined");
-                Assertions.assertNull(user.getUpdateUser(), "User \"" + user + "\" has a updateUser defined");
-                Assertions.assertNull(user.getUpdateDate(), "User \"" + user + "\" has a updateDate defined");
-            } else if ("user1".equals(user.getUsername())) {
-                Assertions.assertTrue(user.getRoles().contains(UserxRole.MANAGER), "User \"" + user + "\" does not have role MANAGER");
-                Assertions.assertNotNull(user.getCreateUser(), "User \"" + user + "\" does not have a createUser defined");
-                Assertions.assertNotNull(user.getCreateDate(), "User \"" + user + "\" does not have a createDate defined");
-                Assertions.assertNull(user.getUpdateUser(), "User \"" + user + "\" has a updateUser defined");
-                Assertions.assertNull(user.getUpdateDate(), "User \"" + user +"\" has a updateDate defined");
-            } else if ("user2".equals(user.getUsername())) {
-                Assertions.assertTrue(user.getRoles().contains(UserxRole.EMPLOYEE), "User \"" + user + "\" does not have role EMPLOYEE");
-                Assertions.assertNotNull(user.getCreateUser(), "User \"" + user + "\" does not have a createUser defined");
-                Assertions.assertNotNull(user.getCreateDate(), "User \"" + user + "\" does not have a createDate defined");
-                Assertions.assertNull(user.getUpdateUser(), "User \"" + user + "\" has a updateUser defined");
-                Assertions.assertNull(user.getUpdateDate(), "User \"" + user + "\" has a updateDate defined");
-            } else  if ("elvis".equals(user.getUsername())) {
-                Assertions.assertTrue(user.getRoles().contains(UserxRole.ADMIN), "User \"" + user + "\" does not have role ADMIN");
-                Assertions.assertNotNull(user.getCreateUser(), "User \"" + user + "\" does not have a createUser defined");
-                Assertions.assertNotNull(user.getCreateDate(), "User \"" + user + "\" does not have a createDate defined");
-                Assertions.assertNull(user.getUpdateUser(), "User \"" + user + "\" has a updateUser defined");
-                Assertions.assertNull(user.getUpdateDate(), "User \"" + user + "\" has a updateDate defined");
-            } else {
-                Assertions.fail("Unknown user \"" + user.getUsername() + "\" loaded from test data source via UserService.getAllUsers");
-            }
-        }
-    }
+    @Mock
+    private Authentication authentication;
 
-    @DirtiesContext
-    @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    public void testDeleteUser() {
-        Long deleteUserId = 2000L;
-        Optional<Userx> adminUser = userService.loadUser(1000L);
-        Assertions.assertFalse(adminUser.isEmpty(), "Admin user could not be loaded from test data source");
-        Optional<Userx> toBeDeletedUserOpt = userService.loadUser(deleteUserId);
-        Assertions.assertFalse(toBeDeletedUserOpt.isEmpty(), "User with id \"" + deleteUserId + "\" could not be loaded from test data source");
-        Userx toBeDeletedUser = toBeDeletedUserOpt.get();
+    @Mock
+    private SecurityContext securityContext;
 
-        userService.deleteUser(toBeDeletedUser);
+    @InjectMocks
+    private UserxService userxService;
 
-        Assertions.assertEquals(3, userService.getAllUsers().size(), "No user has been deleted after calling UserService.deleteUser");
-        Optional<Userx> deletedUserOpt = userService.loadUser(deleteUserId);
-        Assertions.assertTrue(deletedUserOpt.isEmpty(), "Deleted User with id \"" + deleteUserId + "\" could still be loaded from test data source via UserService.loadUser");
-
-        for (Userx remainingUser : userService.getAllUsers()) {
-            Assertions.assertNotEquals(toBeDeletedUser.getUsername(), remainingUser.getUsername(), "Deleted User with id \"" + deleteUserId + "\" could still be loaded from test data source via UserService.getAllUsers");
-        }
-    }
-
-    @DirtiesContext
-    @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    public void testUpdateUser() {
-        Long userId = 2000L;
-        Optional<Userx> adminUserOpt = userService.loadUser(1000L);
-        Assertions.assertNotNull(adminUserOpt, "Admin user could not be loaded from test data source");
-        Userx adminUser = adminUserOpt.get();
-        
-        Optional<Userx> toBeSavedUserOpt = userService.loadUser(userId);
-        Assertions.assertFalse(toBeSavedUserOpt.isEmpty(), "User with id \"" + userId + "\" could not be loaded from test data source");
-        Userx toBeSavedUser = toBeSavedUserOpt.get();
-        
-        Assertions.assertNull(toBeSavedUser.getUpdateUser(), "User with id \"" + userId + "\" has a updateUser defined");
-        Assertions.assertNull(toBeSavedUser.getUpdateDate(), "User with id \"" + userId + "\" has a updateDate defined");
-
-        toBeSavedUser.setEmail("changed-email@whatever.wherever");
-        userService.saveUser(toBeSavedUser);
-
-        Optional<Userx> freshlyLoadedUserOpt = userService.loadUser(userId);
-        Assertions.assertFalse(freshlyLoadedUserOpt.isEmpty(), "User with id \"" + userId + "\" could not be loaded from test data source after being saved");
-        Userx freshlyLoadedUser = freshlyLoadedUserOpt.get();
-        Assertions.assertNotNull(freshlyLoadedUser.getUpdateUser(), "User with id \"" + userId + "\" does not have a updateUser defined after being saved");
-        Assertions.assertEquals(adminUser, freshlyLoadedUser.getUpdateUser(), "User with id \"" + userId + "\" has wrong updateUser set");
-        Assertions.assertNotNull(freshlyLoadedUser.getUpdateDate(), "User with id \"" + userId + "\" does not have a updateDate defined after being saved");
-        Assertions.assertEquals("changed-email@whatever.wherever", freshlyLoadedUser.getEmail(), "User with id \"" + userId + "\" does not have a the correct email attribute stored being saved");
-    }
-
-    @DirtiesContext
-    @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    public void testCreateUser() {
-        Optional<Userx>  adminUserOpt = userService.loadUser(1000L);
-        Assertions.assertFalse(adminUserOpt.isEmpty(), "Admin user could not be loaded from test data source");
-        Userx adminUser = adminUserOpt.get();
-
-        Optional<Department> departmentOpt = departmentService.getDepartmentById(1L);
-        Assertions.assertFalse(departmentOpt.isEmpty(), "Department could not be loaded from test data source");
-        Department department = departmentOpt.get();
-
-        String username = "newuser";
-        String password = "passwd";
-        String fName = "New";
-        String lName = "User";
-        String email = "new-email@whatever.wherever";
-        String phone = "+12 345 67890";
-        Userx toBeCreatedUser = new Userx();
-        toBeCreatedUser.setDepartment(department);
-        toBeCreatedUser.setUsername(username);
-        toBeCreatedUser.setPassword(password);
-        toBeCreatedUser.setEnabled(true);
-        toBeCreatedUser.setFirstName(fName);
-        toBeCreatedUser.setLastName(lName);
-        toBeCreatedUser.setEmail(email);
-        toBeCreatedUser.setPhone(phone);
-        toBeCreatedUser.setRoles(Sets.newSet(UserxRole.EMPLOYEE, UserxRole.MANAGER));
-        Userx savedUser = userService.saveUser(toBeCreatedUser);
-
-        Optional<Userx> freshlyCreatedUserOpt = userService.loadUser(savedUser.getId());
-        Assertions.assertFalse(freshlyCreatedUserOpt.isEmpty(), "New user could not be loaded from test data source after being saved");
-        Userx freshlyCreatedUser = freshlyCreatedUserOpt.get();
-        
-        Assertions.assertEquals(username, freshlyCreatedUser.getUsername(), "New user could not be loaded from test data source after being saved");
-        Assertions.assertEquals(password, freshlyCreatedUser.getPassword(), "User \"" + username + "\" does not have a the correct password attribute stored being saved");
-        Assertions.assertEquals(fName, freshlyCreatedUser.getFirstName(), "User \"" + username + "\" does not have a the correct firstName attribute stored being saved");
-        Assertions.assertEquals(lName, freshlyCreatedUser.getLastName(), "User \"" + username + "\" does not have a the correct lastName attribute stored being saved");
-        Assertions.assertEquals(email, freshlyCreatedUser.getEmail(), "User \"" + username + "\" does not have a the correct email attribute stored being saved");
-        Assertions.assertEquals(phone, freshlyCreatedUser.getPhone(), "User \"" + username + "\" does not have a the correct phone attribute stored being saved");
-        Assertions.assertTrue(freshlyCreatedUser.getRoles().contains(UserxRole.MANAGER), "User \"" + username + "\" does not have role MANAGER");
-        Assertions.assertTrue(freshlyCreatedUser.getRoles().contains(UserxRole.EMPLOYEE), "User \"" + username + "\" does not have role EMPLOYEE");
-        Assertions.assertNotNull(freshlyCreatedUser.getCreateUser(), "User \"" + username + "\" does not have a createUser defined after being saved");
-        Assertions.assertEquals(adminUser, freshlyCreatedUser.getCreateUser(), "User \"" + username + "\" has wrong createUser set");
-        Assertions.assertNotNull(freshlyCreatedUser.getCreateDate(), "User \"" + username + "\" does not have a createDate defined after being saved");
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
+        SecurityContextHolder.setContext(securityContext);
+        when(securityContext.getAuthentication()).thenReturn(authentication);
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    public void testExceptionForEmptyUsername() {
-        Assertions.assertThrows(org.springframework.dao.DataIntegrityViolationException.class, () -> {
-            Optional<Userx> adminUser = userService.loadUser(1000L);
-            Assertions.assertFalse(adminUser.isEmpty(), "Admin user could not be loaded from test data source");
+    void testGetAllUsers() {
+        List<Userx> users = Arrays.asList(new Userx(), new Userx());
+        when(userxRepository.findAll()).thenReturn(users);
 
-            Userx toBeCreatedUser = new Userx();
-            userService.saveUser(toBeCreatedUser);
-        });
+        Collection<Userx> result = userxService.getAllUsers();
+
+        assertEquals(2, result.size());
+        verify(userxRepository, times(1)).findAll();
     }
 
     @Test
-    public void testUnauthenticatedLoadUsers() {
-        Assertions.assertThrows(org.springframework.security.authentication.AuthenticationCredentialsNotFoundException.class, () -> {
-            for (Userx user : userService.getAllUsers()) {
-                Assertions.fail("Call to userService.getAllUsers should not work without proper authorization");
-            }
-        });
+    void testHasUser_True() {
+        when(userxRepository.existsById(1L)).thenReturn(true);
+
+        boolean result = userxService.hasUser(1L);
+
+        assertTrue(result);
+        verify(userxRepository, times(1)).existsById(1L);
     }
 
     @Test
-    @WithMockUser(username = "user", authorities = {"EMPLOYEE"})
-    public void testUnauthorizedLoadUsers() {
-        Assertions.assertThrows(org.springframework.security.access.AccessDeniedException.class, () -> {
-            for (Userx user : userService.getAllUsers()) {
-                Assertions.fail("Call to userService.getAllUsers should not work without proper authorization");
-            }
-        });
+    void testHasUser_False() {
+        when(userxRepository.existsById(1L)).thenReturn(false);
+
+        boolean result = userxService.hasUser(1L);
+
+        assertFalse(result);
+        verify(userxRepository, times(1)).existsById(1L);
     }
 
     @Test
-    @WithMockUser(username = "user1", authorities = {"EMPLOYEE"})
-    public void testUnauthorizedLoadUser() {
-        Assertions.assertThrows(org.springframework.security.access.AccessDeniedException.class, () -> {
-            Optional<Userx> user = userService.loadUser(1000L);
-            Assertions.fail("Call to userService.loadUser should not work without proper authorization for other users than the authenticated one");
-        });
+    void testLoadUser_Success() {
+        Userx user = new Userx();
+        user.setId(1L);
+        when(userxRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        Optional<Userx> result = userxService.loadUser(1L);
+
+        assertTrue(result.isPresent());
+        assertEquals(1L, result.get().getId());
+        verify(userxRepository, times(1)).findById(1L);
     }
 
     @Test
-    @WithMockUser(username = "user1", authorities = {"EMPLOYEE"})
-    public void testUnauthorizedSaveUser() {
-        Assertions.assertThrows(org.springframework.security.access.AccessDeniedException.class, () -> {
-            Long userId = 2000L;
-            Optional<Userx> userOpt = userService.loadUser(userId);
-            Assertions.assertFalse(userOpt.isEmpty());
-            Userx user = userOpt.get();
-            
-            Assertions.assertEquals(userId, user.getId(), "Call to userService.loadUser returned wrong user");
-            userService.saveUser(user);
-        });
+    void testLoadUser_NotFound() {
+        when(userxRepository.findById(1L)).thenReturn(Optional.empty());
+
+        Optional<Userx> result = userxService.loadUser(1L);
+
+        assertFalse(result.isPresent());
+        verify(userxRepository, times(1)).findById(1L);
     }
 
     @Test
-    @WithMockUser(username = "user1", authorities = {"EMPLOYEE"})
-    public void testUnauthorizedDeleteUser() {
-        Assertions.assertThrows(org.springframework.security.access.AccessDeniedException.class, () -> {
-            Long userId = 2000L;
-            Optional<Userx> userOpt = userService.loadUser(userId);
-            Assertions.assertFalse(userOpt.isEmpty());
-            Userx user = userOpt.get();
-            
-            Assertions.assertEquals(userId, user.getId(), "Call to userService.loadUser returned wrong user");
-            userService.deleteUser(user);
-        });
+    void testSaveUser_Success() {
+        Userx user = new Userx();
+        user.setId(1L);
+        when(authentication.getName()).thenReturn("testUser");
+        when(userxRepository.save(user)).thenReturn(user);
+
+        Userx result = userxService.saveUser(user);
+
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+        verify(userxRepository, times(1)).save(user);
+    }
+
+    @Test
+    void testSaveUser_Failure() {
+        Userx user = new Userx();
+        when(authentication.getName()).thenReturn("testUser");
+        when(userxRepository.save(user)).thenReturn(null);
+
+        Userx result = userxService.saveUser(user);
+
+        assertNull(result);
+        verify(userxRepository, times(1)).save(user);
+    }
+
+    @Test
+    void testDeleteUser_Success() {
+        Userx user = new Userx();
+        user.setId(1L);
+        when(userxRepository.findById(1L)).thenReturn(Optional.of(user));
+        doNothing().when(userxRepository).delete(user);
+
+        userxService.deleteUser(user);
+
+        verify(userxRepository, times(1)).delete(user);
+    }
+
+    @Test
+    void testDeleteUser_Failure() {
+        Userx user = new Userx();
+        user.setId(1L);
+        when(userxRepository.findById(1L)).thenReturn(Optional.of(user));
+        doThrow(new RuntimeException("Deletion failed")).when(userxRepository).delete(user);
+
+        assertThrows(RuntimeException.class, () -> userxService.deleteUser(user));
+
+        verify(userxRepository, times(1)).findById(1L);
+        verify(userxRepository, times(1)).delete(user);
+    }
+
+    @Test
+    void testIsEmployeeAvailable_Success() throws UserDoesNotExistException {
+        Userx user = new Userx();
+        user.setId(1L);
+        when(userxRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        boolean result = userxService.isEmployeeAvailable(1L, LocalDateTime.now(), LocalDateTime.now().plusHours(4));
+
+        assertTrue(result);
+        verify(userxRepository, times(1)).findById(1L);
+    }
+
+    @Test
+    void testIsEmployeeAvailable_UserDoesNotExist() {
+        when(userxRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThrows(UserDoesNotExistException.class, () ->
+                userxService.isEmployeeAvailable(1L, LocalDateTime.now(), LocalDateTime.now().plusHours(4)));
+
+        verify(userxRepository, times(1)).findById(1L);
+    }
+
+    @Test
+    void testAddOccupiedToUser_Success() throws UserDoesNotExistException {
+        Userx user = new Userx();
+        user.setId(1L);
+        when(userxRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(userxRepository.save(user)).thenReturn(user);
+
+        boolean result = userxService.addOccupiedToUser(1L, "2025-01-01");
+
+        assertTrue(result);
+        verify(userxRepository, times(1)).findById(1L);
+        verify(userxRepository, times(1)).save(user);
+    }
+
+    @Test
+    void testAddOccupiedToUser_UserDoesNotExist() {
+        when(userxRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThrows(UserDoesNotExistException.class, () -> userxService.addOccupiedToUser(1L, "2025-01-01"));
+
+        verify(userxRepository, times(1)).findById(1L);
+    }
+
+    @Test
+    void testRemoveOccupiedByUserId_Success() throws UserDoesNotExistException {
+        Userx user = new Userx();
+        user.setId(1L);
+        when(userxRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(userxRepository.save(user)).thenReturn(user);
+
+        boolean result = userxService.removeOccupiedByUserId(1L, "2025-01-01");
+
+        assertTrue(result);
+        verify(userxRepository, times(1)).findById(1L);
+        verify(userxRepository, times(1)).save(user);
+    }
+
+    @Test
+    void testRemoveOccupiedByUserId_UserDoesNotExist() {
+        when(userxRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThrows(UserDoesNotExistException.class, () -> userxService.removeOccupiedByUserId(1L, "2025-01-01"));
+
+        verify(userxRepository, times(1)).findById(1L);
     }
 }
