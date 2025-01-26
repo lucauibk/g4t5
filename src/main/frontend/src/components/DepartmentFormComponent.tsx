@@ -65,7 +65,7 @@ const DepartmentFormComponent: React.FC<DepartmentFormProps> = ({ managers, empl
     };
 
     return (
-        <div className="department-form">
+        <div className="department-form text-customWhite-dark">
             <h2>Create New Department</h2>
             <input
                 type="text"
@@ -82,7 +82,7 @@ const DepartmentFormComponent: React.FC<DepartmentFormProps> = ({ managers, empl
                     </option>
                 ))}
             </select>
-            <div className="employee-selection">
+            <div className="employee-selection text-customWhite-dark">
                 <h3>Select Employees</h3>
                 {employees.map((employee) => (
                     <label key={employee.id}>

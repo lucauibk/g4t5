@@ -2,16 +2,34 @@ import React from "react";
 import ShiftBlock from "./ShiftBlock";
 
 /**
- * Props for the CalendarWeek component
- * @typedef {Object} CalendarWeekProps
- * @property {Date[]} weekDays - Array of dates representing the days of the week
- * @property {Array} shifts - Array of shift objects
- * @property {Function} onShiftClick - Function to handle shift click events
+ * Typen für die CalendarWeek-Komponente
  */
+interface Department {
+    id: number;
+    name: string;
+}
+
+interface ShiftPlan {
+    id: number;
+    departmentId: number;
+    weekStartDate: string;
+    status: string[];
+}
+
+interface Shift {
+    id: number;
+    title: string;
+    startDate: string;
+    endDate: string;
+    color: string;
+    departmentId: number;
+    shiftPlanId: number;
+}
+
 interface CalendarWeekProps {
     weekDays: Date[];
-    shifts: any[];
-    onShiftClick: (shift: any) => void;
+    shifts: Shift[];
+    onShiftClick: (shift: Shift) => void;
 }
 
 /**
@@ -19,23 +37,25 @@ interface CalendarWeekProps {
  *
  * This component renders a weekly calendar view with shifts.
  *
- * @component
- * @param {CalendarWeekProps} props - The component props
- * @returns {JSX.Element} The rendered CalendarWeek component
  */
 const CalendarWeek: React.FC<CalendarWeekProps> = ({ weekDays, shifts, onShiftClick }) => {
+    /**
+     * Generiert eine Liste von Stunden für die Anzeige
+     */
     const getHours = () => Array.from({ length: 24 }, (_, i) => `${i}:00`);
 
     /**
-     * Filter and render shifts for a given day
+     * Filter und rendere Schichten für einen gegebenen Tag
      *
+     * @param {Date} date - Das Datum des zu rendernden Tages
+     * @returns {JSX.Element[]} Die gerenderten Schichten für den Tag
      */
-    const renderShiftsForDay = (date: Date) => {
+    const renderShiftsForDay = (date: Date): JSX.Element[] => {
         const dayShifts = shifts.filter((shift) => {
             const shiftStart = new Date(shift.startDate);
             const shiftEnd = new Date(shift.endDate);
 
-            // Check if the shift partially or completely falls on the current day
+            // Überprüfen, ob die Schicht teilweise oder vollständig an diesem Tag stattfindet
             return (
                 shiftStart.toDateString() === date.toDateString() ||
                 shiftEnd.toDateString() === date.toDateString()
@@ -46,25 +66,27 @@ const CalendarWeek: React.FC<CalendarWeekProps> = ({ weekDays, shifts, onShiftCl
             const shiftStart = new Date(shift.startDate);
             const shiftEnd = new Date(shift.endDate);
 
-            // Calculate start and end time in hours
+            // Berechne Start- und Endzeit in Stunden
             const startHour = shiftStart.getHours() + shiftStart.getMinutes() / 60;
             const endHour = shiftEnd.getHours() + shiftEnd.getMinutes() / 60;
 
-            // Check if the shift goes overnight
+            // Überprüfen, ob die Schicht über Mitternacht geht
             const isOvernight = shiftStart.toDateString() !== shiftEnd.toDateString();
 
             if (isOvernight) {
-                // Part 1: For the original day
+                // Teil 1: Für den ursprünglichen Tag
                 if (shiftStart.toDateString() === date.toDateString()) {
                     return (
-                        <div
+                        <button
                             key={`${shift.id}-part1`}
-                            className="absolute left-1 right-1 m-1 cursor-pointer"
+                            className="absolute left-1 right-1 m-1 cursor-pointer focus:outline-none"
                             style={{
                                 top: `${startHour * 50}px`,
                                 height: `${(24 - startHour) * 50}px`,
+                                backgroundColor: shift.color,
                             }}
                             onClick={() => onShiftClick(shift)}
+                            aria-label={`${shift.title} von ${shiftStart.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} bis 23:59`}
                         >
                             <ShiftBlock
                                 title={shift.title || "Shift"}
@@ -72,21 +94,23 @@ const CalendarWeek: React.FC<CalendarWeekProps> = ({ weekDays, shifts, onShiftCl
                                 endTime="23:59"
                                 color={shift.color}
                             />
-                        </div>
+                        </button>
                     );
                 }
 
-                // Part 2: For the next day
+                // Teil 2: Für den nächsten Tag
                 if (shiftEnd.toDateString() === date.toDateString()) {
                     return (
-                        <div
+                        <button
                             key={`${shift.id}-part2`}
-                            className="absolute left-1 right-1 m-1 cursor-pointer"
+                            className="absolute left-1 right-1 m-1 cursor-pointer focus:outline-none"
                             style={{
                                 top: `0px`,
                                 height: `${endHour * 50}px`,
+                                backgroundColor: shift.color,
                             }}
                             onClick={() => onShiftClick(shift)}
+                            aria-label={`${shift.title} von 00:00 bis ${shiftEnd.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}
                         >
                             <ShiftBlock
                                 title={shift.title || "Shift"}
@@ -94,21 +118,23 @@ const CalendarWeek: React.FC<CalendarWeekProps> = ({ weekDays, shifts, onShiftCl
                                 endTime={shiftEnd.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                                 color={shift.color}
                             />
-                        </div>
+                        </button>
                     );
                 }
             }
 
-            // Standard case: Shift within a single day
+            // Standardfall: Schicht innerhalb eines einzigen Tages
             return (
-                <div
+                <button
                     key={shift.id}
-                    className="absolute left-1 right-1 m-1 cursor-pointer"
+                    className="absolute left-1 right-1 m-1 cursor-pointer focus:outline-none"
                     style={{
                         top: `${startHour * 50}px`,
                         height: `${(endHour - startHour) * 50}px`,
+                        backgroundColor: shift.color,
                     }}
                     onClick={() => onShiftClick(shift)}
+                    aria-label={`${shift.title} von ${shiftStart.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} bis ${shiftEnd.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}
                 >
                     <ShiftBlock
                         title={shift.title || "Shift"}
@@ -116,14 +142,14 @@ const CalendarWeek: React.FC<CalendarWeekProps> = ({ weekDays, shifts, onShiftCl
                         endTime={shiftEnd.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                         color={shift.color}
                     />
-                </div>
+                </button>
             );
         });
     };
 
     return (
         <div className="flex ">
-            {/* Hours Column */}
+            {/* Stunden-Spalte */}
             <div className="flex flex-col w-40 ">
                 {getHours().map((hour) => (
                     <div
@@ -135,7 +161,7 @@ const CalendarWeek: React.FC<CalendarWeekProps> = ({ weekDays, shifts, onShiftCl
                 ))}
             </div>
 
-            {/* Day Columns */}
+            {/* Tages-Spalten */}
             <div className="flex-1 grid grid-cols-7 ">
                 {weekDays.map((day) => (
                     <div

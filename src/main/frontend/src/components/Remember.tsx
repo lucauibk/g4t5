@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 
 import AbsenceGraph from "./AbsenceGraph";
 import NewestAbsenceList from "./NewestAbsenceList";
@@ -12,8 +12,7 @@ import { Department } from "../DTO/Department";
  *
  */
 const Remember: React.FC<{
-    onMount?: () => void;
-    onUnmount?: () => void;
+
     currentUser: any;
     departments: Department[];
 }> = ({ currentUser, departments }) => {

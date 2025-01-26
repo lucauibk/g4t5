@@ -17,16 +17,14 @@ interface AddShiftModalProps {
  *
  */
 const ValidationModal: React.FC<AddShiftModalProps> = ({
-    onClose,
-    onSave,
-    departments,
-    shiftPlans,
-    weekStartDate,
-    selectedStatus,
-}) => {
-    const [title, setTitle] = useState("");
-    const [startDate, setStartDate] = useState("");
-    const [endDate, setEndDate] = useState("");
+                                                           onClose,
+                                                           onSave,
+                                                           departments,
+                                                           shiftPlans,
+                                                           weekStartDate,
+                                                           selectedStatus,
+                                                       }) => {
+
     const [departmentId, setDepartmentId] = useState<number | null>(null);
     const [shiftPlanId, setShiftPlanId] = useState<number | null>(null);
     const [localShiftPlans, setLocalShiftPlans] = useState<any[]>(shiftPlans);
@@ -41,6 +39,65 @@ const ValidationModal: React.FC<AddShiftModalProps> = ({
     }, [noShiftPlanFound]);
 
     /**
+     * Fetches shift plans from the API based on department ID and week start date.
+     *
+     * @async
+     * @function fetchShiftPlans
+     * @param {number} departmentId - The ID of the selected department
+     * @param {string} formattedWeekStartDate - The formatted week start date (YYYY-MM-DD)
+     * @returns {Promise<any[]>} - A promise that resolves to an array of valid shift plans
+     */
+    const fetchShiftPlans = async (departmentId: number, formattedWeekStartDate: string): Promise<any[]> => {
+        try {
+            const response = await axios.get(`/api/department/shiftPlan/${departmentId}/${formattedWeekStartDate}`);
+            return response.data.filter((plan: any) =>
+                Array.isArray(plan.status) && plan.status.includes(selectedStatus)
+            );
+        } catch (error) {
+            handleAxiosError(error);
+            return [];
+        }
+    };
+
+    /**
+     * Handles Axios errors by setting appropriate status messages.
+     *
+     * @function handleAxiosError
+     * @param {any} error - The error thrown by Axios
+     */
+    const handleAxiosError = (error: any) => {
+        if (axios.isAxiosError(error)) {
+            if (error.response?.status === 404) {
+                setStatusText("Shiftplan hasn't been created yet");
+                setNoShiftPlanFound(true);
+            } else {
+                console.error("Anderer Fehler:", error.response?.status, error);
+            }
+        } else {
+            console.error("Unbekannter Fehler:", error);
+        }
+    };
+
+    /**
+     * Creates a new shift plan and updates the local state.
+     *
+     * @function createShiftPlan
+     * @param {number} shiftPlanId - The ID of the new shift plan
+     * @param {number} departmentId - The ID of the department
+     * @param {string} weekStartDate - The formatted week start date (YYYY-MM-DD)
+     */
+    const createShiftPlan = (shiftPlanId: number, departmentId: number, weekStartDate: string) => {
+        const newShiftPlan = {
+            id: shiftPlanId,
+            departmentId: departmentId,
+            weekStartDate: weekStartDate,
+            status: selectedStatus,
+        };
+        setLocalShiftPlans(prev => [...prev, newShiftPlan]);
+        setShiftPlanId(shiftPlanId);
+    };
+
+    /**
      * Handles the change of the selected department.
      * Fetches the shift plans for the selected department and updates the state.
      *
@@ -50,58 +107,32 @@ const ValidationModal: React.FC<AddShiftModalProps> = ({
      */
     const handleDepartmentChange = async (id: number) => {
         setDepartmentId(id);
-
         const relatedPlans = localShiftPlans.filter((plan: any) => plan.departmentId === id);
 
-        if (!relatedPlans.length) {
-            try {
-                const correctedWeekStartDate = new Date(weekStartDate);
-                correctedWeekStartDate.setDate(correctedWeekStartDate.getDate() + 1);
+        if (relatedPlans.length > 0) {
+            setShiftPlanId(relatedPlans[0]?.id || null);
+            return;
+        }
 
-                const formattedWeekStartDate = correctedWeekStartDate.toISOString().split("T")[0];
+        const correctedWeekStartDate = new Date(weekStartDate);
+        correctedWeekStartDate.setDate(correctedWeekStartDate.getDate() + 1);
+        const formattedWeekStartDate = correctedWeekStartDate.toISOString().split("T")[0];
 
-                try {
-                    const response = await axios.get(`/api/department/shiftPlan/${id}/${formattedWeekStartDate}`);
-                    const validPlans = response.data.filter((plan: any) =>
-                        Array.isArray(plan.status) && plan.status.includes(selectedStatus)
-                    );
+        const validPlans = await fetchShiftPlans(id, formattedWeekStartDate);
 
-                    if (validPlans.length > 0) {
-                        const newShiftPlanId = validPlans[0].id;
+        if (validPlans.length > 0) {
+            const newShiftPlanId = validPlans[0].id;
+            const planExists = localShiftPlans.some((plan: any) => plan.id === newShiftPlanId);
 
-                        if (!localShiftPlans.find((plan: any) => plan.id === newShiftPlanId)) {
-                            const newShiftPlan = {
-                                id: newShiftPlanId,
-                                departmentId: id,
-                                weekStartDate: formattedWeekStartDate,
-                                status: selectedStatus,
-                            };
-
-                            setLocalShiftPlans((prev) => [...prev, newShiftPlan]);
-                            setShiftPlanId(newShiftPlanId);
-                        }
-                    } else {
-                        setShiftPlanId(null);
-                        setStatusText("No Shiftplan with this Status found");
-                        setNoShiftPlanFound(true);
-                    }
-                } catch (error) {
-                    if (axios.isAxiosError(error)) {
-                        if (error.response?.status === 404) {
-                            setStatusText("Shiftplan hasnt been created yet");
-                            setNoShiftPlanFound(true);
-                        } else {
-                            console.error("Anderer Fehler:", error.response?.status, error);
-                        }
-                    } else {
-                        console.error("Unbekannter Fehler:", error);
-                    }
-                }
-            } catch (error) {
-                console.error("Fehler beim Abrufen der ShiftPlanId:", error);
+            if (!planExists) {
+                createShiftPlan(newShiftPlanId, id, formattedWeekStartDate);
+            } else {
+                setShiftPlanId(newShiftPlanId);
             }
         } else {
-            setShiftPlanId(relatedPlans[0]?.id || null);
+            setShiftPlanId(null);
+            setStatusText("No Shiftplan with this Status found");
+            setNoShiftPlanFound(true);
         }
     };
 
@@ -182,25 +213,25 @@ const ValidationModal: React.FC<AddShiftModalProps> = ({
             {noShiftPlanFound && (
                 <div
                     className="
-      fixed
-      top-4
-      right-4
-      w-80
-      h-24
-      flex
-      items-center
-      justify-center
-      rounded-lg
-      shadow-md
-      border-l-4
-      border-red-500
-      bg-red-500/20
-      backdrop-blur-xl
-      text-white
-      px-4
-      py-3
-      animate-slideInRight
-    "
+          fixed
+          top-4
+          right-4
+          w-80
+          h-24
+          flex
+          items-center
+          justify-center
+          rounded-lg
+          shadow-md
+          border-l-4
+          border-red-500
+          bg-red-500/20
+          backdrop-blur-xl
+          text-white
+          px-4
+          py-3
+          animate-slideInRight
+        "
                 >
                     <p className="text-center ">
                         {statusText}

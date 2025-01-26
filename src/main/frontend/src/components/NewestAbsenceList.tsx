@@ -10,7 +10,7 @@ interface CardProps {
     user: Userx | undefined;
     start: Dayjs;
     end: Dayjs;
-    title: number; // z.B. userId
+    userId: number; // Umbenannt von 'title'
 }
 
 /**
@@ -19,18 +19,15 @@ interface CardProps {
  * This component renders a card displaying the absence details of a user.
  *
  */
-const Card: React.FC<CardProps> = ({ user, start, end, title }) => {
+const Card: React.FC<CardProps> = ({ user, start, end, userId }) => {
     return (
-        <div className="w-full  bg-customBlack shadow-md rounded-lg p-8 flex items-center justify-between">
-
+        <div className="w-full bg-customBlack shadow-md rounded-lg p-8 flex items-center justify-between">
             <span className="material-symbols-outlined text-5xl text-red-500 mr-4">
-        person_cancel
-      </span>
-
-
+                person_cancel
+            </span>
             <div className="flex flex-col text-left">
                 <p className="font-semibold text-xl">{user?.lastName}</p>
-                <p className="text-gray-600">ID: {title}</p>
+                <p className="text-gray-600">ID: {userId}</p>
                 <p className="text-gray-600 mt-1">
                     Start: {start.format("YYYY-MM-DD HH:mm")}
                 </p>
@@ -76,7 +73,7 @@ const NewestAbsenceList: React.FC = () => {
     }, [fetchUser]);
 
     if (error) {
-        return <div className="p-4">Error: {error}</div>;
+        return <div className="p-4 text-red-500">Error: {error}</div>;
     }
 
     if (availabilities.length === 0) {
@@ -89,46 +86,27 @@ const NewestAbsenceList: React.FC = () => {
             new Date(b.endDateTime).getTime() - new Date(a.endDateTime).getTime()
     );
 
-
     // Filter-Logik
-
     const filteredAvailabilities = sortedAvailabilities.filter((item) => {
         const user = userCache.get(item.userId);
 
         // 1) Filter nach Name
-
         const matchesName =
             nameFilter.trim().length === 0 ||
-            (user?.lastName &&
-                user.lastName.toLowerCase().includes(nameFilter.toLowerCase()));
+            user?.lastName?.toLowerCase().includes(nameFilter.toLowerCase());
 
         // 2) Filter nach Datum (Start oder End)
-
-        let matchesDate = true;
-        if (dateFilter.trim().length > 0) {
-            const parsed = dayjs(dateFilter);
-            const itemStart = dayjs(item.startDateTime);
-            const itemEnd = dayjs(item.endDateTime);
-
-            if (parsed.isValid()) {
-
-                matchesDate =
-                    itemStart.isSame(parsed, "day") || itemEnd.isSame(parsed, "day");
-            } else {
-
-                const startString = itemStart.format("YYYY-MM-DD");
-                const endString = itemEnd.format("YYYY-MM-DD");
-                matchesDate =
-                    startString.includes(dateFilter) || endString.includes(dateFilter);
-            }
-        }
+        const matchesDate =
+            dateFilter.trim().length === 0 ||
+            dayjs(dateFilter).isValid() &&
+            (dayjs(item.startDateTime).isSame(dayjs(dateFilter), "day") ||
+                dayjs(item.endDateTime).isSame(dayjs(dateFilter), "day"));
 
         return matchesName && matchesDate;
     });
 
     return (
         <div className="p-4 bg-customBlack-light max-h-[600px] hide-scrollbar overflow-y-auto">
-
             <div className="mb-4 flex flex-col space-y-2 md:flex-row md:space-x-4 md:space-y-0">
                 <div>
                     <label className="block text-white font-semibold mb-1">
@@ -148,7 +126,7 @@ const NewestAbsenceList: React.FC = () => {
                         Datum Filter
                     </label>
                     <input
-                        type="text"
+                        type="date" // Verwende das Date-Input-Feld für bessere Benutzerfreundlichkeit
                         className="border border-gray-300 rounded p-2 w-full text-customBlack-dark"
                         placeholder="YYYY-MM-DD"
                         value={dateFilter}
@@ -158,14 +136,14 @@ const NewestAbsenceList: React.FC = () => {
             </div>
 
             <div className="flex flex-col space-y-4">
-                {filteredAvailabilities.map((availability, index) => {
+                {filteredAvailabilities.map((availability) => {
                     const user = userCache.get(availability.userId);
 
                     return (
                         <Card
-                            key={availability.id ?? index}
+                            key={availability.id}
                             user={user}
-                            title={availability.userId}
+                            userId={availability.userId}
                             start={dayjs(availability.startDateTime)}
                             end={dayjs(availability.endDateTime)}
                         />

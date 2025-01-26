@@ -114,7 +114,7 @@ const Departments: React.FC = () => {
                         />
                     </div>
                 </div>
-                <FooterComponent />
+
             </div>
         </div>
     );

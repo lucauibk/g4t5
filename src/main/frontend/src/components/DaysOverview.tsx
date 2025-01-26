@@ -17,7 +17,7 @@ const DaysOverview: React.FC = () => {
         new Date("2024-12-30")
     );
 
-    const { allUsers, absences, error } = useUserAndAbsenceData();
+    const {  error } = useUserAndAbsenceData();
     const weekDates = generateWeekDates(currentWeekStart);
 
     /**

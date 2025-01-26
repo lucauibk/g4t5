@@ -3,12 +3,9 @@
  * Architecture" offered by Innsbruck University.
  */
 import React from "react";
-
 import {Button} from "primereact/button";
 import {Column} from "primereact/column";
 import {DataTable} from "primereact/datatable";
-import {Tag} from "primereact/tag";
-
 import {Userx} from "../DTO/Userx";
 import {Checkbox} from "primereact/checkbox";
 import {rolesBodyTemplate} from "../utilities/rolesBodyTemplate";

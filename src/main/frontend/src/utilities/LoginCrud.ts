@@ -4,7 +4,7 @@
  */
 
 import {LoginDTO} from "../DTO/LoginDTO";
-import axios, {AxiosRequestConfig} from "axios";
+import axios from "axios";
 
 import {API_BASE_URL} from "../config/config";
 
