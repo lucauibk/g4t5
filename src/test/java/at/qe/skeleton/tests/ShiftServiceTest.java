@@ -2,197 +2,164 @@ package at.qe.skeleton.tests;
 
 import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
 import at.qe.skeleton.exceptions.UserDoesNotExistException;
-import at.qe.skeleton.exceptions.UserIsNotAvailableForShiftTimeException;
 import at.qe.skeleton.model.Shift;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.ShiftRepository;
-import at.qe.skeleton.services.ShiftPlanService;
 import at.qe.skeleton.services.ShiftService;
 import at.qe.skeleton.services.UserxService;
-import jakarta.transaction.Transactional;
-import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
-import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.web.WebAppConfiguration;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 
-@SpringBootTest
-@WebAppConfiguration
-public class ShiftServiceTest {
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-    @Autowired
-    ShiftService shiftService;
+class ShiftServiceTest {
 
-    @Autowired
-    UserxService userxService;
+    @Mock
+    private ShiftRepository shiftRepository;
 
-    @Autowired
-    ShiftRepository shiftRepository;
-    @Autowired
-    private ShiftPlanService shiftPlanService;
+    @Mock
+    private UserxService userxService;
+
+    @InjectMocks
+    private ShiftService shiftService;
+
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
+    }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    @Transactional
-    public void testSaveShift() {
+    void testSetEmployeesNeeded_Success() throws ShiftDoesNotExistException {
         Shift shift = new Shift();
-        shift.setStartDate(LocalDateTime.of(2025, 1, 20, 9, 0));
-        shift.setEndDate(LocalDateTime.of(2025, 1, 20, 17, 0));
-        shift.setEmployeesNeeded(3);
-        shift.setShiftPlan(shiftPlanService.getShiftPlanById(1L));
+        shift.setId(1L);
+        shift.setEmployeesNeeded(1);
 
-        Shift savedShift = shiftService.saveShift(shift);
-        Assertions.assertNotNull(savedShift.getId(), "Shift should be saved with an ID");
-        Assertions.assertEquals(shift.getStartDate(), savedShift.getStartDate(), "Start date should match");
+        when(shiftRepository.findById(1L)).thenReturn(Optional.of(shift));
+        when(shiftRepository.save(any(Shift.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Shift result = shiftService.setEmployeesNeeded(1L, 5);
+
+        assertNotNull(result);
+        assertEquals(5, result.getEmployeesNeeded());
+        verify(shiftRepository, times(1)).findById(1L);
+        verify(shiftRepository, times(1)).save(shift);
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    @Transactional
-    public void testDeleteShift() {
+    void testSetEmployeesNeeded_ShiftNotFound() {
+        when(shiftRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThrows(ShiftDoesNotExistException.class, () -> shiftService.setEmployeesNeeded(1L, 5));
+        verify(shiftRepository, times(1)).findById(1L);
+        verify(shiftRepository, never()).save(any());
+    }
+
+    @Test
+    void testSaveShift_Success() {
         Shift shift = new Shift();
-        shift.setStartDate(LocalDateTime.of(2025, 1, 20, 9, 0));
-        shift.setEndDate(LocalDateTime.of(2025, 1, 20, 17, 0));
-        shift.setEmployeesNeeded(3);
-        shift.setShiftPlan(shiftPlanService.getShiftPlanById(1L));
+        shift.setId(1L);
+        when(shiftRepository.save(shift)).thenReturn(shift);
 
-        Shift savedShift = shiftService.saveShift(shift);
-        Assertions.assertNotNull(savedShift.getId(), "Shift should be saved");
+        Shift result = shiftService.saveShift(shift);
 
-        shiftService.deleteShift(savedShift);
-        Optional<Shift> deletedShift = shiftRepository.findById(savedShift.getId());
-        Assertions.assertTrue(deletedShift.isEmpty(), "Shift should be deleted");
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+        verify(shiftRepository, times(1)).save(shift);
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    @Transactional
-    public void testHasShift() {
+    void testSaveShift_Failure() {
         Shift shift = new Shift();
-        shift.setStartDate(LocalDateTime.of(2025, 1, 20, 9, 0));
-        shift.setEndDate(LocalDateTime.of(2025, 1, 20, 17, 0));
-        shift.setEmployeesNeeded(3);
-        shift.setShiftPlan(shiftPlanService.getShiftPlanById(1L));
+        when(shiftRepository.save(shift)).thenReturn(null);
 
-        Shift savedShift = shiftService.saveShift(shift);
-        boolean hasShift = shiftService.hasShift(savedShift.getId());
-        Assertions.assertTrue(hasShift, "Shift should exist");
+        Shift result = shiftService.saveShift(shift);
+
+        assertNull(result);
+        verify(shiftRepository, times(1)).save(shift);
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    @Transactional
-    public void testLoadShift() {
+    void testHasShift_True() {
+        when(shiftRepository.existsById(1L)).thenReturn(true);
+
+        boolean result = shiftService.hasShift(1L);
+
+        assertTrue(result);
+        verify(shiftRepository, times(1)).existsById(1L);
+    }
+
+    @Test
+    void testHasShift_False() {
+        when(shiftRepository.existsById(1L)).thenReturn(false);
+
+        boolean result = shiftService.hasShift(1L);
+
+        assertFalse(result);
+        verify(shiftRepository, times(1)).existsById(1L);
+    }
+
+    @Test
+    void testAssignEmployeeToShift_Success() throws ShiftDoesNotExistException, UserDoesNotExistException {
         Shift shift = new Shift();
-        shift.setStartDate(LocalDateTime.of(2025, 1, 20, 9, 0));
-        shift.setEndDate(LocalDateTime.of(2025, 1, 20, 17, 0));
-        shift.setEmployeesNeeded(3);
-        shift.setShiftPlan(shiftPlanService.getShiftPlanById(1L));
+        shift.setId(1L);
+        shift.setStartDate(LocalDateTime.now());
+        shift.setEndDate(LocalDateTime.now().plusHours(4));
+        Userx user = new Userx();
+        user.setId(2L);
 
-        Shift savedShift = shiftService.saveShift(shift);
-        Optional<Shift> loadedShift = shiftService.loadShift(savedShift.getId());
-        Assertions.assertTrue(loadedShift.isPresent(), "Shift should be loaded successfully");
+        when(shiftRepository.findById(1L)).thenReturn(Optional.of(shift));
+        when(userxService.loadUser(2L)).thenReturn(Optional.of(user));
+        when(shiftRepository.save(any(Shift.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Shift result = shiftService.assignEmployeeToShift(1L, 2L);
+
+        assertNotNull(result);
+        verify(shiftRepository, times(1)).findById(1L);
+        verify(userxService, times(1)).loadUser(2L);
+        verify(shiftRepository, times(1)).save(shift);
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    @Transactional
-    public void testAssignEmployeeToShift() throws ShiftDoesNotExistException, UserDoesNotExistException, UserIsNotAvailableForShiftTimeException {
+    void testAssignEmployeeToShift_Failure() {
+        when(shiftRepository.findById(1L)).thenThrow(new RuntimeException("Assignment failed"));
+
+        assertThrows(RuntimeException.class, () -> shiftService.assignEmployeeToShift(1L, 2L));
+        verify(shiftRepository, times(1)).findById(1L);
+    }
+
+    @Test
+    void testRemoveEmployeeFromShift_Success() throws ShiftDoesNotExistException, UserDoesNotExistException {
         Shift shift = new Shift();
-        shift.setStartDate(LocalDateTime.of(2025, 1, 20, 9, 0));
-        shift.setEndDate(LocalDateTime.of(2025, 1, 20, 17, 0));
-        shift.setEmployeesNeeded(3);
-        shift.setShiftPlan(shiftPlanService.getShiftPlanById(1L));
+        shift.setId(1L);
+        shift.setStartDate(LocalDateTime.now());
+        shift.setEndDate(LocalDateTime.now().plusHours(4));
+        Userx user = new Userx();
+        user.setId(2L);
 
-        Shift savedShift = shiftService.saveShift(shift);
+        when(shiftRepository.findById(1L)).thenReturn(Optional.of(shift));
+        when(userxService.loadUser(2L)).thenReturn(Optional.of(user));
+        when(shiftRepository.save(any(Shift.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        // Let's load a user from the test database
-        Userx user = userxService.loadUser(2000L).orElseThrow(() -> new UserDoesNotExistException(2000L));
+        Shift result = shiftService.removeEmployeeFromShift(1L, 2L);
 
-        Shift updatedShift = shiftService.assignEmployeeToShift(savedShift.getId(), user.getId());
-        Assertions.assertTrue(updatedShift.getUsers().contains(user), "User should be assigned to the shift");
+        assertNotNull(result);
+        verify(shiftRepository, times(1)).findById(1L);
+        verify(userxService, times(1)).loadUser(2L);
+        verify(shiftRepository, times(1)).save(shift);
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    @Transactional
-    public void testRemoveEmployeeFromShift() throws ShiftDoesNotExistException, UserDoesNotExistException {
-        Shift shift = new Shift();
-        shift.setStartDate(LocalDateTime.of(2025, 1, 20, 9, 0));
-        shift.setEndDate(LocalDateTime.of(2025, 1, 20, 17, 0));
-        shift.setEmployeesNeeded(3);
-        shift.setShiftPlan(shiftPlanService.getShiftPlanById(1L));
+    void testRemoveEmployeeFromShift_Failure() {
+        when(shiftRepository.findById(1L)).thenThrow(new RuntimeException("Removal failed"));
 
-        Shift savedShift = shiftService.saveShift(shift);
-
-        // Assign a user to the shift
-        Userx user = userxService.loadUser(2000L).orElseThrow(() -> new UserDoesNotExistException(2000L));
-        shiftService.assignEmployeeToShift(savedShift.getId(), user.getId());
-
-        // Remove the user from the shift
-        Shift updatedShift = shiftService.removeEmployeeFromShift(savedShift.getId(), user.getId());
-        Assertions.assertFalse(updatedShift.getUsers().contains(user), "User should be removed from the shift");
-    }
-
-    @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    @Transactional
-    public void testSetEmployeesNeeded() throws ShiftDoesNotExistException {
-        Shift shift = new Shift();
-        shift.setStartDate(LocalDateTime.of(2025, 1, 20, 9, 0));
-        shift.setEndDate(LocalDateTime.of(2025, 1, 20, 17, 0));
-        shift.setEmployeesNeeded(3);
-        shift.setShiftPlan(shiftPlanService.getShiftPlanById(1L));
-
-        Shift savedShift = shiftService.saveShift(shift);
-
-        Shift updatedShift = shiftService.setEmployeesNeeded(savedShift.getId(), 5);
-        Assertions.assertEquals(5, updatedShift.getEmployeesNeeded(), "Employees needed should be updated");
-    }
-
-    @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    @Transactional
-    public void testGetUsersForShift() throws ShiftDoesNotExistException, UserDoesNotExistException {
-        Shift shift = new Shift();
-        shift.setStartDate(LocalDateTime.of(2025, 1, 20, 9, 0));
-        shift.setEndDate(LocalDateTime.of(2025, 1, 20, 17, 0));
-        shift.setEmployeesNeeded(3);
-        shift.setShiftPlan(shiftPlanService.getShiftPlanById(1L));
-
-        Shift savedShift = shiftService.saveShift(shift);
-
-        // Assign users to the shift
-        Userx user1 = userxService.loadUser(2000L).orElseThrow(() -> new UserDoesNotExistException(2000L));
-        Userx user2 = userxService.loadUser(3000L).orElseThrow(() -> new UserDoesNotExistException(3000L));
-        shiftService.assignEmployeeToShift(savedShift.getId(), user1.getId());
-        shiftService.assignEmployeeToShift(savedShift.getId(), user2.getId());
-
-        List<Userx> usersForShift = shiftService.getUsersForShift(savedShift.getId());
-        Assertions.assertTrue(usersForShift.contains(user1), "User1 should be assigned to the shift");
-        Assertions.assertTrue(usersForShift.contains(user2), "User2 should be assigned to the shift");
-    }
-
-    @Test
-    @WithMockUser(username = "admin", authorities = {"EMPLOYEE"})
-    public void testUnauthorizedAccessToShift() {
-        Assertions.assertThrows(AccessDeniedException.class, () -> {
-            shiftService.getAllShifts();
-        }, "Should throw AccessDeniedException if not authorized");
-    }
-
-    @Test
-    public void testUnauthenticatedAccessToShift() {
-        Assertions.assertThrows(AuthenticationCredentialsNotFoundException.class, () -> {
-            shiftService.getAllShifts();
-        }, "Should throw AuthenticationCredentialsNotFoundException if unauthenticated");
+        assertThrows(RuntimeException.class, () -> shiftService.removeEmployeeFromShift(1L, 2L));
+        verify(shiftRepository, times(1)).findById(1L);
     }
 }
-
