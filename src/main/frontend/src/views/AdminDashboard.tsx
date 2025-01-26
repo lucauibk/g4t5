@@ -30,7 +30,7 @@ const AdminDashboard: React.FC = () => {
     }, [currentUser]);
 
     return (
-        <div className="bg-customBlack-light min-h-screen">
+        <div className="bg-customBlack-light min-h-screen text-customBlack-dark">
             <NavbarComponent />
 
             <div>

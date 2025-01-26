@@ -14,7 +14,7 @@ import { generateWeekDates } from "../utilities/DateUtil";
  */
 const DaysOverview: React.FC = () => {
     const [currentWeekStart, setCurrentWeekStart] = useState<Date>(
-        new Date("2025-01-01")
+        new Date("2024-12-30")
     );
 
     const { allUsers, absences, error } = useUserAndAbsenceData();

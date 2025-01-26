@@ -9,7 +9,7 @@ const useAbsences = (isAdmin: boolean, currentUserId: number | undefined) => {
         startDateTime: "",
         endDateTime: "",
         recurring: false,
-        userId: currentUserId || 0,
+        userId: currentUserId ?? 0,
     });
     const [error, setError] = useState<string | null>(null);
 
@@ -23,7 +23,7 @@ const useAbsences = (isAdmin: boolean, currentUserId: number | undefined) => {
                     startDateTime: "",
                     endDateTime: "",
                     recurring: false,
-                    userId: currentUserId || 0,
+                    userId: currentUserId ?? 0,
                 });
             } catch {
                 setError("Fehler beim Abrufen der Abwesenheiten.");
@@ -63,7 +63,7 @@ const useAbsences = (isAdmin: boolean, currentUserId: number | undefined) => {
                 startDateTime: "",
                 endDateTime: "",
                 recurring: false,
-                userId: currentUserId || 0,
+                userId: currentUserId ?? 0,
             });
             setError(null);
         } catch {

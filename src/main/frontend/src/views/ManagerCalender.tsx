@@ -7,15 +7,8 @@ import {
     endOfWeek,
     eachDayOfInterval,
 } from "date-fns";
-import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
-
-import {
-    FaCheckCircle,
-    FaRegCircle,
-    FaTimes,
-    FaTimesCircle,
-} from "react-icons/fa";
+import {FaTimes,} from "react-icons/fa";
 import NavbarComponent from "../components/NavbarComponent";
 import DepartmentCRUD from "../utilities/DepartmentCRUD";
 import ShitplanCRUD from "../utilities/ShitplanCRUD";

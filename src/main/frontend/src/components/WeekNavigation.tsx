@@ -33,7 +33,7 @@ const WeekNavigation: React.FC<WeekNavigationProps> = ({
                     onClick={() => onChangeWeek("next")}
                     className="btn-fancy"
                 >
-                    <span className="btn-fancy-content"> prev </span>
+                    <span className="btn-fancy-content"> next </span>
                 </button>
             </div>
         </div>
