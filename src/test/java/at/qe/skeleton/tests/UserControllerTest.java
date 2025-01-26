@@ -3,6 +3,8 @@ package at.qe.skeleton.tests;
 import at.qe.skeleton.controllers.AdminController;
 import at.qe.skeleton.controllers.UserxController;
 import at.qe.skeleton.dtos.AbsenceDTO;
+import at.qe.skeleton.dtos.UserxDTO;
+import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.mappers.AbsenceMapper;
 import at.qe.skeleton.mappers.UserxMapper;
 import at.qe.skeleton.model.Absence;
@@ -119,5 +121,155 @@ public class UserControllerTest {
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(id));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testIsAuthenticatedSuccess() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/users/authenticated"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.content().string("User is authenticated: admin"));
+    }
+
+    @Test
+    void testIsAuthenticatedUnauthorized() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/users/authenticated"))
+                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
+                .andExpect(MockMvcResultMatchers.content().string(""));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testGetAvailableEmployees() throws Exception {
+        LocalDateTime startDate = LocalDateTime.of(2023, 1, 1, 9, 0);
+        LocalDateTime endDate = LocalDateTime.of(2023, 1, 1, 17, 0);
+
+        Userx user = new Userx();
+        user.setId(1L);
+        user.setUsername("testUser");
+
+        Mockito.when(userService.getAvailableEmployees(startDate, endDate)).thenReturn(List.of(user));
+        Mockito.when(userxMapper.mapTo(user)).thenReturn(new UserxDTO(1L, null, null, null, null, null, null, null, null, null, false, null, null));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/users/available/{startDate}/{endDate}", startDate, endDate))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(1L));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testIsEmployeeAvailableSuccess() throws Exception {
+        Long userId = 1L;
+        LocalDateTime startDate = LocalDateTime.of(2023, 1, 1, 9, 0);
+        LocalDateTime endDate = LocalDateTime.of(2023, 1, 1, 17, 0);
+
+        Mockito.when(userService.isEmployeeAvailable(userId, startDate, endDate)).thenReturn(true);
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/users/available/{userId}/{startDate}/{endDate}", userId, startDate, endDate))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.content().string("true"));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testIsEmployeeAvailableNotFound() throws Exception {
+        Long userId = 1L;
+        LocalDateTime startDate = LocalDateTime.of(2023, 1, 1, 9, 0);
+        LocalDateTime endDate = LocalDateTime.of(2023, 1, 1, 17, 0);
+
+        Mockito.when(userService.isEmployeeAvailable(userId, startDate, endDate)).thenThrow(new UserDoesNotExistException(userId));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/users/available/{userId}/{startDate}/{endDate}", userId, startDate, endDate))
+                .andExpect(MockMvcResultMatchers.status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testAddOccupiedToUserSuccess() throws Exception {
+        Long userId = 1L;
+        String occupiedDate = "2023-01-01";
+
+        Mockito.when(userService.addOccupiedToUser(userId, occupiedDate)).thenReturn(true);
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/users/occupied/{userId}", userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("\"2023-01-01\"")
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.content().string("true"));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testAddOccupiedToUserNotFound() throws Exception {
+        Long userId = 1L;
+        String occupiedDate = "2023-01-01";
+
+        Mockito.when(userService.addOccupiedToUser(userId, occupiedDate)).thenThrow(new UserDoesNotExistException(userId));
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/users/occupied/{userId}", userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("\"2023-01-01\"")
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(MockMvcResultMatchers.status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testRemoveOccupiedByUserIdSuccess() throws Exception {
+        Long userId = 1L;
+        String occupiedDate = "2023-01-01";
+
+        Mockito.when(userService.removeOccupiedByUserId(userId, occupiedDate)).thenReturn(true);
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/users/occupied/{userId}", userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("\"2023-01-01\"")
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.content().string("true"));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testRemoveOccupiedByUserIdNotFound() throws Exception {
+        Long userId = 1L;
+        String occupiedDate = "2023-01-01";
+
+        Mockito.when(userService.removeOccupiedByUserId(userId, occupiedDate)).thenThrow(new UserDoesNotExistException(userId));
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/users/occupied/{userId}", userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("\"2023-01-01\"")
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(MockMvcResultMatchers.status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testGetManagersSuccess() throws Exception {
+        Userx manager = new Userx();
+        manager.setId(1L);
+
+        Mockito.when(userService.getManagers()).thenReturn(List.of(manager));
+        Mockito.when(userxMapper.mapTo(manager)).thenReturn(new UserxDTO(1L, null, null, null, null, null, null, null, null, null, false, null, null));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/users/managers"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(1L));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testGetEmployeesSuccess() throws Exception {
+        Userx employee = new Userx();
+        employee.setId(1L);
+
+        Mockito.when(userService.getEmployees()).thenReturn(List.of(employee));
+        Mockito.when(userxMapper.mapTo(employee)).thenReturn(new UserxDTO(1L, null, null, null, null, null, null, null, null, null, false, null, null));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/users/employees"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(1L));
     }
 }
