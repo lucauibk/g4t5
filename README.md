@@ -4,13 +4,16 @@ SKEL: Skeleton Project
 This project works with Java 21.
 Execute "mvn spring-boot:run" to start the skeleton project and install 
 required js libraries.
-Change .env.example to .env (can be found in src/main/frontend) and check 
-that the URL is set to "localhost:8080" before starting the frontend.
-String for the .env "REACT_APP_BACKEND_SERVER_URL=http://localhost:8080"
-also ensure that the file tailwind.config.js was correctly implemented in the frontend directonary
+
+Create an .env (in src/main/frontend) and check 
+that String for the .env "REACT_APP_BACKEND_SERVER_URL=http://localhost:8080"
+
+Also ensure that the file tailwind.config.js was correctly implemented in the frontend directonary
+
 Before executing "npm start" make sure to do "npm install"
 Execute "npm start" in the folder src/main/frontend to start the frontend, 
-which you can access at http://localhost:3000/ ([see also frontend README](./src/main/frontend/))
+
+You can acces the Website at http://localhost:3000/ 
 
 ## Login Credentials
 
