@@ -136,7 +136,7 @@ const NewestAbsenceList: React.FC = () => {
                     </label>
                     <input
                         type="text"
-                        className="border border-gray-300 rounded p-2 w-full"
+                        className="border border-gray-300 rounded p-2 w-full text-customBlack-dark"
                         placeholder="Nach Name suchen..."
                         value={nameFilter}
                         onChange={(e) => setNameFilter(e.target.value)}
@@ -149,7 +149,7 @@ const NewestAbsenceList: React.FC = () => {
                     </label>
                     <input
                         type="text"
-                        className="border border-gray-300 rounded p-2 w-full"
+                        className="border border-gray-300 rounded p-2 w-full text-customBlack-dark"
                         placeholder="YYYY-MM-DD"
                         value={dateFilter}
                         onChange={(e) => setDateFilter(e.target.value)}

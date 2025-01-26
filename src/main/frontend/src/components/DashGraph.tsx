@@ -22,6 +22,7 @@ const DateStatusDoughnutGraph: React.FC<{ date: string }> = ({ date }) => {
     const [freeUsers, setFreeUsers] = useState<Userx[]>([]);
     const [error, setError] = useState<string | null>(null);
 
+
     /**
      * Reloads data by fetching availabilities and user data, then calculates user statuses.
      */

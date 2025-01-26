@@ -38,11 +38,11 @@ const Modal: React.FC<ShiftModalProps> = ({
                 </p>
 
                 <p className="font-semibold mt-4">Mitarbeiter:</p>
-                <ul className="list-disc ml-4">
+                <ul className=" ml-4 text-customBlack-light ">
                     {shift.users?.length > 0 ? (
                         shift.users.map((user: any) => (
-                            <li key={user.id} className="flex justify-between items-center">
-                                <span>
+                            <li key={user.id} className="flex justify-between items-center text-customBlack-light">
+                                <span className="text-customBlack-dark">
                                     {user.firstName} {user.lastName}
                                 </span>
                                 <button
@@ -56,7 +56,7 @@ const Modal: React.FC<ShiftModalProps> = ({
                             </li>
                         ))
                     ) : (
-                        <li>Keine Mitarbeiter zugewiesen</li>
+                        <li className="text-customBlack-dark">Keine Mitarbeiter zugewiesen</li>
                     )}
                 </ul>
 

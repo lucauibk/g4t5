@@ -45,7 +45,7 @@ export interface UserDTO {
     departmentId?: number;
     absences?: number[];
     shifts?: number[];
-    occupiedList: String[];
+    occupiedList: string[];
 }
 
 /**
@@ -68,7 +68,7 @@ export class Userx implements UserDTO {
     departmentId?: number;
     absences?: number[];
     shifts?: number [] =[];
-    occupiedList: String[];
+    occupiedList: string[];
 
 
     /**

@@ -61,7 +61,7 @@ const ShiftsonDay: React.FC<Props> = ({ date, onDropSuccess }) => {
                 const isInDraft = Array.isArray(plan.status)
                     ? plan.status.includes(ShiftPlanStatus.IN_DRAFT)
                     : plan.status === "IN_DRAFT";
-
+               // console.log("Date",date ,"Plan:", plan, "Belongs to manager:", belongsToManager, "Is in draft:", isInDraft)
                 return belongsToManager && isInDraft;
             });
 
@@ -71,9 +71,11 @@ const ShiftsonDay: React.FC<Props> = ({ date, onDropSuccess }) => {
             // 3) Fetch all shifts and filter by date + relevant plan IDs
             const allShifts: Shift[] = await fetchShifts();
             const filteredByDate = filterShiftsByDate(allShifts, date);
+            console.log("Filtered by date :", filteredByDate, date);
             const managerRelevantShifts = filteredByDate.filter((shift) =>
                 relevantPlanIds.includes(shift.shiftPlanId)
             );
+            console.log("Manager relevant shifts:", managerRelevantShifts)
 
             // 4) Group them by department name
             const grouped = groupShiftsByDepartment(managerRelevantShifts, relevantShiftPlans);

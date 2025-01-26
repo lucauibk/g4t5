@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useState, ReactNode, useMemo, useCallback } from "react";
+// Optional: Falls du eine UUID-Bibliothek verwendest
+import { v4 as uuidv4 } from 'uuid';
 
 type NotificationType = "success" | "error" | "warning" | "info";
 
@@ -26,15 +28,15 @@ export const useNotification = () => {
     return context;
 };
 
-export const NotificationProvider: React.FC<{ children: ReactNode }> = ({
-                                                                            children,
-                                                                        }) => {
+export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const [notifications, setNotifications] = useState<Notification[]>([]);
 
-    // Helper zum Erstellen einer eindeutigen ID (könnte z.B. uuid verwenden)
-    const generateId = () => Math.random().toString(36).substring(2, 9);
+    // Generiere eine eindeutige ID (hier mit uuid)
+    const generateId = useCallback(() => {
+        return uuidv4();
+    }, []);
 
-    const showNotification = (message: string, type: NotificationType = "info") => {
+    const showNotification = useCallback((message: string, type: NotificationType = "info") => {
         const newNotification: Notification = {
             id: generateId(),
             type,
@@ -46,16 +48,21 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({
         setTimeout(() => {
             removeNotification(newNotification.id);
         }, 5000);
-    };
+    }, [generateId]);
 
-    const removeNotification = (id: string) => {
+    const removeNotification = useCallback((id: string) => {
         setNotifications((prev) => prev.filter((n) => n.id !== id));
-    };
+    }, []);
+
+    // Memoisiere das value-Objekt
+    const value = useMemo(() => ({
+        notifications,
+        showNotification,
+        removeNotification
+    }), [notifications, showNotification, removeNotification]);
 
     return (
-        <NotificationContext.Provider
-            value={{ notifications, showNotification, removeNotification }}
-        >
+        <NotificationContext.Provider value={value}>
             {children}
         </NotificationContext.Provider>
     );
