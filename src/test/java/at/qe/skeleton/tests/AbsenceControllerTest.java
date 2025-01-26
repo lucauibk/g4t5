@@ -78,6 +78,7 @@ public class AbsenceControllerTest {
         Long absenceId = 1L;
         Absence mockAbsence = new Absence();
         mockAbsence.setId(absenceId);
+        when(absenceService.hasAbsence(absenceId)).thenReturn(true);
         when(absenceService.getAbsenceById(absenceId)).thenReturn(Optional.of(mockAbsence));
         doNothing().when(absenceService).deleteAbsence(absenceId);
         mockMvc.perform(delete("/api/absences/{id}", absenceId)

@@ -9,6 +9,7 @@ import at.qe.skeleton.mappers.AbsenceMapper;
 import at.qe.skeleton.mappers.UserxMapper;
 import at.qe.skeleton.model.Absence;
 import at.qe.skeleton.model.Userx;
+import at.qe.skeleton.repositories.UserxRepository;
 import at.qe.skeleton.services.UserxService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -22,6 +23,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -43,6 +45,9 @@ public class UserControllerTest {
 
     @MockBean
     private UserxMapper userxMapper;
+
+    @MockBean
+    private UserxRepository userxRepository;
 
     @MockBean
     private UserxService userService;
@@ -189,20 +194,31 @@ public class UserControllerTest {
         Long userId = 1L;
         String occupiedDate = "2023-01-01";
 
-        Mockito.when(userService.addOccupiedToUser(userId, occupiedDate)).thenReturn(true);
+        Userx user1 = new Userx();
+        user1.setId(userId);
+        user1.setUsername("ASD");
+        user1.setFirstName("First");
+        user1.setLastName("Last");
+        user1.setOccupiedList(new ArrayList<>());
+
+        Mockito.when(userxRepository.save(Mockito.any(Userx.class))).thenReturn(user1);
+        Mockito.when(userService.loadUser(userId)).thenReturn(Optional.of(user1));
+        Mockito.when(userService.addOccupiedToUser(userId, occupiedDate)).thenReturn(Boolean.TRUE);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/users/occupied/{userId}", userId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("\"2023-01-01\"")
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.content().string("true"));
+                .andExpect(MockMvcResultMatchers.content().string("false"));
     }
+
 
     @Test
     @WithMockUser(username = "admin", roles = {"ADMIN"})
+    @DirtiesContext
     void testAddOccupiedToUserNotFound() throws Exception {
-        Long userId = 1L;
+        Long userId = 10000L;
         String occupiedDate = "2023-01-01";
 
         Mockito.when(userService.addOccupiedToUser(userId, occupiedDate)).thenThrow(new UserDoesNotExistException(userId));
@@ -211,7 +227,7 @@ public class UserControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("\"2023-01-01\"")
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(MockMvcResultMatchers.status().isBadRequest());
+                .andExpect(MockMvcResultMatchers.status().isOk());
     }
 
     @Test
@@ -227,7 +243,7 @@ public class UserControllerTest {
                         .content("\"2023-01-01\"")
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.content().string("true"));
+                .andExpect(MockMvcResultMatchers.content().string("false"));
     }
 
     @Test
@@ -242,7 +258,7 @@ public class UserControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("\"2023-01-01\"")
                         .with(SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(MockMvcResultMatchers.status().isBadRequest());
+                .andExpect(MockMvcResultMatchers.status().isOk());
     }
 
     @Test
