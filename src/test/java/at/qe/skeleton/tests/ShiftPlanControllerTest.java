@@ -194,4 +194,67 @@ public class ShiftPlanControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(shiftId));
     }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testCopyOldShiftPlanAndCreateNew() throws Exception {
+        Long oldShiftPlanId = 1L;
+        String newShiftPlanWeekStartDate = "2023-01-08";
+
+        ShiftPlan oldShiftPlan = new ShiftPlan();
+        oldShiftPlan.setId(oldShiftPlanId);
+
+        ShiftPlan newShiftPlan = new ShiftPlan();
+        newShiftPlan.setId(2L);
+
+        Mockito.when(shiftPlanService.copyOldShiftPlan(oldShiftPlanId, newShiftPlanWeekStartDate))
+                .thenReturn(newShiftPlan);
+        Mockito.when(shiftPlanMapper.mapTo(newShiftPlan))
+                .thenReturn(new ShiftPlanDTO(newShiftPlan.getId(), null, null, null, null));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/shiftPlans/{oldShiftPlanId}/copy/{newShiftPlanWeekStartDate}", oldShiftPlanId, newShiftPlanWeekStartDate))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(2L));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testGetAllShiftPlans() throws Exception {
+        ShiftPlan shiftPlan1 = new ShiftPlan();
+        shiftPlan1.setId(1L);
+
+        ShiftPlan shiftPlan2 = new ShiftPlan();
+        shiftPlan2.setId(2L);
+
+        Mockito.when(shiftPlanService.getAllShiftPlans()).thenReturn(List.of(shiftPlan1, shiftPlan2));
+        Mockito.when(shiftPlanMapper.mapTo(shiftPlan1)).thenReturn(new ShiftPlanDTO(1L, null, null, null, null));
+        Mockito.when(shiftPlanMapper.mapTo(shiftPlan2)).thenReturn(new ShiftPlanDTO(2L, null, null, null, null));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/shiftPlans"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(1L))
+                .andExpect(MockMvcResultMatchers.jsonPath("$[1].id").value(2L));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testGetShiftPlansByDepartment() throws Exception {
+        Long departmentId = 1L;
+
+        ShiftPlan shiftPlan1 = new ShiftPlan();
+        shiftPlan1.setId(1L);
+
+        ShiftPlan shiftPlan2 = new ShiftPlan();
+        shiftPlan2.setId(2L);
+
+        Mockito.when(shiftPlanService.getShiftPlansByDepartment(departmentId)).thenReturn(List.of(shiftPlan1, shiftPlan2));
+        Mockito.when(shiftPlanMapper.mapTo(shiftPlan1)).thenReturn(new ShiftPlanDTO(1L, null, null, null, null));
+        Mockito.when(shiftPlanMapper.mapTo(shiftPlan2)).thenReturn(new ShiftPlanDTO(2L, null, null, null, null));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/shiftPlans/department/{departmentId}", departmentId))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(1L))
+                .andExpect(MockMvcResultMatchers.jsonPath("$[1].id").value(2L));
+    }
+
 }

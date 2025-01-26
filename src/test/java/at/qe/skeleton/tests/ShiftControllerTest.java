@@ -5,6 +5,7 @@ import at.qe.skeleton.dtos.ShiftDTO;
 import at.qe.skeleton.dtos.ShiftPlanDTO;
 import at.qe.skeleton.dtos.UserxDTO;
 import at.qe.skeleton.exceptions.ShiftDoesNotExistException;
+import at.qe.skeleton.exceptions.UserDoesNotExistException;
 import at.qe.skeleton.mappers.ShiftMapper;
 import at.qe.skeleton.mappers.ShiftPlanMapper;
 import at.qe.skeleton.mappers.UserxMapper;
@@ -163,5 +164,155 @@ public class ShiftControllerTest {
         mockMvc.perform(MockMvcRequestBuilders.get("/api/shift/{shiftId}", shiftId))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(shiftId));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testRemoveEmployeeFromShiftSuccess() throws Exception {
+        Long userId = 1L;
+        Long shiftId = 1L;
+
+        Shift shift = new Shift();
+        shift.setId(shiftId);
+
+        Mockito.when(shiftService.removeEmployeeFromShift(shiftId, userId)).thenReturn(shift);
+        Mockito.when(shiftMapper.mapTo(shift)).thenReturn(new ShiftDTO(shiftId, null, null, null, null));
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/shift/remove/{userId}/from/{shiftId}", userId, shiftId)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(shiftId));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testRemoveEmployeeFromShiftNotFound() throws Exception {
+        Long userId = 1L;
+        Long shiftId = 1L;
+
+        Mockito.when(shiftService.removeEmployeeFromShift(shiftId, userId))
+                .thenThrow(new ShiftDoesNotExistException(shiftId));
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/shift/remove/{userId}/from/{shiftId}", userId, shiftId)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testSetEmployeesNeededSuccess() throws Exception {
+        Long shiftId = 1L;
+        int employeesNeeded = 5;
+
+        Shift shift = new Shift();
+        shift.setId(shiftId);
+
+        Mockito.when(shiftService.setEmployeesNeeded(shiftId, employeesNeeded)).thenReturn(shift);
+        Mockito.when(shiftMapper.mapTo(shift)).thenReturn(new ShiftDTO(shiftId, null, null, null, null));
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/shift/{shiftId}/employeesNeeded/{employeesNeeded}", shiftId, employeesNeeded)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(shiftId));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testSetEmployeesNeededShiftNotFound() throws Exception {
+        Long shiftId = 1L;
+        int employeesNeeded = 5;
+
+        Mockito.when(shiftService.setEmployeesNeeded(shiftId, employeesNeeded))
+                .thenThrow(new ShiftDoesNotExistException(shiftId));
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/shift/{shiftId}/employeesNeeded/{employeesNeeded}", shiftId, employeesNeeded)
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testGetUsersForShiftSuccess() throws Exception {
+        Long shiftId = 1L;
+
+        Userx user1 = new Userx();
+        user1.setId(1L);
+
+        Userx user2 = new Userx();
+        user2.setId(2L);
+
+        Mockito.when(shiftService.getUsersForShift(shiftId)).thenReturn(List.of(user1, user2));
+        Mockito.when(userxMapper.mapTo(user1)).thenReturn(new UserxDTO(1L, null, null, null, null, null, null, null, null, null, false, null, null));
+        Mockito.when(userxMapper.mapTo(user2)).thenReturn(new UserxDTO(2L, null, null, null, null, null, null, null, null, null, false, null, null));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/shift/{shiftId}/users", shiftId))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(1L))
+                .andExpect(MockMvcResultMatchers.jsonPath("$[1].id").value(2L));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testGetUsersForShiftNotFound() throws Exception {
+        Long shiftId = 1L;
+
+        Mockito.when(shiftService.getUsersForShift(shiftId))
+                .thenThrow(new ShiftDoesNotExistException(shiftId));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/shift/{shiftId}/users", shiftId))
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testGetShiftsForUserSuccess() throws Exception {
+        Long userId = 1L;
+
+        Shift shift1 = new Shift();
+        shift1.setId(1L);
+
+        Shift shift2 = new Shift();
+        shift2.setId(2L);
+
+        Mockito.when(shiftService.getShiftsForUser(userId)).thenReturn(List.of(shift1, shift2));
+        Mockito.when(shiftMapper.mapTo(shift1)).thenReturn(new ShiftDTO(1L, null, null, null, null));
+        Mockito.when(shiftMapper.mapTo(shift2)).thenReturn(new ShiftDTO(2L, null, null, null, null));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/shift/{userId}/shifts", userId))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(1L))
+                .andExpect(MockMvcResultMatchers.jsonPath("$[1].id").value(2L));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testGetShiftsForUserNotFound() throws Exception {
+        Long userId = 1L;
+
+        Mockito.when(shiftService.getShiftsForUser(userId))
+                .thenThrow(new UserDoesNotExistException(userId));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/shift/{userId}/shifts", userId))
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testCreateShiftSuccess() throws Exception {
+        Shift shift = new Shift();
+        shift.setId(1L);
+
+        ShiftDTO shiftDTO = new ShiftDTO(1L, null, null, null, null);
+
+        Mockito.when(shiftMapper.mapFrom(shiftDTO)).thenReturn(shift);
+        Mockito.when(shiftService.saveShift(shift)).thenReturn(shift);
+        Mockito.when(shiftMapper.mapTo(shift)).thenReturn(shiftDTO);
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/shift")
+                        .contentType("application/json")
+                        .content("{\"id\":1}")
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(1L));
     }
 }

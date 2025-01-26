@@ -125,7 +125,7 @@ public class UserxService {
 
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('MANAGER')")
     public boolean addOccupiedToUser(Long userId, String occupiedDate) throws UserDoesNotExistException {
-        Optional<Userx> userOpt = userRepository.findById(userId);
+        Optional<Userx> userOpt = loadUser(userId);
         return userOpt.map(user -> {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
             user.getOccupiedList().add(LocalDate.parse(occupiedDate, formatter));

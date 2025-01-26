@@ -233,4 +233,64 @@ public class AdminControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(id));
     }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testUpdateUserSuccess() throws Exception {
+        Long userId = 1L;
+        String username = "updatedUser";
+        String firstName = "UpdatedFirst";
+        String lastName = "UpdatedLast";
+        String email = "updated@example.com";
+        boolean isEnabled = true;
+
+        Userx existingUser = new Userx();
+        existingUser.setId(userId);
+        existingUser.setUsername("originalUser");
+        existingUser.setFirstName("OriginalFirst");
+        existingUser.setLastName("OriginalLast");
+        existingUser.setEmail("original@example.com");
+        existingUser.setEnabled(true);
+
+        Userx updatedUser = new Userx();
+        updatedUser.setId(userId);
+        updatedUser.setUsername(username);
+        updatedUser.setFirstName(firstName);
+        updatedUser.setLastName(lastName);
+        updatedUser.setEmail(email);
+        updatedUser.setEnabled(isEnabled);
+
+        UserxDTO updateDto = new UserxDTO(userId, null, null, null, null, username, firstName, lastName, email, null, isEnabled, null, null);
+
+        Mockito.when(userService.loadUser(userId)).thenReturn(Optional.of(existingUser));
+        Mockito.when(userMapper.mapFrom(updateDto)).thenReturn(updatedUser);
+        Mockito.when(userService.saveUser(updatedUser)).thenReturn(updatedUser);
+        Mockito.when(userMapper.mapTo(updatedUser)).thenReturn(updateDto);
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/admin/{id}", userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new ObjectMapper().writeValueAsString(updateDto))
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(userId))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.username").value(username))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.firstName").value(firstName))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.lastName").value(lastName))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.email").value(email));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void testUpdateUserNotFound() throws Exception {
+        Long userId = 1L;
+        UserxDTO updateDto = new UserxDTO(userId, null, null, null, null, "updatedUser", "UpdatedFirst", "UpdatedLast", "updated@example.com", null, true, null, null);
+
+        Mockito.when(userService.loadUser(userId)).thenReturn(Optional.empty());
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/admin/{id}", userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new ObjectMapper().writeValueAsString(updateDto))
+                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
 }

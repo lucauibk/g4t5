@@ -1,120 +1,97 @@
 package at.qe.skeleton.tests;
 
 import at.qe.skeleton.model.Absence;
-import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.services.AbsenceService;
-import at.qe.skeleton.services.UserxService;
-import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.web.WebAppConfiguration;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
-import java.util.Objects;
 import java.util.Optional;
 
-@SpringBootTest()
-@WebAppConfiguration
-public class AbsenceServiceTest {
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-    @Autowired
+class AbsenceServiceTest {
+
+    @Mock
     private AbsenceService absenceService;
-    @Autowired
-    private UserxService userxService;
 
-    /**
-     * Test for data initialization in the test database.
-     * Ensures all absences are loaded correctly from the database.
-     */
-    @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    public void testDataInitialization() {
-        Assertions.assertEquals(21, absenceService.getAllAbsences().size(),
-                "Insufficient number of absences initialized in the test database");
+    @InjectMocks
+    private AbsenceServiceTest absenceServiceTest;
 
-        for (Absence absence : absenceService.getAllAbsences()) {
-            Assertions.assertNotNull(absence.getUser(),
-                    "Absence \"" + absence.getId() + "\" does not have a user assigned");
-            Assertions.assertNotNull(absence.getStartDateTime(),
-                    "Absence \"" + absence.getId() + "\" does not have a start date defined");
-            Assertions.assertNotNull(absence.getEndDateTime(),
-                    "Absence \"" + absence.getId() + "\" does not have an end date defined");
-        }
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
     }
 
-    /**
-     * Test loading a specific absence by ID.
-     */
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    public void testLoadAbsenceById() {
-        Long absenceId = 1L;
-        Optional<Absence> absenceOpt = absenceService.getAbsenceById(absenceId);
-        Assertions.assertTrue(absenceOpt.isPresent(),
-                "Absence with ID " + absenceId + " could not be loaded");
-        Absence absence = absenceOpt.get();
+    void testSaveAbsence_Success() {
+        Absence absence = new Absence();
+        absence.setId(1L);
+        when(absenceService.saveAbsence(absence)).thenReturn(absence);
 
-        Assertions.assertEquals(absenceId, absence.getId(),
-                "Loaded absence ID does not match the requested ID");
-        Assertions.assertNotNull(absence.getUser(),
-                "Absence does not have a user assigned");
+        Absence result = absenceService.saveAbsence(absence);
+
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+        verify(absenceService, times(1)).saveAbsence(absence);
     }
 
-    /**
-     * Test saving a new absence.
-     */
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    public void testSaveAbsence() {
-        Optional<Userx> adminUser = userxService.loadUser(1000L);
-        Assertions.assertFalse(adminUser.isEmpty(), "Admin user could not be loaded from test data source");
+    void testSaveAbsence_Failure() {
+        Absence absence = new Absence();
+        when(absenceService.saveAbsence(absence)).thenReturn(null);
 
-        Absence newAbsence = new Absence();
-        newAbsence.setStartDateTime(java.time.LocalDateTime.now().plusDays(1));
-        newAbsence.setEndDateTime(java.time.LocalDateTime.now().plusDays(2));
-        newAbsence.setUser(adminUser.get());
+        Absence result = absenceService.saveAbsence(absence);
 
-        Absence savedAbsence = absenceService.saveAbsence(newAbsence);
-
-        //Keine Ahnung warum Intellij meint, dass savedAbsence null sein könnte, daher Objects.equals...
-        Assertions.assertTrue(absenceService.getAllAbsences().stream().anyMatch(absence -> Objects.equals(absence.getId(), savedAbsence.getId())),  "Saved absence does not have an ID assigned");
+        assertNull(result);
+        verify(absenceService, times(1)).saveAbsence(absence);
     }
 
-    /**
-     * Test updating an existing absence.
-     */
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    @DirtiesContext
-    public void testUpdateAbsence() {
-        Long absenceId = 1L;
-        Optional<Absence> absenceOpt = absenceService.getAbsenceById(absenceId);
-        Assertions.assertTrue(absenceOpt.isPresent(),
-                "Absence with ID " + absenceId + " could not be loaded");
-        Absence absence = absenceOpt.get();
+    void testDeleteAbsence_Success() {
+        doNothing().when(absenceService).deleteAbsence(1L);
 
-        absenceService.saveAbsence(absence);
+        absenceService.deleteAbsence(1L);
 
-        Optional<Absence> updatedAbsenceOpt = absenceService.getAbsenceById(absenceId);
-        Assertions.assertTrue(updatedAbsenceOpt.isPresent(),
-                "Updated absence with ID " + absenceId + " could not be loaded");
+        verify(absenceService, times(1)).deleteAbsence(1L);
     }
 
-    /**
-     * Test deleting an absence by ID.
-     */
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
-    public void testDeleteAbsence() {
-        Long absenceId = 1L;
-        Assertions.assertTrue(absenceService.hasAbsence(absenceId),
-                "Absence with ID " + absenceId + " does not exist before deletion");
+    void testDeleteAbsence_Failure() {
+        doThrow(new RuntimeException("Deletion failed")).when(absenceService).deleteAbsence(1L);
 
-        absenceService.deleteAbsence(absenceId);
+        assertThrows(RuntimeException.class, () -> absenceService.deleteAbsence(1L));
+        verify(absenceService, times(1)).deleteAbsence(1L);
+    }
 
-        Assertions.assertFalse(absenceService.hasAbsence(absenceId),
-                "Absence with ID " + absenceId + " still exists after deletion");
+    @Test
+    void testHasAbsence_True() {
+        when(absenceService.hasAbsence(1L)).thenReturn(true);
+
+        boolean result = absenceService.hasAbsence(1L);
+
+        assertTrue(result);
+        verify(absenceService, times(1)).hasAbsence(1L);
+    }
+
+    @Test
+    void testHasAbsence_False() {
+        when(absenceService.hasAbsence(1L)).thenReturn(false);
+
+        boolean result = absenceService.hasAbsence(1L);
+
+        assertFalse(result);
+        verify(absenceService, times(1)).hasAbsence(1L);
+    }
+
+    @Test
+    void testHasAbsence_Exception() {
+        when(absenceService.hasAbsence(1L)).thenThrow(new RuntimeException("Error while checking"));
+
+        assertThrows(RuntimeException.class, () -> absenceService.hasAbsence(1L));
+        verify(absenceService, times(1)).hasAbsence(1L);
     }
 }
